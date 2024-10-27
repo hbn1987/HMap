@@ -1,44 +1,44 @@
 {
   "data": [
     {
-      "name": "AS13335-CLOUDFLARENET",
-      "value": 56.48
+      "name": "AS12824-home.pl S.A.",
+      "value": 0.2
     },
     {
-      "name": "AS55836-Reliance Jio Infocomm Limited",
-      "value": 37.68
+      "name": "AS20940-Akamai International B.V.",
+      "value": 0.13
     },
     {
-      "name": "AS4134-Chinanet",
-      "value": 17.86
+      "name": "AS14061-DIGITALOCEAN-ASN",
+      "value": 0.12
     },
     {
-      "name": "AS12322-Free SAS",
-      "value": 5.36
+      "name": "AS197540-netcup GmbH",
+      "value": 0.09
     },
     {
-      "name": "AS5607-Sky UK Limited",
-      "value": 4.8
+      "name": "AS55990-Huawei Cloud Service data center",
+      "value": 0.08
     },
     {
-      "name": "AS8708-RCS & RDS",
-      "value": 1.53
+      "name": "AS63949-Linode, LLC",
+      "value": 0.07
     },
     {
-      "name": "AS3209-Vodafone GmbH",
-      "value": 1.31
+      "name": "AS18779-EGIHOSTING",
+      "value": 0.07
     },
     {
-      "name": "AS15557-SFR SA",
-      "value": 1.25
+      "name": "AS20773-Host Europe GmbH",
+      "value": 0.07
     },
     {
-      "name": "AS9808-China Mobile Communications Group Co., Ltd.",
-      "value": 1.09
+      "name": "AS16509-AMAZON-02",
+      "value": 0.05
     },
     {
-      "name": "AS28573-CLARO S.A.",
-      "value": 1.04
+      "name": "AS16276-OVH SAS",
+      "value": 0.05
     }
   ],
   "unit": "M"

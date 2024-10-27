@@ -135,13 +135,8 @@ def APD(filename): # Discover missed alias-prefix from results
     responder_list = list()
     for line in lines:
         if line[0] != '#':
-            if line.find(',') != -1:
-                split_strings = line.split(',')
-                responder = split_strings[0].strip()
-                responder_list.append(iptrans(responder))
-            else:
-                responder = line.strip()
-                responder_list.append(iptrans(responder))
+            responder = line.strip()
+            responder_list.append(iptrans(responder))
     
     prefixes = list()
     ips=list()
@@ -207,9 +202,7 @@ def APD(filename): # Discover missed alias-prefix from results
         # print(f'alias prefix: {lout}')
         alias.append(lout)
     if len(alias):
-        # 获取当前日期和时间
         now = datetime.now()
-        # 格式化日期为字符串，例如 "2023-05-21"
         date_string = now.strftime("%Y-%m-%d")
         afilename = f"data/HaliasPrefix_{date_string}"
         with open(afilename, "a") as file:
@@ -344,8 +337,6 @@ def APM(IPf, af): # alias prefixes match
 
     for line in IPflines:
         templine = line.strip()
-        if ',' in templine:
-            templine = line.split(',', 1)[0]
         try:
             tree[templine]
         except KeyError:

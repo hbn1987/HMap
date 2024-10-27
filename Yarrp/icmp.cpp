@@ -338,7 +338,7 @@ void ICMP::write(FILE ** out, uint32_t count, char *src, char *target) {
     // fprintf(*out, "%s ", getMPLS());
     // fprintf(*out, "%d\n", count);
 
-    fprintf(*out, "%s,r%d\n", src, type);
+    fprintf(*out, "%s\n", src);
 }
 
 void ICMP4::write(FILE ** out, uint32_t count) {

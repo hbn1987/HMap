@@ -1,0 +1,871 @@
+import json
+import re
+import datetime
+import hashlib
+import ipaddress
+import os
+from pymongo import MongoClient
+
+def ipv6_to_int(ipv6_address):
+    ipv6_int = int(ipaddress.IPv6Address(ipv6_address))
+    return ipv6_int
+
+def banner_md5_hash(banner):
+    md5_hash = hashlib.md5(banner.encode()).hexdigest()
+    return int(md5_hash[:8], 16)
+
+def get_service(data):
+    service = next(iter(data['data']))
+    return service
+
+def separate_service_port(input_string):
+    if input_string == "jarm443":
+        return "tls-443"
+    if input_string == "amqp0915672":
+        return "amqp-5672"
+    if input_string.startswith("pop3"):
+        match = re.match(r"(pop3)(\d+)", input_string)
+        if match:
+            service = match.group(1)
+            port = match.group(2)
+            return f"{service}-{port}"
+    
+    match = re.match(r"([a-zA-Z]+)(\d+)", input_string)
+    if match:
+        letters = match.group(1)
+        numbers = match.group(2)
+        return f"{letters}-{numbers}"
+    else:
+        return input_string
+
+def write_to_json_file(filename):
+    with open(filename, 'w') as f:
+        json.dump(all_data, f, indent=4)
+
+def update_global_data(ip, entry):
+    if ip in all_data:
+        all_data[ip]['Services'].update(entry['Services'])
+    else:
+        all_data[ip] = entry
+
+def add_global_data(ip, entry):
+    if ip in all_data:
+        all_data[ip].update(entry)
+    else:
+        all_data[ip] = entry        
+
+def extract_banner(service, data):
+    banner = data['data'][service]['result']['banner'].strip()
+    ip = data['ip']
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def extract_ssh_data(service, data):
+    ip = data['ip']
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+
+    ssh_info = data['data']['ssh22']['result']
+    
+    # Extract SSH service version
+    ssh_version = ssh_info['server_id']['raw']
+    
+    # Extract public key information
+    kye_type = ssh_info['key_exchange']['server_signature']['parsed']['algorithm']
+    public_key = ssh_info['key_exchange']['server_host_key']['raw']
+    
+    # Service public key fingerprint
+    fingerprint_sha256 = ssh_info['key_exchange']['server_host_key']['fingerprint_sha256']
+    
+    # Extract Kex algorithms
+    kex_algorithms = ssh_info['server_key_exchange']['kex_algorithms']
+    
+    # Extract Server Host Key Algorithms
+    host_key_algorithms = ssh_info['server_key_exchange']['host_key_algorithms']
+    
+    # Extract Encryption Algorithms
+    server_to_client_ciphers = ssh_info['server_key_exchange']['server_to_client_ciphers']
+    
+    # Extract MAC Algorithms
+    server_to_client_macs = ssh_info['server_key_exchange']['server_to_client_macs']
+    
+    # Extract Compression Algorithms
+    server_to_client_compression = ssh_info['server_key_exchange']['server_to_client_compression']
+    
+    banner = f"""\
+SSH Version: {ssh_version}
+Key Type: {kye_type}
+Public Key: {public_key}
+Fingerprint_sha256: {fingerprint_sha256}
+Kex Algorithms:
+    {', '.join(kex_algorithms)}
+Server Host Key Algorithms:
+    {', '.join(host_key_algorithms)}
+Encryption Algorithms:
+    {', '.join(server_to_client_ciphers)}
+MAC Algorithms:
+    {', '.join(server_to_client_macs)}
+Compression Algorithms:
+    {', '.join(server_to_client_compression)}\
+""" 
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def extract_http_data(service, data):
+    ip = data['ip']
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+
+    response_data = data.get('data', {}).get('http80', {}).get('result', {}).get('response', {})
+    http_version = response_data.get('protocol', {}).get('name', 'HTTP/Unknown')
+    status_line = response_data.get('status_line', 'No status line')
+    headers = response_data.get('headers', {})
+
+    body = response_data.get('body', '')
+    body_sha256 = response_data.get('body_sha256', 'No body_sha256')
+
+    title_match = re.search(r'<title>(.*?)</title>', body, re.IGNORECASE)
+    title = title_match.group(1) if title_match else "No title found"
+
+    response_headers = [f"{http_version} {status_line}"]
+    response_headers += [f"{key.replace('_', '-').capitalize()}: {', '.join(value)}" 
+                     for key, value in headers.items() if key != 'unknown']
+
+
+    banner = "\n".join(response_headers)
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBody_title: {title}\nBody_sha256: {body_sha256}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Body Title": title, "Body sha256": body_sha256}}
+    }
+    update_global_data(ip, entry)
+
+def extract_true_keys(d):
+    if not d:
+        return "N/A"
+    true_keys = []
+    for key, value in d.items():
+        if value is True:
+            formatted_key = key.replace('_', ' ').title()
+            true_keys.append(formatted_key)
+    return ", ".join(true_keys)
+    
+def extract_tls_data(service, data):
+    ip = data.get("ip", "N/A")
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    
+    jarm_data = data.get("data", {}).get("jarm443", {})
+    jarm_fingerprint = jarm_data.get("result", {}).get("fingerprint", "N/A")
+    
+    tls_data = data.get("data", {}).get("tls443", {})
+    if tls_data.get("status") != "success":
+        return
+    tls_handshake_log = tls_data.get("result", {}).get("handshake_log", {})
+    tls_server_hello = tls_handshake_log.get("server_hello", {})
+    tls_version = tls_server_hello.get("version", {}).get("name", "N/A")
+    tls_cipher_suite = tls_server_hello.get("cipher_suite", {}).get("name", "N/A")
+    tls_heartbeat = tls_server_hello.get("heartbeat", "N/A")
+    
+    cert_info = data.get("data", {}).get("tls443", {}).get("result", {}).get("handshake_log", {}).get("server_certificates", {}).get("certificate", {}).get("parsed", {})
+    version = cert_info.get("version", "N/A")
+    serial_number = cert_info.get("serial_number", "N/A")
+    signature_algorithm = cert_info.get("signature_algorithm", {}).get("name", "N/A")
+    issuer_dn = cert_info.get("issuer_dn", "N/A")
+    subject_dn = cert_info.get("subject_dn", "N/A")
+    
+    validity = cert_info.get("validity", {})
+    not_before = validity.get("start", "N/A")
+    not_after = validity.get("end", "N/A")
+    
+    key_alg = cert_info.get("subject_key_info", {}).get("key_algorithm", {}).get("name", "N/A")
+    subject_key_output = []
+    if key_alg == "RSA":
+        rsa_key_info = cert_info.get("subject_key_info", {}).get("rsa_public_key", {})
+        public_key_size = rsa_key_info.get("length", "N/A")
+        modulus = rsa_key_info.get("modulus", "N/A")
+        exponent = rsa_key_info.get("exponent", "N/A")
+        subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+        subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+        subject_key_output.append(f"  modulus: {modulus}")
+        subject_key_output.append(f"  exponent: {exponent}")
+    elif key_alg == "ECDSA":
+        ecdsa_key_info = cert_info.get("subject_key_info", {}).get("ecdsa_public_key", {})
+        public_key_size = ecdsa_key_info.get("length", "N/A")
+        pub = ecdsa_key_info.get("pub", "N/A")
+        curve =  ecdsa_key_info.get("curve", "N/A")
+        subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+        subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+        subject_key_output.append(f"  pub: {pub}")
+        subject_key_output.append(f"  curve: {curve}")
+
+    extensions = cert_info.get("extensions", {})
+    if extensions:
+        key_usage = extensions.get("key_usage", {})
+        extended_key_usage = extensions.get("extended_key_usage", {})
+        
+        basic_constraints = extensions.get("basic_constraints", {})
+        def format_constraints(constraints):
+            if not constraints:
+                return "N/A"
+            key_mapping = {
+            "is_ca": "CA",
+            "max_path_len": "Max Path Len"}
+            formatted_output = []
+            for key, value in constraints.items():
+                if key in key_mapping:
+                    formatted_key = key_mapping[key]
+                    formatted_output.append(f"{formatted_key}: {value}")
+            return ", ".join(formatted_output)
+        
+        subject_key_identifier = extensions.get("subject_key_id", "N/A")
+        authority_key_identifier = extensions.get("authority_key_id", "N/A")
+
+        certificate_policies = extensions.get("certificate_policies", [])
+        def format_certificate_policies(policies):
+            if not policies:
+                return "N/A"
+            formatted_output = []
+            for policy in policies:
+                policy_id = policy.get("id", "")
+                formatted_output.append(f"Policy: {policy_id}")
+                cps_list = policy.get("cps", [])
+                for cps in cps_list:
+                    formatted_output.append(f"CPS: {cps}") 
+            return ", ".join(formatted_output)
+
+        authority_info_access  = extensions.get("authority_info_access", {})
+        def format_authority_info_access(authority_info_access):
+            if not authority_info_access:
+                return "N/A"
+            output_lines = []
+            if "issuer_urls" in authority_info_access:
+                for url in authority_info_access["issuer_urls"]:
+                    output_lines.append(f"CA Issuers - URI:{url}")
+            if "ocsp_urls" in authority_info_access:
+                for url in authority_info_access["ocsp_urls"]:
+                    output_lines.append(f"OCSP - URI:{url}")
+            return ", ".join(output_lines)
+
+        subject_alternative_name = extensions.get("subject_alt_name", {}).get("dns_names", "N/A")
+        signed_certificate_timestamps = extensions.get("signed_certificate_timestamps", [])
+        def format_timestamp(timestamp):
+            return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc).strftime('%b %d %H:%M:%S %Y UTC')
+        def format_scts(scts):
+            if not scts:
+                return "    N/A"
+            output_lines = []
+            for sct in scts:
+                output_lines.append("    Signed Certificate Timestamp:")
+                output_lines.append(f"        Version  : {sct['version']}")
+                output_lines.append(f"        Log ID   : {sct['log_id']}")
+                output_lines.append(f"        Timestamp: {format_timestamp(sct['timestamp'])}")
+                output_lines.append(f"        Signature: {sct['signature']}")
+            return "\n\t".join(output_lines)
+        extensions_banner = f"""\
+    Key Usage: 
+            {extract_true_keys(key_usage)}
+        Extended Key Usage: 
+            {extract_true_keys(extended_key_usage)}
+        Basic Constraints: 
+            {format_constraints(basic_constraints)}
+        Subject Key Identifier: 
+            {subject_key_identifier}
+        Authority Key Identifier: 
+            {authority_key_identifier}
+        Certificate Policies:
+            {format_certificate_policies(certificate_policies)}
+        Authority Information Access: 
+            {format_authority_info_access(authority_info_access)}
+        Subject Alternative Name:
+            {', '.join(subject_alternative_name) if subject_alternative_name != "N/A" else "N/A"}
+        CT Precertificate SCTs:
+        {format_scts(signed_certificate_timestamps)}\
+"""
+    signature = cert_info.get('signature', {})
+
+    banner = f"""\
+SSL Certificate
+Version: {tls_version}
+CipherSuit: {tls_cipher_suite}
+HeartBeat: {tls_heartbeat}
+Certificate Information:
+    Version: {version}
+    Serial Number: {serial_number}
+    Signature Algorithm: {signature_algorithm}
+    Issuer: {issuer_dn}
+    Validity:
+        Not Before: {not_before}
+        Not After : {not_after}
+    Subject: {subject_dn}
+        {'\n\t'.join(subject_key_output)}
+    X509v3 Extensions:
+    {extensions_banner if extensions else '\tN/A'}
+    Signature Algorithm: {signature['signature_algorithm']['name']}
+    Signature Value: {signature['value']}
+    Signature Self Signed: {signature['self_signed']}\
+"""
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nJarm: {jarm_fingerprint}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Jarm": jarm_fingerprint}}
+    }
+    update_global_data(ip, entry)
+
+def extract_sql_data(service, data):
+
+    if service == 'mysql3306':
+        protocol_version = data.get('data', {}).get(service, {}).get('result', {}).get('protocol_version', 'N/A')
+        server_version = data.get('data', {}).get(service, {}).get('result', {}).get('server_version', 'N/A')
+        status_flags = data.get('data', {}).get(service, {}).get('result', {}).get('status_flags', 'N/A')
+        capability_flags = data.get('data', {}).get(service, {}).get('result', {}).get('capability_flags', 'N/A')
+        sql_banner = f"""\
+Protocol Version: {protocol_version}
+Server Version: {server_version}
+Status: 
+    {extract_true_keys(status_flags) if isinstance(status_flags, dict) else status_flags}
+Capability:
+    {extract_true_keys(capability_flags) if isinstance(capability_flags, dict) else capability_flags}\
+"""
+    else:
+        protocol_version = data.get('data', {}).get(service, {}).get('result', {}).get('version', 'N/A')
+        encrypt_mode = data.get('data', {}).get(service, {}).get('result', {}).get('encrypt_mode', 'N/A')
+        sql_banner = f"""\
+Protocol Version: {protocol_version}
+Encrypt Mode: {encrypt_mode}\
+"""
+
+    tls_handshake_log = data.get("data", {}).get(service, {}).get("result", {}).get("tls", {}).get("handshake_log", {})
+    SSL_banner = "    N/A"
+    if tls_handshake_log:
+        tls_server_hello = tls_handshake_log.get("server_hello", {})
+        tls_version = tls_server_hello.get("version", {}).get("name", "N/A")
+        tls_cipher_suite = tls_server_hello.get("cipher_suite", {}).get("name", "N/A")
+        tls_heartbeat = tls_server_hello.get("heartbeat", "N/A")
+        
+        cert_info = data.get("data", {}).get(service, {}).get("result", {}).get("tls", {}).get("handshake_log", {}).get("server_certificates", {}).get("certificate", {}).get("parsed", {})
+        version = cert_info.get("version", "N/A")
+        serial_number = cert_info.get("serial_number", "N/A")
+        signature_algorithm = cert_info.get("signature_algorithm", {}).get("name", "N/A")
+        issuer_dn = cert_info.get("issuer_dn", "N/A")
+        subject_dn = cert_info.get("subject_dn", "N/A")
+        
+        validity = cert_info.get("validity", {})
+        not_before = validity.get("start", "N/A")
+        not_after = validity.get("end", "N/A")
+        
+        key_alg = cert_info.get("subject_key_info", {}).get("key_algorithm", {}).get("name", "N/A")
+        subject_key_output = []
+        if key_alg == "RSA":
+            rsa_key_info = cert_info.get("subject_key_info", {}).get("rsa_public_key", {})
+            public_key_size = rsa_key_info.get("length", "N/A")
+            modulus = rsa_key_info.get("modulus", "N/A")
+            exponent = rsa_key_info.get("exponent", "N/A")
+            subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+            subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+            subject_key_output.append(f"  modulus: {modulus}")
+            subject_key_output.append(f"  exponent: {exponent}")
+        elif key_alg == "ECDSA":
+            ecdsa_key_info = cert_info.get("subject_key_info", {}).get("ecdsa_public_key", {})
+            public_key_size = ecdsa_key_info.get("length", "N/A")
+            pub = ecdsa_key_info.get("pub", "N/A")
+            curve =  ecdsa_key_info.get("curve", "N/A")
+            subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+            subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+            subject_key_output.append(f"  pub: {pub}")
+            subject_key_output.append(f"  curve: {curve}")
+
+        signature = cert_info.get('signature', {})
+        SSL_banner = f"""\
+    Version: {tls_version}
+    CipherSuit: {tls_cipher_suite}
+    HeartBeat: {tls_heartbeat}
+Certificate Information:
+    Version: {version}
+    Serial Number: {serial_number}
+    Signature Algorithm: {signature_algorithm}
+    Issuer: {issuer_dn}
+    Validity:
+        Not Before: {not_before}
+        Not After : {not_after}
+    Subject: {subject_dn}
+        {'\n\t'.join(subject_key_output)}
+    Signature Algorithm: {signature.get('signature_algorithm', {}).get('name', 'N/A')}
+    Signature Value: {signature.get('value', 'N/A')}
+    Signature Self Signed: {signature.get('self_signed', 'N/A')}\
+"""  
+
+    banner = f"""\
+{sql_banner}
+SSL Certificate:    
+{SSL_banner}\
+"""
+    
+    ip = data.get("ip", "N/A")
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def extract_smb_data(service, data):
+    ip = data.get("ip", "N/A")
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    smb_data = data.get('data', {}).get('smb445', {}).get('result', {})
+    if not smb_data:
+        return
+    authentication = "enabled" if smb_data.get('has_ntlm') else "disabled"
+    smb_version = smb_data.get('smb_version', {}).get('version_string', 'Unknown')
+    os_info = smb_data.get('native_os', 'Unknown')
+    if os_info == '':
+        os_info = 'Unknown'
+    
+    capabilities = smb_data.get('smb_capabilities', {})
+    capabilities_list = []
+    if capabilities.get('smb_dfs_support'):
+        capabilities_list.append('dfs-support')
+    if capabilities.get('smb_leasing_support'):
+        capabilities_list.append('leasing-support')
+    if capabilities.get('smb_multicredit_support'):
+        capabilities_list.append('multicredit-support')
+    capabilities_str = ", ".join(capabilities_list) if capabilities_list else "N/A"
+
+    banner = f"""\
+SMB Status:
+    Authentication: {authentication}
+    SMB Version: {smb_version}
+    OS: {os_info}
+    Capabilities: 
+      {capabilities_str}\
+"""
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def format_dict(d):
+    if not d:
+        return "N/A"
+    formatted_output = []
+    for key, value in d.items():
+        if isinstance(value, list):
+            value_str = ", ".join(value)
+            formatted_output.append(f"{key}: {value_str}")
+        elif isinstance(value, dict):
+            value_str = format_dict(value)
+            formatted_output.append(f"{key}:\n      {value_str.replace('\n', '\n  ')}")
+        else:
+            formatted_output.append(f"{key}: {value}")   
+    return "\n    ".join(formatted_output)
+
+def extract_oracle_data(service, data):
+    ip = data.get("ip", "N/A")
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    accept_version = data['data'].get('oracle1521', {}).get('result', {}).get('handshake', {}).get('accept_version', 'N/A')
+    if accept_version == 0:
+        refuse_version = data['data'].get('oracle1521', {}).get('result', {}).get('handshake', {}).get('refuse_version', 'N/A')
+        refuse_error_raw = data['data'].get('oracle1521', {}).get('result', {}).get('handshake', {}).get('refuse_error_raw', 'N/A')
+        banner = f"Refuse Version: {refuse_version}\nRefuse Error Raw: {refuse_error_raw}"
+    else:
+        global_service_options = data['data'].get('oracle1521', {}).get('result', {}).get('handshake', {}).get('global_service_options', {})
+        nsn_service_versions = data['data'].get('oracle1521', {}).get('result', {}).get('handshake', {}).get('nsn_service_versions', {})
+        banner = f"""\
+Global Service Options:
+    {extract_true_keys(global_service_options)}
+NSN Service Versions:
+    {format_dict(nsn_service_versions)}\
+"""
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def extract_postgres_data(service, data):
+    supported_versions = data['data'].get('postgres5432', {}).get('result', {}).get('supported_versions', 'N/A')
+    protocol_error = data['data'].get('postgres5432', {}).get('result', {}).get('protocol_error', {})
+    startup_error = data['data'].get('postgres5432', {}).get('result', {}).get('startup_error', {})
+    is_ssl = data['data'].get('postgres5432', {}).get('result', {}).get('is_ssl', 'N/A')
+    SSL_banner = "    N/A"
+    if is_ssl:
+        tls_handshake_log = data.get("data", {}).get("postgres5432", {}).get("result", {}).get("tls", {}).get("handshake_log", {})
+        tls_server_hello = tls_handshake_log.get("server_hello", {})
+        tls_version = tls_server_hello.get("version", {}).get("name", "N/A")
+        tls_cipher_suite = tls_server_hello.get("cipher_suite", {}).get("name", "N/A")
+        tls_heartbeat = tls_server_hello.get("heartbeat", "N/A")
+        
+        cert_info = data.get("data", {}).get(service, {}).get("result", {}).get("tls", {}).get("handshake_log", {}).get("server_certificates", {}).get("certificate", {}).get("parsed", {})
+        version = cert_info.get("version", "N/A")
+        serial_number = cert_info.get("serial_number", "N/A")
+        signature_algorithm = cert_info.get("signature_algorithm", {}).get("name", "N/A")
+        issuer_dn = cert_info.get("issuer_dn", "N/A")
+        subject_dn = cert_info.get("subject_dn", "N/A")
+        
+        validity = cert_info.get("validity", {})
+        not_before = validity.get("start", "N/A")
+        not_after = validity.get("end", "N/A")
+        
+        key_alg = cert_info.get("subject_key_info", {}).get("key_algorithm", {}).get("name", "N/A")
+        subject_key_output = []
+        if key_alg == "RSA":
+            rsa_key_info = cert_info.get("subject_key_info", {}).get("rsa_public_key", {})
+            public_key_size = rsa_key_info.get("length", "N/A")
+            modulus = rsa_key_info.get("modulus", "N/A")
+            exponent = rsa_key_info.get("exponent", "N/A")
+            subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+            subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+            subject_key_output.append(f"  modulus: {modulus}")
+            subject_key_output.append(f"  exponent: {exponent}")
+        elif key_alg == "ECDSA":
+            ecdsa_key_info = cert_info.get("subject_key_info", {}).get("ecdsa_public_key", {})
+            public_key_size = ecdsa_key_info.get("length", "N/A")
+            pub = ecdsa_key_info.get("pub", "N/A")
+            curve =  ecdsa_key_info.get("curve", "N/A")
+            subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+            subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+            subject_key_output.append(f"  pub: {pub}")
+            subject_key_output.append(f"  curve: {curve}")
+
+        signature = cert_info.get('signature', {})
+        SSL_banner = f"""\
+    Version: {tls_version}
+    CipherSuit: {tls_cipher_suite}
+    HeartBeat: {tls_heartbeat}
+Certificate Information:
+    Version: {version}
+    Serial Number: {serial_number}
+    Signature Algorithm: {signature_algorithm}
+    Issuer: {issuer_dn}
+    Validity:
+        Not Before: {not_before}
+        Not After : {not_after}
+    Subject: {subject_dn}
+        {'\n\t'.join(subject_key_output)}
+    Signature Algorithm: {signature.get('signature_algorithm', {}).get('name', 'N/A')}
+    Signature Value: {signature.get('value', 'N/A')}
+    Signature Self Signed: {signature.get('self_signed', 'N/A')}\
+"""  
+
+    banner = f"""\
+Supported Versions: {supported_versions}
+Protocol Error:
+    {format_dict(protocol_error)}
+Startup Error:
+    {format_dict(startup_error)}
+SSL Certificate:    
+{SSL_banner}\
+"""
+    ip = data.get('ip', 'N/A')
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def extract_amqp0915672_data(service, data):
+    result = data['data'].get('amqp0915672', {}).get('result', {})
+    server_properties = result.get('server_properties', {})
+
+    unknown_props_str = server_properties.get('unknown_props', '{}')
+    unknown_props = json.loads(unknown_props_str)
+    capabilities = unknown_props.get('capabilities', {})
+
+    banner = (
+        f"Product: {server_properties.get('product', 'Unknown')}\n"
+        f"Product Version: {server_properties.get('version', 'Unknown')}\n"
+        f"Platform: {server_properties.get('platform', 'Unknown')}\n"
+        f"Capabilities:\n"
+    )
+
+    for key, value in capabilities.items():
+        banner += f"    {key.replace('_', ' ').capitalize()}: {value}\n"
+
+    ip = data.get('ip', 'N/A')
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def extract_redis6379_data(service, data):
+    result = data.get('data', {}).get('redis6379', {}).get('result', {})
+
+    ping_response = result.get('ping_response', 'Unknown')
+    info_response = result.get('info_response', 'Unknown')
+    nonexistent_response = result.get('nonexistent_response', 'Unknown')
+    quit_response = result.get('quit_response', 'Unknown')
+
+    banner = (
+        f"Ping Response: {ping_response}\n"
+        f"Info Response:\n{info_response}\n"
+        f"Nonexistent Response: {nonexistent_response}\n"
+        f"Quit Response: {quit_response}"
+    )
+    ip = data.get('ip', 'N/A')
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def extract_mongodb27017_data(service, data):
+    result = data.get('data', {}).get('mongodb27017', {}).get('result', {})
+
+    is_master = result.get('is_master', {})
+    build_info = result.get('build_info', {})
+
+    banner = (
+        f"Primary Node:\n"
+        f"    {format_dict(is_master)}\n"
+        f"Build Info:\n"
+        f"    {format_dict(build_info)}"
+    )
+    ip = data.get('ip', 'N/A')
+    ip6int = ipv6_to_int(ip)
+    service = separate_service_port(service)
+    banner_hash = banner_md5_hash(banner)
+    # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
+    entry = {
+        "IP Index": ip6int,
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+    }
+    update_global_data(ip, entry)
+
+def find_closest_file(prefix, folder = "data/"):
+    closest_file = None
+    closest_date = None
+
+    for filename in os.listdir(folder):
+        if filename.startswith(prefix):
+            date_str = filename[len(prefix):]
+            try:
+                file_date = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
+                today = datetime.date.today()
+
+                if closest_date is None or abs(today - file_date) < abs(today - closest_date):
+                    closest_date = file_date
+                    closest_file = filename
+            except ValueError:
+                continue
+    closest_file = folder + closest_file
+    return closest_file
+
+def ip6int_to_ints(ip6int):
+    high = (ip6int >> 80) & (2**48 - 1)  # High 48 bits
+    mid = (ip6int >> 32) & (2**48 - 1)   # Mid 48 bits
+    low = ip6int & (2**32 - 1)            # Low 32 bits
+    return high, mid, low
+
+def insert_data_to_mongo(data):
+    try:
+        # Loop through the dictionary structure
+        for ip, ip_data in data.items():
+            ip_index = ip_data["IP Index"]
+            iphigh, ipmid, iplow = ip6int_to_ints(ip_index)
+            timestamp = int(datetime.datetime.now().timestamp() * 1000)
+            
+            services_list = []
+            services = ip_data.get("Services", {})
+            for service_name, service_data in services.items():
+                service_info = {
+                    "service_name": service_name,
+                    "banner": service_data.get("Banner", ""),
+                    "banner_hash": service_data.get("Banner Hash", None)
+                }
+
+                # Handle specific service fields
+                if service_name == "http-80":
+                    service_info["body_title"] = service_data.get("Body Title", "Unknown")  
+                    service_info["body_sha256"] = service_data.get("Body sha256", None)  
+                elif service_name == "tls-443":
+                    service_info["jarm"] = service_data.get("Jarm", None)  
+
+                services_list.append(service_info)
+
+            
+            # Get other potentially missing keys with default values
+            country = ip_data.get("Country", "Unknown") 
+            asn = ip_data.get("ASN", "Unknown")
+            as_name = ip_data.get("AS Name", "Unknown")
+            
+            domain_name = ip_data.get("Domain Name", None)  # May not exist
+            os_info = ip_data.get("OS", None)  # Default to None if not present
+
+            # Construct the MongoDB document
+            document = {
+                "ip": ip,
+                "ip_index_high": iphigh,
+                "ip_index_mid": ipmid,
+                "ip_index_low": iplow,
+                "services": services_list,  
+                "country": country,
+                "asn": asn,
+                "as_name": as_name,
+                "timestamp": timestamp
+            }
+            
+            # Only add "Domain Name" to the document if it exists
+            if domain_name:
+                document["domain_name"] = domain_name
+            
+            # Only add "OS" to the document if it exists
+            if os_info:
+                document["os_device_type"] = os_info.get("Device Type", "Unknown")  # Default to "Unknown"
+                document["os_name"] = os_info.get("OS", "Unknown")  # Default to "Unknown"
+            
+            # Insert the document into the MongoDB collection
+            collection.insert_one(document)
+        
+        print(f"data successfully written to MongoDB! database: Hassets, collection: {collection_name}")
+    except Exception as e:
+        print(f"error writing to MongoDB: {e}")
+
+if __name__ == "__main__":
+    all_data = {}
+
+    closest_file = find_closest_file(prefix = "Hhitlist-service_")
+
+    with open(closest_file, 'r') as file:
+        for line in file:
+            data = json.loads(line)
+            service = get_service(data)
+            match service:
+                case "ftp21":
+                    extract_banner(service, data)
+                case "ssh22":
+                    extract_ssh_data(service, data)
+                case "telnet23":
+                    extract_banner(service, data)
+                case "smtp25":
+                    extract_banner(service, data)
+                case "http80":
+                    extract_http_data(service, data)
+                case "imap143":
+                    extract_banner(service, data)
+                case "pop3110":
+                    extract_banner(service, data)
+                case "jarm443" | "tls443":
+                    extract_tls_data(service, data)
+                case "mysql3306" | "mssql1433":
+                    extract_sql_data(service, data)
+                case "smb445":
+                    extract_smb_data(service, data)
+                case "oracle1521":
+                    extract_oracle_data(service, data)
+                case "postgres5432":
+                    extract_postgres_data(service, data)
+                case "amqp0915672":
+                    extract_amqp0915672_data(service, data)
+                case "redis6379":
+                    extract_redis6379_data(service, data)
+                case "mongodb27017":
+                    extract_mongodb27017_data(service, data)
+                case _:  
+                    print(f"no specific case for {service}")
+
+    closest_file = find_closest_file(prefix = "Hhitlist-os_")
+    with open(closest_file, 'r') as file:
+        for line in file:
+            line = line.strip()
+            parts = line.split(',')
+
+            ip = parts[0]
+            device_type = parts[1]
+            os_info = parts[2]
+            ip6int = ipv6_to_int(ip)
+
+            entry = {
+                "IP Index": ip6int,
+                "OS": {"Device Type": device_type, "OS": os_info}
+            }
+            add_global_data(ip, entry)
+
+    closest_file = find_closest_file(prefix = "Hhitlist-dns_")
+    with open(closest_file, 'r') as file:
+        for line in file:
+            line = line.strip()
+            parts = line.split(',')
+
+            ip = parts[0]
+            dns = parts[1]
+
+            ip6int = ipv6_to_int(ip)
+
+            entry = {
+                "IP Index": ip6int,
+                "Domain Name": dns 
+            }
+            add_global_data(ip, entry)
+
+    closest_file = find_closest_file(prefix = "Hhitlist-geo_")
+    with open(closest_file, 'r') as file:
+        for line in file:
+            line = line.strip()
+            parts = line.split(',')
+
+            ip = parts[0]
+            country = parts[1]
+            asn = parts[2]
+            as_name = parts[3]
+
+            ip6int = ipv6_to_int(ip)
+
+            entry = {
+                "IP Index": ip6int,
+                "Country": country,
+                "ASN": asn,
+                "AS Name": as_name
+            }
+            add_global_data(ip, entry)     
+
+    print(f"total asset number: {len(all_data)}")
+    filename = closest_file.replace("Hhitlist-geo", "Hassets") + ".json"
+    write_to_json_file(filename)
+
+    client = MongoClient('mongodb://dabing:ipv6celiang@localhost:27017/', authSource='Hassets')
+    db = client['Hassets']
+    collection_name = filename.rstrip(".json").replace("data/", "")
+    collection = db[collection_name]
+
+    with open(filename, 'r') as file:
+        data = json.load(file)
+    
+    insert_data_to_mongo(data)
+    client.close()

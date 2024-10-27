@@ -3,19 +3,19 @@
   "data": [
     {
       "label": "Periphery",
-      "value": 2.31
+      "value": 2.57
     },
     {
       "label": "Middlebox",
-      "value": 0.13
+      "value": 0.12
     },
     {
       "label": "End-host",
-      "value": 153.86
+      "value": 173.85
     },
     {
       "label": "Router",
-      "value": 0.68
+      "value": 0.53
     }
   ]
 }

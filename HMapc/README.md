@@ -10,8 +10,6 @@ Furthermore, HMap can dynamically and randomly scan specific networks, such as S
 
 Access the IPv6 hitlists gathered by HMap by visiting [HMap Hitlists](http://175.6.54.250/ipv6)
 
-With banner grab and TLS handshake tool, [ZGrab2](https://github.com/zmap/zgrab2), more involved scans could be performed.
-
 ## Installation
 
 HMap operates on GNU/Linux and BSD.
@@ -346,8 +344,8 @@ hmap -D aliasPrefix
 hmap -w prefixes32 -U low -x 42 -b GaliasPrefix -f "outersaddr" -o Hhitlist-low -O csv -R 200000 --output-filter="type=1||type=3||type=129"
 # Scan the global BGP prefixes in the file 'prefixes32' using low-byte mode up to a maximum prefix length of 42. Exclude probing the (alias) addresses in the file 'GaliasPrefix'. Record the replies in the format <source> in the output file 'Hhitlist-low', while ensuring a maximum probing speed of 200Kpps. 
 
-hmap -I Seeds -U tga -b GaliasPrefix -R 200000 -O csv -o Hhitlist-tga -f "outersaddr, type" --output-filter="type=1||type=3||type=129" --ignore-filelist-error
-# Use TGA (Target Generation Algorithm) mode for address generation with a maximum seed number of 10M and a maximum probing budget of 1B in a scan by default. Exclude probing the (alias) addresses in the file 'GaliasPrefix'. Record the replies in the format <source, type> in the output file 'Hhitlist-tga' The reply types are constrained to '1' (Destination_Unreachable), indicative of a periphery; '3' (Time_Exceeded), likely representing a middlebox; and '129' (Echo_Reply), likely representing an end-host. 
+hmap -I Seeds -U tga -b GaliasPrefix -R 200000 -O csv -o Hhitlist-tga -f "outersaddr" --output-filter="type=1||type=3||type=129" --ignore-filelist-error
+# Use TGA (Target Generation Algorithm) mode for address generation with a maximum seed number of 10M and a maximum probing budget of 1B in a scan by default. Exclude probing the (alias) addresses in the file 'GaliasPrefix'. Record the replies in the output file 'Hhitlist-tga' The reply types are constrained to '1' (Destination_Unreachable), indicative of a periphery; '3' (Time_Exceeded), likely representing a middlebox; and '129' (Echo_Reply), likely representing an end-host. 
 ```
 
 ## Reference

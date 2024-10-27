@@ -8,14 +8,27 @@ Towards Comprehensive and Efficient Internet-wide Scan in IPv6 & IPv4 Networks.
 
 *Yarrp* is an efficent route interface discovery tool designed for rapid mapping at Internet scales.
 
-Access the IPv6 hitlists gathered by HMap by visiting [HMap Hitlists](http://175.6.54.250/ipv6)
+*ZGrab* is a banner grab and TLS handshake scanner, performing detailed scans to support service detection.
 
-With banner grab and TLS handshake tool, [ZGrab2](https://github.com/zmap/zgrab2), more involved scans could be performed.
+*NMap* is an open-source tool for network exploration and security auditing, capable of performing OS detection as part of the mapping system.
+
+Access the IPv6 hitlists gathered by HMap by visiting [HMap Hitlists](http://175.6.54.250/ipv6)
 
 ## Installation
 
-Please install [HMapc] and [Yarrp] before use.
+Please install the repository versions of [HMapc], [Yarrp], [ZGrab], and [NMap] prior to use, as adjustments have been made to the structure and output of each scanner.
 
+The asset information is stored in a MongoDB server. You should install MongoDB and start the service.
+
+```
+curl -fsSL https://www.mongodb.org/static/pgp/server-7.0.asc | sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+
+echo "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
+
+sudo apt-get update
+
+sudo apt-get install -y mongodb-org
+```
 ## Usage
 
 ```shell
@@ -24,7 +37,7 @@ Please install [HMapc] and [Yarrp] before use.
 
 ## Reference
 
-### Prober
+### Scanner
 >X. Li, B. Liu, X. Zheng, H. Duan, Q. Li, and Y. Huang, “Fast IPv6 Network Periphery Discovery and Security Implications,” in DSN, 2021.
 
 >Z. Durumeric, E. Wustrow, J. A. Halderman, E. Wustrow, and J. A. Halderman, “ZMap: Fast Internet-wide scanning and Its Security Applications,” in USENIX Security, 2013.
@@ -33,15 +46,19 @@ Please install [HMapc] and [Yarrp] before use.
 
 >R. Beverly, “Yarrp’ing the Internet: Randomized High-Speed Active Topology Discovery,” in IMC, 2016.
 
+>Z. Durumeric, D. Adrian, A. Mirian, M. Bailey, and J. A. Halderman, “A Search Engine Backed by Internet-wide Scanning,” in CCS, 2015.
+
+>G. Lyon, Nmap Network Scanning, 2008.
+
 ### TGA
 >B. Hou, Z. Cai, K. Wu, T. Yang, and T. Zhou, “Search in the Expanse: Towards Active and Global IPv6 Hitlists,” in INFOCOM, 2023.
 
-### Hitlists & Aliases
+### Hitlists
 >O. Gasser et al., “Clusters in the Expanse: Understanding and Unbiasing IPv6 Hitlists,” in IMC, 2018.
 
 ## License & Copyright
 
-HMap Copyright 2024-2025 Bingnan Hou from NUDT
+HMap Copyright 2024-2026 Bingnan Hou from NUDT
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use
 this file except in compliance with the License. You may obtain a copy of the

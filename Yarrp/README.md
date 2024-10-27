@@ -15,6 +15,7 @@ Linux and BSD systems, and is open-sourced with a BSD license.
 ./bootstrap
 ./configure
 make
+make install
 ```
 
 ## Usage

@@ -30,7 +30,7 @@ uname -v = #202402220206 SMP PREEMPT_DYNAMIC Thu Feb 22 02:26:39 UTC 2024
 PATH: /root/.local/share/pnpm/
 PATH: /root/.nvm/versions/node/v16.15.1/bin/
 PATH: /root/opt/sbin/
-PATH: /root/.vscode-server/cli/servers/Stable-5437499feb04f7a586f677b155b039bc2b3669eb/server/bin/remote-cli/
+PATH: /root/.vscode-server/cli/servers/Stable-38c31bc77e0dd6ae88a4e9cc93428cc27a56ba40/server/bin/remote-cli/
 PATH: /usr/local/sbin/
 PATH: /usr/local/bin/
 PATH: /usr/sbin/
@@ -238,7 +238,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | /* end confdefs.h.  */
 | #include <ac_nonexistent.h>
 configure:8153: result: gcc -E
@@ -261,7 +261,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | /* end confdefs.h.  */
 | #include <ac_nonexistent.h>
 configure:8213: checking for grep that handles long lines and -e
@@ -411,7 +411,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -480,7 +480,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -557,7 +557,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -652,7 +652,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -746,7 +746,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -838,7 +838,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -952,7 +952,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -1011,7 +1011,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -1069,7 +1069,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -1132,7 +1132,7 @@ configure: failed program was:
 | #define PACKAGE "yarrp"
 | #define VERSION "0.8"
 | #define HAVE_CXX17 1
-| #define GITREV "a8df9f3"
+| #define GITREV "e5fb187"
 | #define HAVE_PTHREAD_PRIO_INHERIT 1
 | #define HAVE_PTHREAD 1
 | #define HAVE_STDIO_H 1
@@ -1478,7 +1478,7 @@ target_alias=''
 #define PACKAGE "yarrp"
 #define VERSION "0.8"
 #define HAVE_CXX17 1
-#define GITREV "a8df9f3"
+#define GITREV "e5fb187"
 #define HAVE_PTHREAD_PRIO_INHERIT 1
 #define HAVE_PTHREAD 1
 #define HAVE_STDIO_H 1
