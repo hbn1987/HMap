@@ -1,7 +1,7 @@
 import os
 import sys
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 import ipaddress
 import pandas as pd
 import pytricia
@@ -302,6 +302,7 @@ def os_extract(nmap_outf):
     ip_pattern = r'Nmap scan report for (\S+)'
     device_type_pattern = r'Device type:\s*(.+)'
     os_pattern = r'Running(?: \(JUST GUESSING\))?:\s*(.+)'
+    cpe_pattern = r'OS CPE:\s*(.+)'
 
     with tempfile.NamedTemporaryFile('w', delete=False, dir='.') as temp_file:
         temp_filename = temp_file.name 
@@ -320,15 +321,17 @@ def os_extract(nmap_outf):
 
             device_type_match = re.search(device_type_pattern, search_scope)
             os_version_match = re.search(os_pattern, search_scope)
+            cpe_match = re.search(cpe_pattern, search_scope)
 
             device_type = device_type_match.group(1) if device_type_match else 'Unknown'
             os_version = os_version_match.group(1) if os_version_match else 'Unknown'
+            cpe = cpe_match.group(1) if cpe_match else 'Unkown'
 
             if device_type == 'general purpose|phone':
                 device_type = 'Unknown'
             
             if device_type != 'Unknown':
-                result = f"{ip},{device_type},{os_version}\n"
+                result = f"{ip},{device_type},{os_version},{cpe}\n"
                 temp_file.write(result)
     shutil.move(temp_filename, nmap_outf)
     print(f"OS detection results saved to file: {nmap_outf}")
@@ -481,21 +484,21 @@ def distribution_analysis(file_name):
                 outf.write(f"{ip},{geo},{asn},{as_name}\n")
   
     # Output top 10 CC information
-    # top_cc_result = {"data": [], "unit": "M"}
+    # top_cc_result = {"data": [], "unit": "K"}
     # print('total CC:', len(cc_dict))
     # top10_cc = sorted(cc_dict.items(), key=lambda x: len(x[1]), reverse=True)[:10]
     # for cc, ips in top10_cc: 
-    #     top_cc_result["data"].append({"name": f"{cc}-{countries_dict[cc]}", "value": round(len(ips)/1000000, 2)})  
+    #     top_cc_result["data"].append({"name": f"{cc}-{countries_dict[cc]}", "value": round(len(ips)/1000, 2)})  
     # output_json_file = "data/jsons/topCountry.json"
     # with open(output_json_file, 'w', encoding='utf-8') as f:
     #     json.dump(top_cc_result, f, ensure_ascii=False, indent=2)
 
     # Output top 10 ASN information
     # print("total ASes:", len(asn_dict))
-    # top_as_result = {"data": [], "unit": "M"}
+    # top_as_result = {"data": [], "unit": "K"}
     # top10_asn = sorted(asn_dict.items(), key=lambda x: len(x[1]), reverse=True)[:10]
     # for asn, ips in top10_asn:
-    #     top_as_result["data"].append({"name": f"AS{asn}-{ASname_dict[asn]}", "value": round(len(ips)/1000000, 2)})
+    #     top_as_result["data"].append({"name": f"AS{asn}-{ASname_dict[asn]}", "value": round(len(ips)/1000, 2)})
     # output_json_file = "data/jsons/topAS.json"
     # with open(output_json_file, 'w', encoding='utf-8') as f:
     #     json.dump(top_as_result, f, ensure_ascii=False, indent=2)
@@ -513,62 +516,30 @@ def distribution_analysis(file_name):
     # with open(output_json_file, 'w', encoding='utf-8') as f:
     #     json.dump(all_cc_result, f, ensure_ascii=False, indent=2)
 
-# def monthly_scan_result(num, filename = "data/jsons/monthlyScan.json"):
-#     with open(filename, 'r') as file:
-#         monthly_count = json.load(file)
-
-#     now = datetime.now()
-#     current_month = now.strftime("%m")
-#     monthly_count["data"].append({"label": f"{current_month}", "value": num})
-
-#     with open(filename, 'w', encoding='utf-8') as f:
-#         json.dump(monthly_count, f, ensure_ascii=False, indent=2)
-        
-# def download_table(Hhitlist, num, filename = "data/jsons/scanInfo.json"):
-#     zip_path = Hhitlist + ".zip"
-#     with zipfile.ZipFile(zip_path, 'w') as zipf:
-#         zipf.write(Hhitlist, arcname=Hhitlist)
+def find_old_data(base_dirs):
+    # 获取半年前的日期
+    half_year_ago = datetime.now() - timedelta(days=180)
+    pattern = re.compile(r".*_(\d{4}-\d{2}-\d{2}).*")  # 文件名匹配模式
     
-#     with open(filename, 'r') as file:
-#         json_data = json.load(file)
-    
-#     now = datetime.now()
-#     date_string = now.strftime("%Y-%m-%d")
+    old_data = []
 
-#     file_size_bytes = os.path.getsize(zip_path)
-#     file_size_gb = round(file_size_bytes / (1024 ** 3), 2)
-    
-#     keyword_index = zip_path.find("Hhitlist")
-#     Hfilename = zip_path[keyword_index:]
-#     new_data = {
-#         "scandate": date_string,
-#         "number": f"{num}M",
-#         "size": f"{file_size_gb}GB",
-#         "download": f"http://175.6.54.250/{Hfilename}"
-#     }
-
-#     json_data.append(new_data)
-#     with open(filename, 'w', encoding='utf-8') as f:
-#         json.dump(json_data, f, ensure_ascii=False, indent=2)
-
-# def copy_and_replace_files(src_folder, dest_folder):
-#     for filename in os.listdir(src_folder):
-#         src_file_path = os.path.join(src_folder, filename)
-#         dest_file_path = os.path.join(dest_folder, filename)
-        
-#         if os.path.isfile(src_file_path):
-#             shutil.copy2(src_file_path, dest_file_path)
-#             print(f"Copied and replaced: {src_file_path} to {dest_file_path}")
-
-# def move_zip_file(src_folder, dest_folder):
-#     for filename in os.listdir(src_folder):
-#         if filename.endswith('.zip'):
-#             src_file_path = os.path.join(src_folder, filename)
-#             dest_file_path = os.path.join(dest_folder, filename)
-            
-#             shutil.move(src_file_path, dest_file_path)
-#             print(f"Moved: {src_file_path} to {dest_file_path}")
-
+    # 遍历指定目录及其子目录
+    for base_dir in base_dirs:
+        for root, _, files in os.walk(base_dir):
+            for file in files:
+                match = pattern.match(file)  # 检查文件名格式
+                if match:
+                    file_date_str = match.group(1)  # 提取日期部分
+                    try:
+                        file_date = datetime.strptime(file_date_str, "%Y-%m-%d")
+                        # 检查日期是否早于半年前
+                        if file_date <= half_year_ago:
+                            full_path = os.path.join(root, file)
+                            old_data.append(full_path)
+                    except ValueError:
+                        # 如果日期格式解析失败，跳过
+                        pass
+    return old_data      
 
 if __name__ == "__main__":
     # step 1: seed collection
@@ -617,15 +588,16 @@ if __name__ == "__main__":
     distribution_analysis(Hhitlist_asset) 
 
     print("complete IPv6 asset scanning.")
-    
-    # total = round(len(ips)/1000000, 2)
-    # monthly_scan_result(total)
-    # download_table(Hhitlist, total)
-    # src_folder = 'data/jsons'  
-    # dest_folder = '/dabing/vue-ipv6/src/data'  
-    # copy_and_replace_files(src_folder, dest_folder)
-    # src_folder = 'data'
-    # dest_folder = '/dabing/vue-ipv6/public'
-    # move_zip_file(src_folder, dest_folder)
-    # HaliasPrefix = directory + get_latest_file_with_date('HaliasPrefix', directory)
-    # alias_unfile(HaliasPrefix)
+
+    current_dir = os.getcwd()
+    data_dir = os.path.join(current_dir, "data")
+
+    old_data = find_old_data([current_dir, data_dir])
+
+    if old_data:
+        for f in old_data:
+            try:
+                os.remove(f)  # 删除文件
+                print(f"deleted: {f}")
+            except Exception as e:
+                print(f"error deleting {f}: {e}")

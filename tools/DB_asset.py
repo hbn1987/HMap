@@ -5,6 +5,8 @@ import hashlib
 import ipaddress
 import os
 from pymongo import MongoClient
+import pandas as pd
+import shutil
 
 def ipv6_to_int(ipv6_address):
     ipv6_int = int(ipaddress.IPv6Address(ipv6_address))
@@ -63,7 +65,8 @@ def extract_banner(service, data):
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -119,7 +122,8 @@ Compression Algorithms:
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -149,7 +153,8 @@ def extract_http_data(service, data):
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBody_title: {title}\nBody_sha256: {body_sha256}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Body Title": title, "Body sha256": body_sha256}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Body Title": title, "Body sha256": body_sha256}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -322,7 +327,8 @@ Certificate Information:
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nJarm: {jarm_fingerprint}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Jarm": jarm_fingerprint}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Jarm": jarm_fingerprint}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -422,7 +428,8 @@ SSL Certificate:
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -461,7 +468,8 @@ SMB Status:
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -502,7 +510,8 @@ NSN Service Versions:
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -587,7 +596,8 @@ SSL Certificate:
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -616,7 +626,8 @@ def extract_amqp0915672_data(service, data):
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -641,7 +652,8 @@ def extract_redis6379_data(service, data):
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -664,7 +676,8 @@ def extract_mongodb27017_data(service, data):
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}}
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash}},
+        "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
 
@@ -687,6 +700,42 @@ def find_closest_file(prefix, folder = "data/"):
     closest_file = folder + closest_file
     return closest_file
 
+def find_closest_json_file(prefix, folder="data/"):
+    """
+    Find the closest JSON file based on the date in its filename.
+    :param prefix: The prefix of the file (e.g., 'Hassets_').
+    :param folder: The folder to search for files.
+    :return: The full path of the closest JSON file.
+    """
+    closest_file = None
+    closest_date = None
+
+    # Ensure the folder ends with a '/'
+    if not folder.endswith('/'):
+        folder += '/'
+
+    for filename in os.listdir(folder):
+        if filename.startswith(prefix) and filename.endswith(".json"):
+            # Extract the date part from the filename
+            date_str = filename[len(prefix):-5]  # Strip prefix and ".json"
+            try:
+                # Parse the date
+                file_date = datetime.datetime.strptime(date_str, "%Y-%m-%d").date()
+                today = datetime.date.today()
+
+                # Check if this file is closer to today's date
+                if closest_date is None or abs(today - file_date) < abs(today - closest_date):
+                    closest_date = file_date
+                    closest_file = filename
+            except ValueError:
+                # Skip files with invalid date format
+                continue
+
+    if closest_file:
+        return folder + closest_file
+    else:
+        return None
+
 def ip6int_to_ints(ip6int):
     high = (ip6int >> 80) & (2**48 - 1)  # High 48 bits
     mid = (ip6int >> 32) & (2**48 - 1)   # Mid 48 bits
@@ -699,13 +748,13 @@ def insert_data_to_mongo(data):
         for ip, ip_data in data.items():
             ip_index = ip_data["IP Index"]
             iphigh, ipmid, iplow = ip6int_to_ints(ip_index)
-            timestamp = int(datetime.datetime.now().timestamp() * 1000)
+            timestamp = ip_data.get("Timestamp", int(1735026029858))
             
             services_list = []
             services = ip_data.get("Services", {})
             for service_name, service_data in services.items():
                 service_info = {
-                    "service_name": service_name,
+                    "service_name": service_name.upper(),
                     "banner": service_data.get("Banner", ""),
                     "banner_hash": service_data.get("Banner Hash", None)
                 }
@@ -727,6 +776,7 @@ def insert_data_to_mongo(data):
             
             domain_name = ip_data.get("Domain Name", None)  # May not exist
             os_info = ip_data.get("OS", None)  # Default to None if not present
+            cve = ip_data.get("CVE", None)
 
             # Construct the MongoDB document
             document = {
@@ -750,12 +800,55 @@ def insert_data_to_mongo(data):
                 document["os_device_type"] = os_info.get("Device Type", "Unknown")  # Default to "Unknown"
                 document["os_name"] = os_info.get("OS", "Unknown")  # Default to "Unknown"
             
+            if cve:
+                document["cve"] = cve
             # Insert the document into the MongoDB collection
             collection.insert_one(document)
         
         print(f"data successfully written to MongoDB! database: Hassets, collection: {collection_name}")
     except Exception as e:
         print(f"error writing to MongoDB: {e}")
+
+def merge_json_files_to_latest(file1, file2):
+    """
+    Merge two JSON files and overwrite the first file with the result.
+    """
+    try:
+        # Read the first file
+        with open(file1, 'r', encoding='utf-8') as f:
+            data1 = json.load(f)
+        
+        # Read the second file
+        with open(file2, 'r', encoding='utf-8') as f:
+            data2 = json.load(f)
+        
+        # Merge the dictionaries (keys from the second file overwrite keys from the first)
+        merged_data = {**data1, **data2}
+        
+        # Write the merged result back to the first file
+        with open(file1, 'w', encoding='utf-8') as f:
+            json.dump(merged_data, f, indent=4)
+        
+        print(f"merged result has been written to {file1}.")
+    except Exception as e:
+        print(f"error occurred: {e}")
+
+def match_cpe_to_cve(cpe, cpe_cve_dict):
+    matched_cves = {}
+    for cpe_key, cve_entries in cpe_cve_dict.items():
+        if cpe[7:] in cpe_key:
+            for cve_id, description in cve_entries:
+                matched_cves[cve_id] = description
+            return matched_cves
+
+def copy_and_replace_files(src_folder, dest_folder):
+    for filename in os.listdir(src_folder):
+        src_file_path = os.path.join(src_folder, filename)
+        dest_file_path = os.path.join(dest_folder, filename)
+        
+        if os.path.isfile(src_file_path):
+            shutil.copy2(src_file_path, dest_file_path)
+            print(f"copied and replaced: {src_file_path} to {dest_file_path}")
 
 if __name__ == "__main__":
     all_data = {}
@@ -801,6 +894,11 @@ if __name__ == "__main__":
                     print(f"no specific case for {service}")
 
     closest_file = find_closest_file(prefix = "Hhitlist-os_")
+
+    cpe_pattern = r'cpe:/\S+'
+    with open('tools/nvd_data/cve2cpe.json', 'r') as file:
+        cpe_dict = json.load(file)
+
     with open(closest_file, 'r') as file:
         for line in file:
             line = line.strip()
@@ -809,11 +907,16 @@ if __name__ == "__main__":
             ip = parts[0]
             device_type = parts[1]
             os_info = parts[2]
-            ip6int = ipv6_to_int(ip)
+            ip6int = ipv6_to_int(ip)            
 
+            cpe_match = re.search(cpe_pattern, line)
+            if cpe_match:
+                cpe_match_result = cpe_match.group()
+            matched_cve_data = match_cpe_to_cve(cpe_match_result, cpe_dict)
             entry = {
                 "IP Index": ip6int,
-                "OS": {"Device Type": device_type, "OS": os_info}
+                "OS": {"Device Type": device_type, "OS": os_info},
+                "CVE": matched_cve_data
             }
             add_global_data(ip, entry)
 
@@ -858,14 +961,113 @@ if __name__ == "__main__":
     print(f"total asset number: {len(all_data)}")
     filename = closest_file.replace("Hhitlist-geo", "Hassets") + ".json"
     write_to_json_file(filename)
-
     client = MongoClient('mongodb://dabing:ipv6celiang@localhost:27017/', authSource='Hassets')
     db = client['Hassets']
-    collection_name = filename.rstrip(".json").replace("data/", "")
+
+    closest_json_file = find_closest_json_file(prefix = "Hassets_")
+    latest_json_file = "data/Hassets_latest.json"
+    merge_json_files_to_latest(latest_json_file, closest_json_file)
+
+    collection_name = latest_json_file.rstrip(".json").replace("data/", "")
     collection = db[collection_name]
 
-    with open(filename, 'r') as file:
+    db[collection_name].drop()
+    print(f"collection '{collection_name}' has been dropped.")
+
+    with open(latest_json_file, 'r') as file:
         data = json.load(file)
+    insert_data_to_mongo(data)    
+
+    pipeline = [
+        {"$project": {"country": {"$ifNull": ["$country", "Unknown"]}}},  # 处理空的 Country 字段
+        {"$group": {"_id": "$country", "ip_count": {"$sum": 1}}},
+        {"$sort": {"ip_count": -1}}
+    ]
+
+    # 执行聚合查询
+    results = collection.aggregate(pipeline)
+
+    # 整理数据
+    cc_dict = {}
+    for result in results:
+        country_code = result["_id"]
+        ip_count = result["ip_count"]
+        cc_dict[country_code] = ip_count
+
+    with open('./tools/data/CC-Country.json', 'r', encoding='utf-8') as f: # CC to country name
+        countries_dict = json.load(f)
+
+    all_cc_result = {"title": f"IPv6 Assets by Country (K)", "data": []}
+    for cc, ip_count in cc_dict.items():
+        try:
+            all_cc_result["data"].append({"name": f"{cc}-{countries_dict[cc]}", "value": round(ip_count / 1000, 2)})
+        except KeyError:
+            pass    
+
+    # 保存为 JSON 文件
+    output_json_file = "data/jsons/countryAsset.json"
+    with open(output_json_file, 'w', encoding='utf-8') as f:
+        json.dump(all_cc_result, f, ensure_ascii=False, indent=2)
+
+    print(f"results successfully saved to {output_json_file}")
+
+    top_cc_result = {"data": [], "unit": "K"}
+    print('total Countries:', len(cc_dict))
+
+    top10_cc = sorted(cc_dict.items(), key=lambda x: x[1], reverse=True)[:10]
+
+    # 填充数据
+    for cc, num in top10_cc:
+        top_cc_result["data"].append({
+            "name": f"{cc}-{countries_dict[cc]}",  # 使用国家代码
+            "value": round(num / 1000, 2)
+        })
+
+    output_json_file = "data/jsons/topCountry.json"
+
+    # 将结果写入 JSON 文件
+    with open(output_json_file, 'w', encoding='utf-8') as f:
+        json.dump(top_cc_result, f, ensure_ascii=False, indent=2)
     
-    insert_data_to_mongo(data)
+    print(f"top 10 countries data exported to {output_json_file}")
+
+    ASname_dict = dict()
+    data = pd.read_csv('./tools/data/GeoLite2-ASN-Blocks-IPv6.csv')
+    for _, line in data.iterrows():
+        ASname_dict[line["autonomous_system_number"]] = line["autonomous_system_organization"]
+
+    pipeline = [
+        {"$match": {"asn": {"$exists": True, "$ne": ""}}},  # 筛选出asn字段存在且不为空的文档
+        {"$group": {"_id": "$asn", "ip_count": {"$sum": 1}}},  # 按ASN分组并统计IP数量
+        {"$sort": {"ip_count": -1}},  # 按IP数量降序排序
+        {"$limit": 11}  # 取前10个ASN
+    ]
+
+    # 执行聚合查询
+    results = list(collection.aggregate(pipeline))
+
+    # 组织数据
+    top_asn_result = {"data": [], "unit": "K"}
+    for result in results:
+        asn = result["_id"]
+        if asn != 'unknown':
+            ip_count = result["ip_count"]
+            top_asn_result["data"].append({
+                "name": f"AS{asn}-{ASname_dict[int(asn)]}",  # 格式化名称
+                "value": round(ip_count / 1000, 2)  # 转换单位为千，保留两位小数
+            })
+
+    # 生成输出 JSON 文件名
+    output_json_file = f"data/jsons/topAS.json"
+
+    # 写入 JSON 文件
+    with open(output_json_file, 'w', encoding='utf-8') as f:
+        json.dump(top_asn_result, f, ensure_ascii=False, indent=2)
+
+    print(f"top 10 ASN data exported to {output_json_file}")
+
     client.close()
+
+    src_folder = 'data/jsons'  
+    dest_folder = '/dabing/vue-ipv6/src/data'  
+    copy_and_replace_files(src_folder, dest_folder)

@@ -1,212 +1,728 @@
 {
-  "title": "IPv6 Assets by Country Scanned on 2024-09-10 (10K)",
+  "title": "IPv6 Assets by Country (K)",
   "data": [
     {
-      "name": "AF-阿富汗",
-      "value": 0.0
+      "name": "US-美国",
+      "value": 626.01
     },
     {
-      "name": "AO-安哥拉",
-      "value": 0.0
+      "name": "RU-俄罗斯",
+      "value": 361.45
     },
     {
-      "name": "AL-阿尔巴尼亚",
-      "value": 0.11
-    },
-    {
-      "name": "DZ-阿尔及利亚",
-      "value": 0.02
-    },
-    {
-      "name": "AR-阿根廷",
-      "value": 1.03
-    },
-    {
-      "name": "AM-亚美尼亚",
-      "value": 0.01
-    },
-    {
-      "name": "AU-澳大利亚",
-      "value": 1.12
-    },
-    {
-      "name": "AT-奥地利",
-      "value": 0.77
-    },
-    {
-      "name": "AZ-阿塞拜疆",
-      "value": 0.0
-    },
-    {
-      "name": "BI-布隆迪",
-      "value": 0.0
-    },
-    {
-      "name": "BE-比利时",
-      "value": 0.39
-    },
-    {
-      "name": "BJ-贝宁",
-      "value": 0.0
-    },
-    {
-      "name": "BF-布基纳法索",
-      "value": 0.0
-    },
-    {
-      "name": "BD-孟加拉国",
-      "value": 0.03
-    },
-    {
-      "name": "BG-保加利亚",
-      "value": 1.49
-    },
-    {
-      "name": "BA-波斯尼亚和黑塞哥维那",
-      "value": 0.0
-    },
-    {
-      "name": "BY-白俄罗斯",
-      "value": 0.1
-    },
-    {
-      "name": "BZ-伯利兹",
-      "value": 0.06
-    },
-    {
-      "name": "BM-百慕大群岛",
-      "value": 0.0
-    },
-    {
-      "name": "BO-玻利维亚",
-      "value": 0.9
-    },
-    {
-      "name": "BR-巴西",
-      "value": 11.26
-    },
-    {
-      "name": "BN-文莱",
-      "value": 0.0
-    },
-    {
-      "name": "BT-不丹",
-      "value": 0.02
-    },
-    {
-      "name": "BW-博茨瓦纳",
-      "value": 0.0
-    },
-    {
-      "name": "KH-柬埔寨",
-      "value": 0.01
-    },
-    {
-      "name": "CM-喀麦隆",
-      "value": 0.01
-    },
-    {
-      "name": "CA-加拿大",
-      "value": 1.57
-    },
-    {
-      "name": "CF-中非共和国",
-      "value": 0.0
-    },
-    {
-      "name": "TD-乍得",
-      "value": 0.0
-    },
-    {
-      "name": "CL-智利",
-      "value": 0.05
+      "name": "DE-德国",
+      "value": 325.26
     },
     {
       "name": "CN-中国",
-      "value": 26.53
+      "value": 320.43
+    },
+    {
+      "name": "PL-波兰",
+      "value": 262.28
+    },
+    {
+      "name": "BR-巴西",
+      "value": 187.23
+    },
+    {
+      "name": "TR-土耳其",
+      "value": 153.38
+    },
+    {
+      "name": "NL-荷兰",
+      "value": 123.74
+    },
+    {
+      "name": "FR-法国",
+      "value": 84.23
+    },
+    {
+      "name": "GB-英国",
+      "value": 78.81
+    },
+    {
+      "name": "UA-乌克兰",
+      "value": 57.3
+    },
+    {
+      "name": "JP-日本",
+      "value": 47.68
+    },
+    {
+      "name": "RO-罗马尼亚",
+      "value": 46.99
+    },
+    {
+      "name": "EE-爱沙尼亚",
+      "value": 39.38
+    },
+    {
+      "name": "SA-沙特阿拉伯",
+      "value": 32.73
+    },
+    {
+      "name": "BG-保加利亚",
+      "value": 30.28
+    },
+    {
+      "name": "CH-瑞士",
+      "value": 29.16
+    },
+    {
+      "name": "IE-爱尔兰",
+      "value": 29.16
+    },
+    {
+      "name": "CZ-捷克共和国",
+      "value": 28.71
+    },
+    {
+      "name": "AE-阿拉伯联合酋长国",
+      "value": 28.04
+    },
+    {
+      "name": "MX-墨西哥",
+      "value": 26.55
+    },
+    {
+      "name": "ES-西班牙",
+      "value": 23.45
+    },
+    {
+      "name": "SG-新加坡",
+      "value": 23.37
+    },
+    {
+      "name": "IN-印度",
+      "value": 21.59
+    },
+    {
+      "name": "CA-加拿大",
+      "value": 21.32
+    },
+    {
+      "name": "LT-立陶宛",
+      "value": 17.16
+    },
+    {
+      "name": "AR-阿根廷",
+      "value": 15.85
+    },
+    {
+      "name": "SC-塞舌尔",
+      "value": 14.86
+    },
+    {
+      "name": "BO-玻利维亚",
+      "value": 14.33
+    },
+    {
+      "name": "AU-澳大利亚",
+      "value": 12.73
+    },
+    {
+      "name": "SE-瑞典",
+      "value": 12.37
+    },
+    {
+      "name": "HK-香港",
+      "value": 11.51
+    },
+    {
+      "name": "AT-奥地利",
+      "value": 11.1
+    },
+    {
+      "name": "IT-意大利",
+      "value": 9.52
+    },
+    {
+      "name": "NO-挪威",
+      "value": 8.92
+    },
+    {
+      "name": "ID-印度尼西亚",
+      "value": 8.12
+    },
+    {
+      "name": "TH-泰国",
+      "value": 7.53
+    },
+    {
+      "name": "NP-尼泊尔",
+      "value": 7.49
     },
     {
       "name": "CO-哥伦比亚",
-      "value": 0.54
+      "value": 7.48
     },
     {
-      "name": "CG-刚果",
-      "value": 0.0
+      "name": "PE-秘鲁",
+      "value": 6.96
     },
     {
-      "name": "CI-科特迪瓦",
-      "value": 0.0
+      "name": "FI-芬兰",
+      "value": 6.51
     },
     {
-      "name": "CR-哥斯达黎加",
-      "value": 0.04
+      "name": "VN-越南",
+      "value": 6.21
+    },
+    {
+      "name": "PH-菲律宾",
+      "value": 5.61
+    },
+    {
+      "name": "MD-摩尔多瓦",
+      "value": 5.16
+    },
+    {
+      "name": "BE-比利时",
+      "value": 4.95
+    },
+    {
+      "name": "LU-卢森堡",
+      "value": 4.91
+    },
+    {
+      "name": "TW-台湾",
+      "value": 4.79
+    },
+    {
+      "name": "LV-拉脱维亚",
+      "value": 4.46
+    },
+    {
+      "name": "BY-白俄罗斯",
+      "value": 4.3
+    },
+    {
+      "name": "ZA-南非",
+      "value": 3.95
+    },
+    {
+      "name": "DK-丹麦",
+      "value": 3.72
+    },
+    {
+      "name": "KZ-哈萨克斯坦",
+      "value": 3.66
+    },
+    {
+      "name": "NZ-新西兰",
+      "value": 3.47
+    },
+    {
+      "name": "HN-洪都拉斯",
+      "value": 3.0
+    },
+    {
+      "name": "HU-匈牙利",
+      "value": 2.72
+    },
+    {
+      "name": "CY-塞浦路斯",
+      "value": 2.52
+    },
+    {
+      "name": "MY-马来西亚",
+      "value": 2.35
+    },
+    {
+      "name": "MU-毛里求斯",
+      "value": 2.08
+    },
+    {
+      "name": "PT-葡萄牙",
+      "value": 2.07
+    },
+    {
+      "name": "IL-以色列",
+      "value": 1.94
+    },
+    {
+      "name": "GR-希腊",
+      "value": 1.88
+    },
+    {
+      "name": "AL-阿尔巴尼亚",
+      "value": 1.73
+    },
+    {
+      "name": "SK-斯洛伐克",
+      "value": 1.55
+    },
+    {
+      "name": "KR-韩国",
+      "value": 1.51
+    },
+    {
+      "name": "AI-安圭拉",
+      "value": 1.28
+    },
+    {
+      "name": "PK-巴基斯坦",
+      "value": 1.25
+    },
+    {
+      "name": "EC-厄瓜多尔",
+      "value": 1.13
+    },
+    {
+      "name": "BD-孟加拉国",
+      "value": 1.12
+    },
+    {
+      "name": "SI-斯洛文尼亚",
+      "value": 0.94
+    },
+    {
+      "name": "CL-智利",
+      "value": 0.91
+    },
+    {
+      "name": "IQ-伊拉克",
+      "value": 0.83
+    },
+    {
+      "name": "RS-塞尔维亚",
+      "value": 0.8
+    },
+    {
+      "name": "UY-乌拉圭",
+      "value": 0.64
     },
     {
       "name": "HR-克罗地亚",
+      "value": 0.61
+    },
+    {
+      "name": "BZ-伯利兹",
+      "value": 0.61
+    },
+    {
+      "name": "IR-伊朗",
+      "value": 0.6
+    },
+    {
+      "name": "KE-肯尼亚",
+      "value": 0.58
+    },
+    {
+      "name": "CR-哥斯达黎加",
+      "value": 0.53
+    },
+    {
+      "name": "VU-瓦努阿图",
+      "value": 0.53
+    },
+    {
+      "name": "IS-冰岛",
+      "value": 0.5
+    },
+    {
+      "name": "LK-斯里兰卡",
+      "value": 0.47
+    },
+    {
+      "name": "EG-埃及",
+      "value": 0.42
+    },
+    {
+      "name": "PA-巴拿马",
+      "value": 0.33
+    },
+    {
+      "name": "VE-委内瑞拉",
+      "value": 0.32
+    },
+    {
+      "name": "KW-科威特",
+      "value": 0.32
+    },
+    {
+      "name": "QA-卡塔尔",
+      "value": 0.32
+    },
+    {
+      "name": "MA-摩洛哥",
+      "value": 0.29
+    },
+    {
+      "name": "DZ-阿尔及利亚",
+      "value": 0.29
+    },
+    {
+      "name": "DO-多米尼加共和国",
+      "value": 0.29
+    },
+    {
+      "name": "GT-危地马拉",
+      "value": 0.27
+    },
+    {
+      "name": "BT-不丹",
+      "value": 0.25
+    },
+    {
+      "name": "OM-阿曼",
+      "value": 0.25
+    },
+    {
+      "name": "GI-直布罗陀",
+      "value": 0.25
+    },
+    {
+      "name": "UG-乌干达",
+      "value": 0.24
+    },
+    {
+      "name": "MN-蒙古",
+      "value": 0.2
+    },
+    {
+      "name": "KH-柬埔寨",
+      "value": 0.19
+    },
+    {
+      "name": "PY-巴拉圭",
+      "value": 0.18
+    },
+    {
+      "name": "GE-格鲁吉亚",
+      "value": 0.17
+    },
+    {
+      "name": "TN-突尼斯",
+      "value": 0.17
+    },
+    {
+      "name": "UZ-乌兹别克斯坦",
+      "value": 0.15
+    },
+    {
+      "name": "MO-澳门",
+      "value": 0.14
+    },
+    {
+      "name": "LB-黎巴嫩",
+      "value": 0.13
+    },
+    {
+      "name": "MT-马耳他",
+      "value": 0.13
+    },
+    {
+      "name": "TT-特立尼达和多巴哥",
+      "value": 0.13
+    },
+    {
+      "name": "NI-尼加拉瓜",
+      "value": 0.13
+    },
+    {
+      "name": "MM-缅甸",
+      "value": 0.13
+    },
+    {
+      "name": "TZ-坦桑尼亚",
+      "value": 0.13
+    },
+    {
+      "name": "LA-老挝人民民主共和国",
+      "value": 0.12
+    },
+    {
+      "name": "NC-新喀里多尼亚",
+      "value": 0.11
+    },
+    {
+      "name": "AM-亚美尼亚",
+      "value": 0.1
+    },
+    {
+      "name": "SV-萨尔瓦多",
+      "value": 0.09
+    },
+    {
+      "name": "PR-波多黎各",
+      "value": 0.09
+    },
+    {
+      "name": "NG-尼日利亚",
+      "value": 0.08
+    },
+    {
+      "name": "KG-吉尔吉斯斯坦",
+      "value": 0.08
+    },
+    {
+      "name": "GY-圭亚那",
+      "value": 0.07
+    },
+    {
+      "name": "AG-安提瓜和巴布达",
+      "value": 0.07
+    },
+    {
+      "name": "CM-喀麦隆",
+      "value": 0.07
+    },
+    {
+      "name": "MK-马其顿",
+      "value": 0.06
+    },
+    {
+      "name": "JM-牙买加",
+      "value": 0.06
+    },
+    {
+      "name": "BA-波斯尼亚和黑塞哥维那",
+      "value": 0.06
+    },
+    {
+      "name": "SM-圣马力诺",
+      "value": 0.06
+    },
+    {
+      "name": "AX-奥兰群岛",
       "value": 0.05
+    },
+    {
+      "name": "MW-马拉维",
+      "value": 0.05
+    },
+    {
+      "name": "GH-加纳",
+      "value": 0.05
+    },
+    {
+      "name": "AZ-阿塞拜疆",
+      "value": 0.05
+    },
+    {
+      "name": "VG-英属维尔京群岛",
+      "value": 0.05
+    },
+    {
+      "name": "ZW-津巴布韦",
+      "value": 0.04
+    },
+    {
+      "name": "JO-乔丹",
+      "value": 0.04
+    },
+    {
+      "name": "AO-安哥拉",
+      "value": 0.04
+    },
+    {
+      "name": "ML-马里",
+      "value": 0.04
+    },
+    {
+      "name": "CI-科特迪瓦",
+      "value": 0.04
+    },
+    {
+      "name": "BH-巴林",
+      "value": 0.03
+    },
+    {
+      "name": "RE-留尼汪",
+      "value": 0.03
+    },
+    {
+      "name": "LI-列支敦士登",
+      "value": 0.03
+    },
+    {
+      "name": "RW-卢旺达",
+      "value": 0.03
+    },
+    {
+      "name": "BF-布基纳法索",
+      "value": 0.03
+    },
+    {
+      "name": "SN-塞内加尔",
+      "value": 0.03
+    },
+    {
+      "name": "BB-巴巴多斯",
+      "value": 0.02
+    },
+    {
+      "name": "MG-马达加斯加",
+      "value": 0.02
+    },
+    {
+      "name": "GP-瓜德罗普",
+      "value": 0.02
+    },
+    {
+      "name": "SX-荷属圣马丁",
+      "value": 0.02
+    },
+    {
+      "name": "IM-马恩岛",
+      "value": 0.02
+    },
+    {
+      "name": "TJ-塔吉克斯坦",
+      "value": 0.02
+    },
+    {
+      "name": "PS-巴勒斯坦",
+      "value": 0.02
+    },
+    {
+      "name": "CW-库拉索",
+      "value": 0.01
+    },
+    {
+      "name": "HT-海地",
+      "value": 0.01
+    },
+    {
+      "name": "PF-法属波利尼西亚",
+      "value": 0.01
+    },
+    {
+      "name": "GA-加蓬",
+      "value": 0.01
+    },
+    {
+      "name": "BS-巴哈马",
+      "value": 0.01
+    },
+    {
+      "name": "WS-萨摩亚",
+      "value": 0.01
+    },
+    {
+      "name": "SR-苏里南",
+      "value": 0.01
+    },
+    {
+      "name": "TG-多哥",
+      "value": 0.01
+    },
+    {
+      "name": "TD-乍得",
+      "value": 0.01
+    },
+    {
+      "name": "CG-刚果",
+      "value": 0.01
+    },
+    {
+      "name": "SB-所罗门群岛",
+      "value": 0.01
+    },
+    {
+      "name": "BW-博茨瓦纳",
+      "value": 0.01
+    },
+    {
+      "name": "GU-关岛",
+      "value": 0.01
+    },
+    {
+      "name": "VI-美属维尔京群岛",
+      "value": 0.01
+    },
+    {
+      "name": "GD-格林纳达",
+      "value": 0.01
+    },
+    {
+      "name": "SL-塞拉利昂",
+      "value": 0.01
+    },
+    {
+      "name": "MV-马尔代夫",
+      "value": 0.01
+    },
+    {
+      "name": "LR-利比里亚",
+      "value": 0.01
+    },
+    {
+      "name": "DM-多米尼克",
+      "value": 0.01
+    },
+    {
+      "name": "AF-阿富汗",
+      "value": 0.01
+    },
+    {
+      "name": "ME-黑山",
+      "value": 0.01
+    },
+    {
+      "name": "LC-圣卢西亚",
+      "value": 0.01
+    },
+    {
+      "name": "MQ-马提尼克",
+      "value": 0.01
+    },
+    {
+      "name": "TC-特克斯和凯科斯群岛",
+      "value": 0.01
+    },
+    {
+      "name": "CD-民主刚果",
+      "value": 0.01
+    },
+    {
+      "name": "LY-利比亚",
+      "value": 0.01
+    },
+    {
+      "name": "MF-圣马丁",
+      "value": 0.01
+    },
+    {
+      "name": "GQ-赤道几内亚",
+      "value": 0.01
+    },
+    {
+      "name": "YE-也门",
+      "value": 0.01
+    },
+    {
+      "name": "PG-巴布亚新几内亚",
+      "value": 0.01
+    },
+    {
+      "name": "BJ-贝宁",
+      "value": 0.01
+    },
+    {
+      "name": "FO-法罗群岛",
+      "value": 0.01
+    },
+    {
+      "name": "SO-索马里",
+      "value": 0.01
+    },
+    {
+      "name": "PW-帕劳",
+      "value": 0.01
+    },
+    {
+      "name": "ZM-赞比亚",
+      "value": 0.01
     },
     {
       "name": "CU-古巴",
       "value": 0.0
     },
     {
-      "name": "CY-塞浦路斯",
-      "value": 0.23
-    },
-    {
-      "name": "CZ-捷克共和国",
-      "value": 2.25
-    },
-    {
-      "name": "CD-民主刚果",
-      "value": 0.0
-    },
-    {
-      "name": "DK-丹麦",
-      "value": 0.24
-    },
-    {
-      "name": "DJ-吉布提",
-      "value": 0.0
-    },
-    {
-      "name": "DO-多米尼加共和国",
-      "value": 0.02
-    },
-    {
-      "name": "TL-东帝汶",
-      "value": 0.0
-    },
-    {
-      "name": "EC-厄瓜多尔",
-      "value": 0.08
-    },
-    {
-      "name": "EG-埃及",
-      "value": 0.03
-    },
-    {
-      "name": "SV-萨尔瓦多",
-      "value": 0.01
-    },
-    {
-      "name": "GQ-赤道几内亚",
-      "value": 0.0
-    },
-    {
-      "name": "ER-厄立特里亚",
-      "value": 0.0
-    },
-    {
-      "name": "EE-爱沙尼亚",
-      "value": 2.65
-    },
-    {
-      "name": "ET-埃塞俄比亚",
-      "value": 0.0
-    },
-    {
-      "name": "FK-福克兰群岛",
+      "name": "VA-梵蒂冈",
       "value": 0.0
     },
     {
@@ -214,663 +730,19 @@
       "value": 0.0
     },
     {
-      "name": "FI-芬兰",
-      "value": 0.48
-    },
-    {
-      "name": "FR-法国",
-      "value": 6.64
-    },
-    {
-      "name": "GF-法属圭亚那",
+      "name": "AW-阿鲁巴",
       "value": 0.0
-    },
-    {
-      "name": "TF-法属南部领地",
-      "value": 0.0
-    },
-    {
-      "name": "GA-加蓬",
-      "value": 0.0
-    },
-    {
-      "name": "GM-冈比亚",
-      "value": 0.0
-    },
-    {
-      "name": "DE-德国",
-      "value": 26.71
-    },
-    {
-      "name": "GE-格鲁吉亚",
-      "value": 0.01
-    },
-    {
-      "name": "GH-加纳",
-      "value": 0.0
-    },
-    {
-      "name": "GR-希腊",
-      "value": 0.11
-    },
-    {
-      "name": "GL-格陵兰",
-      "value": 0.0
-    },
-    {
-      "name": "GT-危地马拉",
-      "value": 0.01
-    },
-    {
-      "name": "GN-几内亚",
-      "value": 0.0
-    },
-    {
-      "name": "GW-几内亚比绍",
-      "value": 0.0
-    },
-    {
-      "name": "GY-圭亚那",
-      "value": 0.01
-    },
-    {
-      "name": "HT-海地",
-      "value": 0.0
-    },
-    {
-      "name": "HM-赫德岛和麦克唐纳群岛",
-      "value": 0.0
-    },
-    {
-      "name": "HN-洪都拉斯",
-      "value": 0.09
-    },
-    {
-      "name": "HU-匈牙利",
-      "value": 0.2
-    },
-    {
-      "name": "IS-冰岛",
-      "value": 0.04
-    },
-    {
-      "name": "IN-印度",
-      "value": 1.65
-    },
-    {
-      "name": "ID-印度尼西亚",
-      "value": 0.43
-    },
-    {
-      "name": "IR-伊朗",
-      "value": 0.03
-    },
-    {
-      "name": "IQ-伊拉克",
-      "value": 0.02
-    },
-    {
-      "name": "IE-爱尔兰",
-      "value": 2.29
-    },
-    {
-      "name": "IL-以色列",
-      "value": 0.17
-    },
-    {
-      "name": "IT-意大利",
-      "value": 0.56
-    },
-    {
-      "name": "JM-牙买加",
-      "value": 0.0
-    },
-    {
-      "name": "JP-日本",
-      "value": 4.03
-    },
-    {
-      "name": "JO-乔丹",
-      "value": 0.0
-    },
-    {
-      "name": "KZ-哈萨克斯坦",
-      "value": 0.07
-    },
-    {
-      "name": "KE-肯尼亚",
-      "value": 0.04
-    },
-    {
-      "name": "XK-科索沃",
-      "value": 0.0
-    },
-    {
-      "name": "KW-科威特",
-      "value": 0.03
-    },
-    {
-      "name": "KG-吉尔吉斯斯坦",
-      "value": 0.01
-    },
-    {
-      "name": "LA-老挝人民民主共和国",
-      "value": 0.01
-    },
-    {
-      "name": "LV-拉脱维亚",
-      "value": 0.05
-    },
-    {
-      "name": "LB-黎巴嫩",
-      "value": 0.01
-    },
-    {
-      "name": "LS-莱索托",
-      "value": 0.0
-    },
-    {
-      "name": "LR-利比里亚",
-      "value": 0.0
-    },
-    {
-      "name": "LY-利比亚",
-      "value": 0.0
-    },
-    {
-      "name": "LT-立陶宛",
-      "value": 1.27
-    },
-    {
-      "name": "LU-卢森堡",
-      "value": 0.3
-    },
-    {
-      "name": "MG-马达加斯加",
-      "value": 0.0
-    },
-    {
-      "name": "MW-马拉维",
-      "value": 0.0
-    },
-    {
-      "name": "MY-马来西亚",
-      "value": 0.17
-    },
-    {
-      "name": "MV-马尔代夫",
-      "value": 0.0
-    },
-    {
-      "name": "ML-马里",
-      "value": 0.0
-    },
-    {
-      "name": "MT-马耳他",
-      "value": 0.0
-    },
-    {
-      "name": "MR-毛里塔尼亚",
-      "value": 0.0
-    },
-    {
-      "name": "MU-毛里求斯",
-      "value": 0.15
-    },
-    {
-      "name": "MX-墨西哥",
-      "value": 1.45
-    },
-    {
-      "name": "MD-摩尔多瓦",
-      "value": 0.22
-    },
-    {
-      "name": "MN-蒙古",
-      "value": 0.01
-    },
-    {
-      "name": "ME-黑山",
-      "value": 0.0
-    },
-    {
-      "name": "MA-摩洛哥",
-      "value": 0.02
-    },
-    {
-      "name": "MZ-莫桑比克",
-      "value": 0.0
-    },
-    {
-      "name": "MM-缅甸",
-      "value": 0.01
-    },
-    {
-      "name": "NA-纳米比亚",
-      "value": 0.0
-    },
-    {
-      "name": "NP-尼泊尔",
-      "value": 0.54
-    },
-    {
-      "name": "NL-荷兰",
-      "value": 9.35
-    },
-    {
-      "name": "NZ-新西兰",
-      "value": 0.29
-    },
-    {
-      "name": "NI-尼加拉瓜",
-      "value": 0.01
-    },
-    {
-      "name": "NE-尼日尔",
-      "value": 0.0
-    },
-    {
-      "name": "NG-尼日利亚",
-      "value": 0.01
-    },
-    {
-      "name": "KP-朝鲜",
-      "value": 0.0
-    },
-    {
-      "name": "NO-挪威",
-      "value": 0.65
-    },
-    {
-      "name": "OM-阿曼",
-      "value": 0.02
-    },
-    {
-      "name": "PK-巴基斯坦",
-      "value": 0.1
-    },
-    {
-      "name": "PA-巴拿马",
-      "value": 0.02
-    },
-    {
-      "name": "PG-巴布亚新几内亚",
-      "value": 0.0
-    },
-    {
-      "name": "PY-巴拉圭",
-      "value": 0.01
-    },
-    {
-      "name": "PE-秘鲁",
-      "value": 0.4
-    },
-    {
-      "name": "PH-菲律宾",
-      "value": 0.41
-    },
-    {
-      "name": "PL-波兰",
-      "value": 21.49
-    },
-    {
-      "name": "PT-葡萄牙",
-      "value": 0.14
-    },
-    {
-      "name": "PR-波多黎各",
-      "value": 0.01
-    },
-    {
-      "name": "QA-卡塔尔",
-      "value": 0.01
-    },
-    {
-      "name": "RO-罗马尼亚",
-      "value": 1.12
-    },
-    {
-      "name": "RU-俄罗斯",
-      "value": 16.22
-    },
-    {
-      "name": "RW-卢旺达",
-      "value": 0.0
-    },
-    {
-      "name": "SA-沙特阿拉伯",
-      "value": 2.18
-    },
-    {
-      "name": "SN-塞内加尔",
-      "value": 0.0
-    },
-    {
-      "name": "RS-塞尔维亚",
-      "value": 0.04
-    },
-    {
-      "name": "SL-塞拉利昂",
-      "value": 0.0
-    },
-    {
-      "name": "SG-新加坡",
-      "value": 2.13
-    },
-    {
-      "name": "SK-斯洛伐克",
-      "value": 0.11
-    },
-    {
-      "name": "SI-斯洛文尼亚",
-      "value": 0.09
-    },
-    {
-      "name": "SB-所罗门群岛",
-      "value": 0.0
-    },
-    {
-      "name": "SO-索马里",
-      "value": 0.0
-    },
-    {
-      "name": "ZA-南非",
-      "value": 0.31
-    },
-    {
-      "name": "ES-西班牙",
-      "value": 0.87
-    },
-    {
-      "name": "LK-斯里兰卡",
-      "value": 0.03
-    },
-    {
-      "name": "SD-苏丹",
-      "value": 0.0
-    },
-    {
-      "name": "SR-苏里南",
-      "value": 0.0
-    },
-    {
-      "name": "SZ-斯威士兰",
-      "value": 0.0
-    },
-    {
-      "name": "SE-瑞典",
-      "value": 0.96
-    },
-    {
-      "name": "CH-瑞士",
-      "value": 2.22
-    },
-    {
-      "name": "SY-叙利亚",
-      "value": 0.0
-    },
-    {
-      "name": "TW-台湾",
-      "value": 0.37
-    },
-    {
-      "name": "TJ-塔吉克斯坦",
-      "value": 0.0
-    },
-    {
-      "name": "TZ-坦桑尼亚",
-      "value": 0.01
-    },
-    {
-      "name": "TH-泰国",
-      "value": 0.57
-    },
-    {
-      "name": "TG-多哥",
-      "value": 0.0
-    },
-    {
-      "name": "TT-特立尼达和多巴哥",
-      "value": 0.01
-    },
-    {
-      "name": "TN-突尼斯",
-      "value": 0.01
-    },
-    {
-      "name": "TR-土耳其",
-      "value": 7.09
-    },
-    {
-      "name": "TM-土库曼斯坦",
-      "value": 0.0
-    },
-    {
-      "name": "UG-乌干达",
-      "value": 0.02
-    },
-    {
-      "name": "UA-乌克兰",
-      "value": 0.9
-    },
-    {
-      "name": "AE-阿拉伯联合酋长国",
-      "value": 0.77
-    },
-    {
-      "name": "GB-英国",
-      "value": 3.43
-    },
-    {
-      "name": "US-美国",
-      "value": 56.32
-    },
-    {
-      "name": "UY-乌拉圭",
-      "value": 0.05
-    },
-    {
-      "name": "UZ-乌兹别克斯坦",
-      "value": 0.01
-    },
-    {
-      "name": "VU-瓦努阿图",
-      "value": 0.05
-    },
-    {
-      "name": "VA-梵蒂冈",
-      "value": 0.0
-    },
-    {
-      "name": "VE-委内瑞拉",
-      "value": 0.02
-    },
-    {
-      "name": "VN-越南",
-      "value": 0.41
-    },
-    {
-      "name": "EH-西撒哈拉",
-      "value": 0.0
-    },
-    {
-      "name": "YE-也门",
-      "value": 0.0
-    },
-    {
-      "name": "ZM-赞比亚",
-      "value": 0.0
-    },
-    {
-      "name": "ZW-津巴布韦",
-      "value": 0.0
-    },
-    {
-      "name": "GD-格林纳达",
-      "value": 0.0
-    },
-    {
-      "name": "BH-巴林",
-      "value": 0.0
-    },
-    {
-      "name": "KR-韩国",
-      "value": 0.09
-    },
-    {
-      "name": "HK-香港",
-      "value": 0.73
-    },
-    {
-      "name": "SM-圣马力诺",
-      "value": 0.01
-    },
-    {
-      "name": "VG-英属维尔京群岛",
-      "value": 0.0
-    },
-    {
-      "name": "AG-安提瓜和巴布达",
-      "value": 0.01
-    },
-    {
-      "name": "PF-法属波利尼西亚",
-      "value": 0.0
-    },
-    {
-      "name": "GU-关岛",
-      "value": 0.0
-    },
-    {
-      "name": "MO-澳门",
-      "value": 0.01
-    },
-    {
-      "name": "MP-北马里亚纳群岛",
-      "value": 0.0
-    },
-    {
-      "name": "NC-新喀里多尼亚",
-      "value": 0.01
-    },
-    {
-      "name": "GI-直布罗陀",
-      "value": 0.01
     },
     {
       "name": "TO-汤加",
       "value": 0.0
     },
     {
-      "name": "WS-萨摩亚",
+      "name": "MZ-莫桑比克",
       "value": 0.0
     },
     {
-      "name": "AS-美属萨摩亚",
-      "value": 0.0
-    },
-    {
-      "name": "PW-帕劳",
-      "value": 0.0
-    },
-    {
-      "name": "MH-马绍尔群岛",
-      "value": 0.0
-    },
-    {
-      "name": "FM-密克罗尼西亚联邦",
-      "value": 0.0
-    },
-    {
-      "name": "BB-巴巴多斯",
-      "value": 0.0
-    },
-    {
-      "name": "KN-圣基茨和尼维斯",
-      "value": 0.0
-    },
-    {
-      "name": "AI-安圭拉",
-      "value": 0.11
-    },
-    {
-      "name": "TC-特克斯和凯科斯群岛",
-      "value": 0.0
-    },
-    {
-      "name": "GP-瓜德罗普",
-      "value": 0.0
-    },
-    {
-      "name": "MF-圣马丁",
-      "value": 0.0
-    },
-    {
-      "name": "VI-美属维尔京群岛",
-      "value": 0.0
-    },
-    {
-      "name": "DM-多米尼克",
-      "value": 0.0
-    },
-    {
-      "name": "LC-圣卢西亚",
-      "value": 0.0
-    },
-    {
-      "name": "BS-巴哈马",
-      "value": 0.0
-    },
-    {
-      "name": "BL-圣巴泰勒米",
-      "value": 0.0
-    },
-    {
-      "name": "SX-荷属圣马丁",
-      "value": 0.0
-    },
-    {
-      "name": "CW-库拉索",
-      "value": 0.0
-    },
-    {
-      "name": "AW-阿鲁巴",
-      "value": 0.0
-    },
-    {
-      "name": "BQ-荷兰加勒比区",
-      "value": 0.0
-    },
-    {
-      "name": "MK-马其顿",
-      "value": 0.01
-    },
-    {
-      "name": "LI-列支敦士登",
-      "value": 0.0
-    },
-    {
-      "name": "PS-巴勒斯坦",
-      "value": 0.0
-    },
-    {
-      "name": "IM-马恩岛",
-      "value": 0.0
-    },
-    {
-      "name": "SC-塞舌尔",
-      "value": 0.62
-    },
-    {
-      "name": "AD-安道尔",
-      "value": 0.0
-    },
-    {
-      "name": "FO-法罗群岛",
-      "value": 0.0
-    },
-    {
-      "name": "MQ-马提尼克",
+      "name": "BM-百慕大群岛",
       "value": 0.0
     },
     {
@@ -878,19 +750,31 @@
       "value": 0.0
     },
     {
-      "name": "AX-奥兰群岛",
+      "name": "GF-法属圭亚那",
       "value": 0.0
     },
     {
-      "name": "RE-留尼汪",
+      "name": "AD-安道尔",
       "value": 0.0
     },
     {
-      "name": "ST-圣多美和普林西比",
+      "name": "BI-布隆迪",
       "value": 0.0
     },
     {
-      "name": "SS-南苏丹",
+      "name": "BL-圣巴泰勒米",
+      "value": 0.0
+    },
+    {
+      "name": "MH-马绍尔群岛",
+      "value": 0.0
+    },
+    {
+      "name": "LS-莱索托",
+      "value": 0.0
+    },
+    {
+      "name": "DJ-吉布提",
       "value": 0.0
     }
   ]
