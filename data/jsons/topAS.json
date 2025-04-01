@@ -2,35 +2,35 @@
   "data": [
     {
       "name": "AS12824-home.pl S.A.",
-      "value": 247.11
+      "value": 252.51
     },
     {
       "name": "AS20940-Akamai International B.V.",
-      "value": 151.18
+      "value": 154.38
     },
     {
       "name": "AS18779-EGIHOSTING",
-      "value": 137.98
+      "value": 152.79
     },
     {
       "name": "AS14061-DIGITALOCEAN-ASN",
-      "value": 116.26
+      "value": 118.75
     },
     {
       "name": "AS197540-netcup GmbH",
-      "value": 109.26
+      "value": 112.25
     },
     {
       "name": "AS20773-Host Europe GmbH",
-      "value": 94.34
+      "value": 106.51
     },
     {
       "name": "AS55990-Huawei Cloud Service data center",
-      "value": 84.9
+      "value": 84.91
     },
     {
       "name": "AS63949-Linode, LLC",
-      "value": 75.58
+      "value": 78.44
     },
     {
       "name": "AS16276-OVH SAS",
@@ -38,7 +38,7 @@
     },
     {
       "name": "AS16509-AMAZON-02",
-      "value": 52.54
+      "value": 52.9
     }
   ],
   "unit": "K"

@@ -350,6 +350,8 @@ def APM(IPf, af): # alias prefixes match
         newf = IPf.replace("Ghitlist", "Gseeds")
     if "TGA" in IPf and "TGA-APD" not in IPf:
         newf = IPf.replace("TGA", "TGA-APD")
+    if "target-seeds" in IPf:
+        newf = IPf
 
     with open(newf, 'w') as file:
         file.writelines(nonalias)

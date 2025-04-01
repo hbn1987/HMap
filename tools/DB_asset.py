@@ -153,7 +153,7 @@ def extract_http_data(service, data):
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nBody_title: {title}\nBody_sha256: {body_sha256}\nBanner Hash: {banner_hash}\n")
     entry = {
         "IP Index": ip6int,
-        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Body Title": title, "Body sha256": body_sha256}},
+        "Services": {service: {"Banner": banner, "Banner Hash": banner_hash, "Body Title": title, "Body sha256": body_sha256, "Body": body}},
         "Timestamp": int(datetime.datetime.now().timestamp() * 1000)
     }
     update_global_data(ip, entry)
@@ -177,110 +177,109 @@ def extract_tls_data(service, data):
     jarm_fingerprint = jarm_data.get("result", {}).get("fingerprint", "N/A")
     
     tls_data = data.get("data", {}).get("tls443", {})
-    if tls_data.get("status") != "success":
-        return
-    tls_handshake_log = tls_data.get("result", {}).get("handshake_log", {})
-    tls_server_hello = tls_handshake_log.get("server_hello", {})
-    tls_version = tls_server_hello.get("version", {}).get("name", "N/A")
-    tls_cipher_suite = tls_server_hello.get("cipher_suite", {}).get("name", "N/A")
-    tls_heartbeat = tls_server_hello.get("heartbeat", "N/A")
-    
-    cert_info = data.get("data", {}).get("tls443", {}).get("result", {}).get("handshake_log", {}).get("server_certificates", {}).get("certificate", {}).get("parsed", {})
-    version = cert_info.get("version", "N/A")
-    serial_number = cert_info.get("serial_number", "N/A")
-    signature_algorithm = cert_info.get("signature_algorithm", {}).get("name", "N/A")
-    issuer_dn = cert_info.get("issuer_dn", "N/A")
-    subject_dn = cert_info.get("subject_dn", "N/A")
-    
-    validity = cert_info.get("validity", {})
-    not_before = validity.get("start", "N/A")
-    not_after = validity.get("end", "N/A")
-    
-    key_alg = cert_info.get("subject_key_info", {}).get("key_algorithm", {}).get("name", "N/A")
-    subject_key_output = []
-    if key_alg == "RSA":
-        rsa_key_info = cert_info.get("subject_key_info", {}).get("rsa_public_key", {})
-        public_key_size = rsa_key_info.get("length", "N/A")
-        modulus = rsa_key_info.get("modulus", "N/A")
-        exponent = rsa_key_info.get("exponent", "N/A")
-        subject_key_output.append(f"Public Key Algorithm: {key_alg}")
-        subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
-        subject_key_output.append(f"  modulus: {modulus}")
-        subject_key_output.append(f"  exponent: {exponent}")
-    elif key_alg == "ECDSA":
-        ecdsa_key_info = cert_info.get("subject_key_info", {}).get("ecdsa_public_key", {})
-        public_key_size = ecdsa_key_info.get("length", "N/A")
-        pub = ecdsa_key_info.get("pub", "N/A")
-        curve =  ecdsa_key_info.get("curve", "N/A")
-        subject_key_output.append(f"Public Key Algorithm: {key_alg}")
-        subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
-        subject_key_output.append(f"  pub: {pub}")
-        subject_key_output.append(f"  curve: {curve}")
-
-    extensions = cert_info.get("extensions", {})
-    if extensions:
-        key_usage = extensions.get("key_usage", {})
-        extended_key_usage = extensions.get("extended_key_usage", {})
+    if tls_data.get("status") == "success":
+        tls_handshake_log = tls_data.get("result", {}).get("handshake_log", {})
+        tls_server_hello = tls_handshake_log.get("server_hello", {})
+        tls_version = tls_server_hello.get("version", {}).get("name", "N/A")
+        tls_cipher_suite = tls_server_hello.get("cipher_suite", {}).get("name", "N/A")
+        tls_heartbeat = tls_server_hello.get("heartbeat", "N/A")
         
-        basic_constraints = extensions.get("basic_constraints", {})
-        def format_constraints(constraints):
-            if not constraints:
-                return "N/A"
-            key_mapping = {
-            "is_ca": "CA",
-            "max_path_len": "Max Path Len"}
-            formatted_output = []
-            for key, value in constraints.items():
-                if key in key_mapping:
-                    formatted_key = key_mapping[key]
-                    formatted_output.append(f"{formatted_key}: {value}")
-            return ", ".join(formatted_output)
+        cert_info = data.get("data", {}).get("tls443", {}).get("result", {}).get("handshake_log", {}).get("server_certificates", {}).get("certificate", {}).get("parsed", {})
+        version = cert_info.get("version", "N/A")
+        serial_number = cert_info.get("serial_number", "N/A")
+        signature_algorithm = cert_info.get("signature_algorithm", {}).get("name", "N/A")
+        issuer_dn = cert_info.get("issuer_dn", "N/A")
+        subject_dn = cert_info.get("subject_dn", "N/A")
         
-        subject_key_identifier = extensions.get("subject_key_id", "N/A")
-        authority_key_identifier = extensions.get("authority_key_id", "N/A")
+        validity = cert_info.get("validity", {})
+        not_before = validity.get("start", "N/A")
+        not_after = validity.get("end", "N/A")
+        
+        key_alg = cert_info.get("subject_key_info", {}).get("key_algorithm", {}).get("name", "N/A")
+        subject_key_output = []
+        if key_alg == "RSA":
+            rsa_key_info = cert_info.get("subject_key_info", {}).get("rsa_public_key", {})
+            public_key_size = rsa_key_info.get("length", "N/A")
+            modulus = rsa_key_info.get("modulus", "N/A")
+            exponent = rsa_key_info.get("exponent", "N/A")
+            subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+            subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+            subject_key_output.append(f"  modulus: {modulus}")
+            subject_key_output.append(f"  exponent: {exponent}")
+        elif key_alg == "ECDSA":
+            ecdsa_key_info = cert_info.get("subject_key_info", {}).get("ecdsa_public_key", {})
+            public_key_size = ecdsa_key_info.get("length", "N/A")
+            pub = ecdsa_key_info.get("pub", "N/A")
+            curve =  ecdsa_key_info.get("curve", "N/A")
+            subject_key_output.append(f"Public Key Algorithm: {key_alg}")
+            subject_key_output.append(f"Public-Key: ({public_key_size} bit)")
+            subject_key_output.append(f"  pub: {pub}")
+            subject_key_output.append(f"  curve: {curve}")
 
-        certificate_policies = extensions.get("certificate_policies", [])
-        def format_certificate_policies(policies):
-            if not policies:
-                return "N/A"
-            formatted_output = []
-            for policy in policies:
-                policy_id = policy.get("id", "")
-                formatted_output.append(f"Policy: {policy_id}")
-                cps_list = policy.get("cps", [])
-                for cps in cps_list:
-                    formatted_output.append(f"CPS: {cps}") 
-            return ", ".join(formatted_output)
+        extensions = cert_info.get("extensions", {})
+        if extensions:
+            key_usage = extensions.get("key_usage", {})
+            extended_key_usage = extensions.get("extended_key_usage", {})
+            
+            basic_constraints = extensions.get("basic_constraints", {})
+            def format_constraints(constraints):
+                if not constraints:
+                    return "N/A"
+                key_mapping = {
+                "is_ca": "CA",
+                "max_path_len": "Max Path Len"}
+                formatted_output = []
+                for key, value in constraints.items():
+                    if key in key_mapping:
+                        formatted_key = key_mapping[key]
+                        formatted_output.append(f"{formatted_key}: {value}")
+                return ", ".join(formatted_output)
+            
+            subject_key_identifier = extensions.get("subject_key_id", "N/A")
+            authority_key_identifier = extensions.get("authority_key_id", "N/A")
 
-        authority_info_access  = extensions.get("authority_info_access", {})
-        def format_authority_info_access(authority_info_access):
-            if not authority_info_access:
-                return "N/A"
-            output_lines = []
-            if "issuer_urls" in authority_info_access:
-                for url in authority_info_access["issuer_urls"]:
-                    output_lines.append(f"CA Issuers - URI:{url}")
-            if "ocsp_urls" in authority_info_access:
-                for url in authority_info_access["ocsp_urls"]:
-                    output_lines.append(f"OCSP - URI:{url}")
-            return ", ".join(output_lines)
+            certificate_policies = extensions.get("certificate_policies", [])
+            def format_certificate_policies(policies):
+                if not policies:
+                    return "N/A"
+                formatted_output = []
+                for policy in policies:
+                    policy_id = policy.get("id", "")
+                    formatted_output.append(f"Policy: {policy_id}")
+                    cps_list = policy.get("cps", [])
+                    for cps in cps_list:
+                        formatted_output.append(f"CPS: {cps}") 
+                return ", ".join(formatted_output)
 
-        subject_alternative_name = extensions.get("subject_alt_name", {}).get("dns_names", "N/A")
-        signed_certificate_timestamps = extensions.get("signed_certificate_timestamps", [])
-        def format_timestamp(timestamp):
-            return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc).strftime('%b %d %H:%M:%S %Y UTC')
-        def format_scts(scts):
-            if not scts:
-                return "    N/A"
-            output_lines = []
-            for sct in scts:
-                output_lines.append("    Signed Certificate Timestamp:")
-                output_lines.append(f"        Version  : {sct['version']}")
-                output_lines.append(f"        Log ID   : {sct['log_id']}")
-                output_lines.append(f"        Timestamp: {format_timestamp(sct['timestamp'])}")
-                output_lines.append(f"        Signature: {sct['signature']}")
-            return "\n\t".join(output_lines)
-        extensions_banner = f"""\
+            authority_info_access  = extensions.get("authority_info_access", {})
+            def format_authority_info_access(authority_info_access):
+                if not authority_info_access:
+                    return "N/A"
+                output_lines = []
+                if "issuer_urls" in authority_info_access:
+                    for url in authority_info_access["issuer_urls"]:
+                        output_lines.append(f"CA Issuers - URI:{url}")
+                if "ocsp_urls" in authority_info_access:
+                    for url in authority_info_access["ocsp_urls"]:
+                        output_lines.append(f"OCSP - URI:{url}")
+                return ", ".join(output_lines)
+
+            subject_alternative_name = extensions.get("subject_alt_name", {}).get("dns_names", "N/A")
+            signed_certificate_timestamps = extensions.get("signed_certificate_timestamps", [])
+            def format_timestamp(timestamp):
+                return datetime.datetime.fromtimestamp(timestamp, tz=datetime.timezone.utc).strftime('%b %d %H:%M:%S %Y UTC')
+            def format_scts(scts):
+                if not scts:
+                    return "    N/A"
+                output_lines = []
+                for sct in scts:
+                    output_lines.append("    Signed Certificate Timestamp:")
+                    output_lines.append(f"        Version  : {sct['version']}")
+                    output_lines.append(f"        Log ID   : {sct['log_id']}")
+                    output_lines.append(f"        Timestamp: {format_timestamp(sct['timestamp'])}")
+                    output_lines.append(f"        Signature: {sct['signature']}")
+                return "\n\t".join(output_lines)
+            extensions_banner = f"""\
     Key Usage: 
             {extract_true_keys(key_usage)}
         Extended Key Usage: 
@@ -300,9 +299,9 @@ def extract_tls_data(service, data):
         CT Precertificate SCTs:
         {format_scts(signed_certificate_timestamps)}\
 """
-    signature = cert_info.get('signature', {})
+        signature = cert_info.get('signature', {})
 
-    banner = f"""\
+        banner = f"""\
 SSL Certificate
 Version: {tls_version}
 CipherSuit: {tls_cipher_suite}
@@ -322,6 +321,11 @@ Certificate Information:
     Signature Algorithm: {signature['signature_algorithm']['name']}
     Signature Value: {signature['value']}
     Signature Self Signed: {signature['self_signed']}\
+"""
+    elif tls_data.get("status") != "success": 
+        error = tls_data.get("error", "N/A")
+        banner = f"""\
+Error: {error}\
 """
     banner_hash = banner_md5_hash(banner)
     # print(f"IP: {ip}\nIP Index: {ip6int}\nService: {service}\nBanner:\n{banner}\nJarm: {jarm_fingerprint}\nBanner Hash: {banner_hash}\n")
@@ -742,7 +746,7 @@ def ip6int_to_ints(ip6int):
     low = ip6int & (2**32 - 1)            # Low 32 bits
     return high, mid, low
 
-def insert_data_to_mongo(data):
+def insert_data_to_mongo(data, collection):
     try:
         # Loop through the dictionary structure
         for ip, ip_data in data.items():
@@ -850,10 +854,22 @@ def copy_and_replace_files(src_folder, dest_folder):
             shutil.copy2(src_file_path, dest_file_path)
             print(f"copied and replaced: {src_file_path} to {dest_file_path}")
 
+def extract_date_from_filename(filename):
+    date_str = filename.split("_")[-1]
+    return datetime.datetime.strptime(date_str, "%Y-%m-%d")
+
 if __name__ == "__main__":
     all_data = {}
 
-    closest_file = find_closest_file(prefix = "Hhitlist-service_")
+    Hclosest_file = find_closest_file(prefix = "Hhitlist-service_")
+    Tclosest_file = find_closest_file(prefix = "Htarget-service_")
+    Hdate = extract_date_from_filename(Hclosest_file)
+    Tdate = extract_date_from_filename(Tclosest_file)
+
+    if Hdate > Tdate:
+        closest_file = Hclosest_file
+    else:
+        closest_file = Tclosest_file
 
     with open(closest_file, 'r') as file:
         for line in file:
@@ -893,7 +909,8 @@ if __name__ == "__main__":
                 case _:  
                     print(f"no specific case for {service}")
 
-    closest_file = find_closest_file(prefix = "Hhitlist-os_")
+    prefix = os.path.basename(closest_file).replace("service", "os").split("_")[0] + "_"
+    closest_file = find_closest_file(prefix)
 
     cpe_pattern = r'cpe:/\S+'
     with open('tools/nvd_data/cve2cpe.json', 'r') as file:
@@ -920,7 +937,8 @@ if __name__ == "__main__":
             }
             add_global_data(ip, entry)
 
-    closest_file = find_closest_file(prefix = "Hhitlist-dns_")
+    prefix = os.path.basename(closest_file).replace("os", "dns").split("_")[0] + "_"
+    closest_file = find_closest_file(prefix)
     with open(closest_file, 'r') as file:
         for line in file:
             line = line.strip()
@@ -937,7 +955,8 @@ if __name__ == "__main__":
             }
             add_global_data(ip, entry)
 
-    closest_file = find_closest_file(prefix = "Hhitlist-geo_")
+    prefix = os.path.basename(closest_file).replace("dns", "geo").split("_")[0] + "_"
+    closest_file = find_closest_file(prefix)
     with open(closest_file, 'r') as file:
         for line in file:
             line = line.strip()
@@ -959,7 +978,12 @@ if __name__ == "__main__":
             add_global_data(ip, entry)     
 
     print(f"total asset number: {len(all_data)}")
-    filename = closest_file.replace("Hhitlist-geo", "Hassets") + ".json"
+
+    if closest_file.find("target"):
+        filename = closest_file.replace("Htarget-geo", "Hassets") + ".json"
+    else:
+        filename = closest_file.replace("Hhitlist-geo", "Hassets") + ".json"
+        
     write_to_json_file(filename)
     client = MongoClient('mongodb://dabing:ipv6celiang@localhost:27017/', authSource='Hassets')
     db = client['Hassets']
@@ -969,14 +993,33 @@ if __name__ == "__main__":
     merge_json_files_to_latest(latest_json_file, closest_json_file)
 
     collection_name = latest_json_file.rstrip(".json").replace("data/", "")
-    collection = db[collection_name]
+    temp_collection_name = f"temp_{collection_name}"
 
-    db[collection_name].drop()
-    print(f"collection '{collection_name}' has been dropped.")
-
+    # 读取数据文件
     with open(latest_json_file, 'r') as file:
         data = json.load(file)
-    insert_data_to_mongo(data)    
+
+    # 将数据插入到临时collection
+    try:
+        # 插入到临时collection
+        insert_data_to_mongo(data, db[temp_collection_name])
+        print(f"Data successfully inserted to temporary collection '{temp_collection_name}'")
+        
+        # 删除原有collection（如果有）
+        if collection_name in db.list_collection_names():
+            db[collection_name].drop()
+            print(f"Old collection '{collection_name}' dropped")
+        
+        # 重命名临时collection为正式名称
+        db[temp_collection_name].rename(collection_name)
+        print(f"Temporary collection renamed to '{collection_name}'")
+        
+    except Exception as e:
+        # 如果出现错误，删除临时collection并报错
+        if temp_collection_name in db.list_collection_names():
+            db[temp_collection_name].drop()
+            print(f"Error occurred, temporary collection '{temp_collection_name}' dropped")
+        raise e
 
     pipeline = [
         {"$project": {"country": {"$ifNull": ["$country", "Unknown"]}}},  # 处理空的 Country 字段
@@ -985,7 +1028,7 @@ if __name__ == "__main__":
     ]
 
     # 执行聚合查询
-    results = collection.aggregate(pipeline)
+    results = db[collection_name].aggregate(pipeline)
 
     # 整理数据
     cc_dict = {}
@@ -1044,7 +1087,7 @@ if __name__ == "__main__":
     ]
 
     # 执行聚合查询
-    results = list(collection.aggregate(pipeline))
+    results = list(db[collection_name].aggregate(pipeline))
 
     # 组织数据
     top_asn_result = {"data": [], "unit": "K"}

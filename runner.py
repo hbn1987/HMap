@@ -14,7 +14,7 @@ import subprocess
 import ipaddress
 import subprocess
 import concurrent.futures
-
+import time
 sys.path.append(os.getcwd())
 from tools.APD import APM, APD
 
@@ -94,6 +94,7 @@ def organize_seeds(Gseeds, Hhitlist_low):
     return file_list
 
 def TGA(seeds, GaliasPrefix):
+    time.sleep(3)
     outf = seeds.replace("Seeds", "TGA")
     # command = f"hmap -I {seeds} -U tga -b {GaliasPrefix} -R 200000 -O csv -o {outf} -f \"outersaddr\" --output-filter=\"type=1||type=3||type=129\" --ignore-filelist-error"
     command = f"hmap -I {seeds} -U tga -R 200000 -O csv -o {outf} -f \"outersaddr\" --output-filter=\"type=1||type=3||type=129\" --ignore-filelist-error"
@@ -559,6 +560,7 @@ if __name__ == "__main__":
     for f in get_files_with_tga_prefix(directory):
         f = directory + f
         loop_remove_alias(f, GaliasPrefix)
+    exit()
     Hseeds = directory + get_latest_file_with_date('Hseeds', directory)
     yarrp_trace(Hseeds)
     merge_results()
@@ -597,7 +599,7 @@ if __name__ == "__main__":
     if old_data:
         for f in old_data:
             try:
-                os.remove(f)  # 删除文件
+                os.remove(f)  # 尝试删除文件
                 print(f"deleted: {f}")
             except Exception as e:
-                print(f"error deleting {f}: {e}")
+                pass
