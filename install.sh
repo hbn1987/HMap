@@ -21,7 +21,10 @@ sudo apt-get install -y \
     libjson-c-dev \
     pkg-config \
     libunistring-dev \
-    libcurl4-openssl-dev || { echo "依赖安装失败！"; exit 1; }
+    libcurl4-openssl-dev \
+    autoconf \
+    automake \
+    libtool || { echo "依赖安装失败！"; exit 1; }
 
 # 构建项目
 echo "构建项目..."
