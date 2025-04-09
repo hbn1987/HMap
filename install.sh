@@ -125,3 +125,34 @@ if [ -d "NMap" ]; then
 else
     echo "警告：NMap 目录不存在，跳过安装！"
 fi
+
+# 检查是否安装了 Python 3
+if ! command -v python3 &> /dev/null; then
+    echo "Python 3 未安装，正在安装..."
+    sudo apt update && sudo apt install -y python3 python3-pip
+else
+    echo "Python 3 已安装。"
+fi
+
+# 检查 pip3 是否安装
+if ! command -v pip3 &> /dev/null; then
+    echo "pip3 未安装，正在安装..."
+    sudo apt install -y python3-pip
+fi
+
+# 检查是否存在 requirements.txt
+if [ ! -f "requirements.txt" ]; then
+    echo "错误：当前目录下未找到 requirements.txt"
+    exit 1
+fi
+
+# 安装依赖
+echo "正在安装依赖..."
+pip3 install -r requirements.txt
+
+if [ $? -eq 0 ]; then
+    echo "依赖安装成功！"
+else
+    echo "依赖安装失败，请检查 requirements.txt 文件。"
+    exit 1
+fi

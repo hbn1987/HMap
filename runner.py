@@ -49,7 +49,7 @@ def get_Hhitlist_low(Galias):
     date_string = now.strftime("%Y-%m-%d")
     outf = f"data/Hhitlist-low_{date_string}"
     command = f"hmap -w data/prefixes32 -U low -x 42 -b {Galias} -f \"outersaddr\" " \
-        f"-o {outf} -O csv -R 200000 --output-filter=\"type=1||type=3||type=129\""
+        f"-o {outf} -O csv -R 100000 --output-filter=\"type=1||type=3||type=129\""
     os.system(command)
 
 def organize_seeds(Gseeds, Hhitlist_low):
@@ -96,8 +96,8 @@ def organize_seeds(Gseeds, Hhitlist_low):
 def TGA(seeds, GaliasPrefix):
     time.sleep(3)
     outf = seeds.replace("Seeds", "TGA")
-    # command = f"hmap -I {seeds} -U tga -b {GaliasPrefix} -R 200000 -O csv -o {outf} -f \"outersaddr\" --output-filter=\"type=1||type=3||type=129\" --ignore-filelist-error"
-    command = f"hmap -I {seeds} -U tga -R 200000 -O csv -o {outf} -f \"outersaddr\" --output-filter=\"type=1||type=3||type=129\" --ignore-filelist-error"
+    # command = f"hmap -I {seeds} -U tga -b {GaliasPrefix} -R 100000 -O csv -o {outf} -f \"outersaddr\" --output-filter=\"type=1||type=3||type=129\" --ignore-filelist-error"
+    command = f"hmap -I {seeds} -U tga -R 100000 -O csv -o {outf} -f \"outersaddr\" --output-filter=\"type=1||type=3||type=129\" --ignore-filelist-error"
     os.system(command)
 
 def get_files_with_tga_prefix(directory):
