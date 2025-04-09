@@ -10,7 +10,7 @@ ZGrab 2.0 contains a new, modular ZGrab framework, which fully supersedes https:
 For Go 1.17 and later you must build from source:
 
 ```shell
-cd zgrab2
+cd ZGrab
 make
 ```
 

@@ -2,7 +2,7 @@
 
 # 配置文件路径
 SCRIPT_PAIRS=(
-    "runner_targets.py:tools/DB_asset.py"
+    # "runner_targets.py:tools/DB_asset.py"
     "runner.py:tools/DB_asset.py"
     "runner4.py:tools/DB_asset4.py"
 )

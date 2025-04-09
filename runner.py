@@ -560,7 +560,6 @@ if __name__ == "__main__":
     for f in get_files_with_tga_prefix(directory):
         f = directory + f
         loop_remove_alias(f, GaliasPrefix)
-    exit()
     Hseeds = directory + get_latest_file_with_date('Hseeds', directory)
     yarrp_trace(Hseeds)
     merge_results()
