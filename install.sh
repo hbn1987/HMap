@@ -151,7 +151,7 @@ fi
 
 # 安装依赖
 echo "正在安装依赖..."
-pip3 install -r requirements.txt
+pip3 install --break-system-packages -r requirements.txt
 
 if [ $? -eq 0 ]; then
     echo "依赖安装成功！"
