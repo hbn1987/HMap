@@ -65,7 +65,7 @@ def organize_seeds(Gseeds, Hhitlist_low):
 
     print(f"total {len(unique_seed)} seed addresses")
     
-    max_seeds_per_file = 10000000
+    max_seeds_per_file = 5000000
     now = datetime.now()
     date_string = now.strftime("%Y-%m-%d")
     seed_count = 0
@@ -115,10 +115,21 @@ def loop_remove_alias(filename, aliasfile):
         HaliasPrefix = directory + get_latest_file_with_date('HaliasPrefix', directory)
         APM(newfile, HaliasPrefix)
 
+def get_external_interface():
+    result = subprocess.run(
+        ['ip', 'route', 'show', 'default'],
+        capture_output=True,
+        text=True
+    )
+    if result.returncode == 0:
+        return result.stdout.split()[4]  # 第5个字段是网卡名
+    return None
+
 def yarrp_trace(targets):
     now = datetime.now()
     date_string = now.strftime("%Y-%m-%d")
-    command = f"yarrp -t ICMP6 -i {targets} -r 200 -I eno1 -v -o data/Hhitlist-trace_{date_string}"
+    inf = get_external_interface()
+    command = f"yarrp -t ICMP6 -i {targets} -r 200 -I {inf} -v -o data/Hhitlist-trace_{date_string}"
     os.system(command)    
 
 def merge_results():
@@ -545,11 +556,11 @@ def find_old_data(base_dirs):
 if __name__ == "__main__":
     # step 1: seed collection
     directory = 'data/'
-    download() # download Gasser et al.'s hitlist and alias prefixes
+    # download() # download Gasser et al.'s hitlist and alias prefixes
     Ghitlist = directory + get_latest_file_with_date('Ghitlist', directory)
     GaliasPrefix = directory + get_latest_file_with_date('GaliasPrefix', directory)    
-    APM(Ghitlist, GaliasPrefix)
-    get_Hhitlist_low(GaliasPrefix) # extensive collection of seed addresses
+    # APM(Ghitlist, GaliasPrefix)
+    # get_Hhitlist_low(GaliasPrefix) # extensive collection of seed addresses
     Gseeds = directory + get_latest_file_with_date('Gseeds', directory)
     Hhitlist_low = directory + get_latest_file_with_date('Hhitlist-low', directory)
     file_list = organize_seeds(Ghitlist, Hhitlist_low)    

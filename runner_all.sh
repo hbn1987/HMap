@@ -4,7 +4,7 @@
 SCRIPT_PAIRS=(
     # "runner_targets.py:tools/DB_asset.py"
     "runner.py:tools/DB_asset.py"
-    "runner4.py:tools/DB_asset4.py"
+    # "runner4.py:tools/DB_asset4.py"
 )
 WEB_DIR="../vue-ipv6/"
 WEB_SCRIPT="deploy.sh"
@@ -43,27 +43,28 @@ run_python_script() {
         return 1
     fi
 
-    # 记录开始时间（Unix时间戳，秒级）
-    local start_time=$(date +%s)
-    log "开始执行 $name ..."
-
+    # 记录开始时间（格式化的日期时间）
+    local start_time=$(date "+%Y-%m-%d %H:%M:%S")
+    local start_timestamp=$(date +%s)
+    log "即将执行脚本: $script"
+    
     # 启动后台进程
-    nohup python3 -u "$script" >> "$log_file" 2>&1 &
+    nohup python3 -u "$script" >> "$LOG_FILE" 2>&1 &
     local pid=$!
     log "$name 进程已启动 (PID: $pid)"
 
     # 轮询检查进程是否结束
     while kill -0 "$pid" 2>/dev/null; do
-        sleep 60  # 每秒检查一次（可调整间隔）
+        sleep 60  # 每分钟检查一次
     done
 
     # 记录结束时间和退出状态
-    local end_time=$(date +%s)
-    local duration=$((end_time - start_time))
-    local exit_code=$(grep -oP "exit code: \K\d+" "$log_file" || echo "0")
+    local end_time=$(date "+%Y-%m-%d %H:%M:%S")
+    local end_timestamp=$(date +%s)
+    local exit_code=$(grep -oP "exit code: \K\d+" "$LOG_FILE" || echo "0")
 
     log "$name 结束，状态码: $exit_code"
-    log "执行时长: $duration 秒"
+    log "执行时长: $(calculate_duration "$start_time" "$end_time")"
 
     if [ $exit_code -eq 0 ]; then
         log "$name 成功完成"
