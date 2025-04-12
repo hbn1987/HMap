@@ -979,7 +979,7 @@ if __name__ == "__main__":
 
     print(f"total asset number: {len(all_data)}")
 
-    if closest_file.find("target"):
+    if "target" in closest_file:
         filename = closest_file.replace("Htarget-geo", "Hassets") + ".json"
     else:
         filename = closest_file.replace("Hhitlist-geo", "Hassets") + ".json"

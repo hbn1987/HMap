@@ -556,14 +556,14 @@ def find_old_data(base_dirs):
 if __name__ == "__main__":
     # step 1: seed collection
     directory = 'data/'
-    # download() # download Gasser et al.'s hitlist and alias prefixes
+    download() # download Gasser et al.'s hitlist and alias prefixes
     Ghitlist = directory + get_latest_file_with_date('Ghitlist', directory)
     GaliasPrefix = directory + get_latest_file_with_date('GaliasPrefix', directory)    
-    # APM(Ghitlist, GaliasPrefix)
-    # get_Hhitlist_low(GaliasPrefix) # extensive collection of seed addresses
-    # Gseeds = directory + get_latest_file_with_date('Gseeds', directory)
+    APM(Ghitlist, GaliasPrefix)
+    get_Hhitlist_low(GaliasPrefix) # extensive collection of seed addresses
+    Gseeds = directory + get_latest_file_with_date('Gseeds', directory)
     Hhitlist_low = directory + get_latest_file_with_date('Hhitlist-low', directory)
-    file_list = organize_seeds(Ghitlist, Hhitlist_low)    
+    file_list = organize_seeds(Gseeds, Hhitlist_low)    
 
     # step 2: host discovery
     for f in file_list:
