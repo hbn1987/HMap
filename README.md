@@ -1,4 +1,4 @@
-# HMap
+# PiXiu
 
 Towards Comprehensive and Efficient Internet-wide Scan in IPv6 & IPv4 Networks.
 
@@ -12,7 +12,7 @@ Towards Comprehensive and Efficient Internet-wide Scan in IPv6 & IPv4 Networks.
 
 *NMap* is an open-source tool for network exploration and security auditing, capable of performing OS detection as part of the mapping system.
 
-Access the IPv6 hitlists gathered by HMap by visiting [HMap Hitlists](http://175.6.54.250/ipv6)
+Access the IPv6 assets gathered by PiXiu by visiting [PiXiu](http://175.6.54.250:8066/)
 
 ## Installation
 
