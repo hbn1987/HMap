@@ -25,7 +25,8 @@ sudo apt-get install -y \
     autoconf \
     automake \
     libtool \
-    zlib1g-dev || { echo "依赖安装失败！"; exit 1; }
+    zlib1g-dev \
+    git || { echo "依赖安装失败！"; exit 1; }
 
 # 构建项目
 echo "构建项目..."
