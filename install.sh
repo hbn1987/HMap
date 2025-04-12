@@ -107,6 +107,20 @@ else
     echo "警告：ZGrab 目录不存在，跳过 ZGrab 安装！"
 fi
 
+# 检查是否安装了 Python 3
+if ! command -v python3 &> /dev/null; then
+    echo "Python 3 未安装，正在安装..."
+    sudo apt update && sudo apt install -y python3 python3-pip
+else
+    echo "Python 3 已安装。"
+fi
+
+# 检查 pip3 是否安装
+if ! command -v pip3 &> /dev/null; then
+    echo "pip3 未安装，正在安装..."
+    sudo apt install -y python3-pip
+fi
+
 # 安装 NMap
 echo -e "\n===== 安装 NMap ====="
 if [ -d "NMap" ]; then
@@ -131,19 +145,6 @@ else
     echo "警告：NMap 目录不存在，跳过安装！"
 fi
 
-# 检查是否安装了 Python 3
-if ! command -v python3 &> /dev/null; then
-    echo "Python 3 未安装，正在安装..."
-    sudo apt update && sudo apt install -y python3 python3-pip
-else
-    echo "Python 3 已安装。"
-fi
-
-# 检查 pip3 是否安装
-if ! command -v pip3 &> /dev/null; then
-    echo "pip3 未安装，正在安装..."
-    sudo apt install -y python3-pip
-fi
 
 # 检查是否存在 requirements.txt
 if [ ! -f "requirements.txt" ]; then
