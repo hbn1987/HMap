@@ -24,7 +24,8 @@ sudo apt-get install -y \
     libcurl4-openssl-dev \
     autoconf \
     automake \
-    libtool || { echo "依赖安装失败！"; exit 1; }
+    libtool \
+    zlib1g-dev || { echo "依赖安装失败！"; exit 1; }
 
 # 构建项目
 echo "构建项目..."
