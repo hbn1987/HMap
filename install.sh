@@ -25,8 +25,7 @@ sudo apt-get install -y \
     autoconf \
     automake \
     libtool \
-    zlib1g-dev \
-    git || { echo "依赖安装失败！"; exit 1; }
+    zlib1g-dev || { echo "依赖安装失败！"; exit 1; }
 
 # 构建项目
 echo "构建项目..."
@@ -107,19 +106,8 @@ else
     echo "警告：ZGrab 目录不存在，跳过 ZGrab 安装！"
 fi
 
-# 检查是否安装了 Python 3
-if ! command -v python3 &> /dev/null; then
-    echo "Python 3 未安装，正在安装..."
-    sudo apt update && sudo apt install -y python3 python3-pip
-else
-    echo "Python 3 已安装。"
-fi
-
-# 检查 pip3 是否安装
-if ! command -v pip3 &> /dev/null; then
-    echo "pip3 未安装，正在安装..."
-    sudo apt install -y python3-pip
-fi
+echo "安装 Python 3..."
+sudo apt update && sudo apt install -y python3-dev python3-pip
 
 # 安装 NMap
 echo -e "\n===== 安装 NMap ====="
