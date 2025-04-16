@@ -16,6 +16,7 @@ import subprocess
 import concurrent.futures
 import time
 import geoip2.database
+import signal
 sys.path.append(os.getcwd())
 
 def get_latest_file_with_date(pattern, directory):
@@ -157,12 +158,24 @@ def os_extract(nmap_outf):
     print(f"OS detection results saved to file: {nmap_outf}")
 
 def run_nmap_command(targets, outf):
-    command = f"nmap -O -Pn -n --max-hostgroup 10 -T5 -p 22,80,443 --osscan-limit --osscan-guess --max-retries 0 --host-timeout 0.5m {targets}"
+    command = f"nmap -O -Pn -n --max-hostgroup 10 -T5 -p 22,80,443 --osscan-limit --osscan-guess --max-retries 0 --host-timeout 30s {targets}"
     try:
         with open(outf, "a") as outfile:
-            subprocess.run(command, shell=True, stdout=outfile, stderr=outfile, timeout=100)
+            # Start a new process group
+            process = subprocess.Popen(
+                command,
+                shell=True,
+                stdout=outfile,
+                stderr=outfile,
+                preexec_fn=os.setsid
+            )
+            process.wait(timeout=100)
     except subprocess.TimeoutExpired:
         print(f"command timed out after 100 seconds: {command}")
+        # Kill the entire process group
+        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+    except Exception as e:
+        print(f"Error: {e}")
 
 def os_scan_with_threads(inf, outf, max_threads=100):
     with open(inf) as f:
