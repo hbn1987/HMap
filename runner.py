@@ -570,40 +570,40 @@ def find_old_data(base_dirs):
 if __name__ == "__main__":
     # step 1: seed collection
     directory = 'data/'
-    # download() # download Gasser et al.'s hitlist and alias prefixes
-    # Ghitlist = directory + get_latest_file_with_date('Ghitlist', directory)
-    # GaliasPrefix = directory + get_latest_file_with_date('GaliasPrefix', directory)    
-    # APM(Ghitlist, GaliasPrefix)
-    # get_Hhitlist_low(GaliasPrefix) # extensive collection of seed addresses
-    # Gseeds = directory + get_latest_file_with_date('Gseeds', directory)
-    # Hhitlist_low = directory + get_latest_file_with_date('Hhitlist-low', directory)
-    # file_list = organize_seeds(Gseeds, Hhitlist_low)    
+    download() # download Gasser et al.'s hitlist and alias prefixes
+    Ghitlist = directory + get_latest_file_with_date('Ghitlist', directory)
+    GaliasPrefix = directory + get_latest_file_with_date('GaliasPrefix', directory)    
+    APM(Ghitlist, GaliasPrefix)
+    get_Hhitlist_low(GaliasPrefix) # extensive collection of seed addresses
+    Gseeds = directory + get_latest_file_with_date('Gseeds', directory)
+    Hhitlist_low = directory + get_latest_file_with_date('Hhitlist-low', directory)
+    file_list = organize_seeds(Gseeds, Hhitlist_low)    
 
-    # # step 2: host discovery
-    # for f in file_list:
-    #     TGA(f, GaliasPrefix)
-    # for f in get_files_with_tga_prefix(directory):
-    #     f = directory + f
-    #     loop_remove_alias(f, GaliasPrefix)
-    # Hseeds = directory + get_latest_file_with_date('Hseeds', directory)
-    # yarrp_trace(Hseeds)
-    # merge_results()
-    # Hhitlist = directory + get_latest_file_with_date('Hhitlist', directory)
-    # rm_invalid_IP(Hhitlist)
-    # files, err = get_recent_files(directory)
-    # hitlist1 = os.path.join(directory, files[0])
-    # hitlist2 = os.path.join(directory, files[1])
-    # inter_hitlist, err = get_intersection(hitlist1, hitlist2)
-    # today = datetime.now().strftime("%Y-%m-%d")
-    # Hhitlist_month = os.path.join(directory, f"Hhitlist-month_{today}")
-    # write_intersection_to_file(Hhitlist_month, inter_hitlist)
+    # step 2: host discovery
+    for f in file_list:
+        TGA(f, GaliasPrefix)
+    for f in get_files_with_tga_prefix(directory):
+        f = directory + f
+        loop_remove_alias(f, GaliasPrefix)
+    Hseeds = directory + get_latest_file_with_date('Hseeds', directory)
+    yarrp_trace(Hseeds)
+    merge_results()
+    Hhitlist = directory + get_latest_file_with_date('Hhitlist', directory)
+    rm_invalid_IP(Hhitlist)
+    files, err = get_recent_files(directory)
+    hitlist1 = os.path.join(directory, files[0])
+    hitlist2 = os.path.join(directory, files[1])
+    inter_hitlist, err = get_intersection(hitlist1, hitlist2)
+    today = datetime.now().strftime("%Y-%m-%d")
+    Hhitlist_month = os.path.join(directory, f"Hhitlist-month_{today}")
+    write_intersection_to_file(Hhitlist_month, inter_hitlist)
 
-    # # step 3: port scan
-    # port_scan(Hhitlist_month)
+    # step 3: port scan
+    port_scan(Hhitlist_month)
 
-    # # step 4: service detection
-    # Hhitlist_port = directory + get_latest_file_with_date('Hhitlist-port', directory)
-    # service_detection(Hhitlist_port)
+    # step 4: service detection
+    Hhitlist_port = directory + get_latest_file_with_date('Hhitlist-port', directory)
+    service_detection(Hhitlist_port)
     Hhitlist_asset = directory + get_latest_file_with_date('Hhitlist-asset', directory)   
 
     # step 5: OS detection
