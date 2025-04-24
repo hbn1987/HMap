@@ -33,9 +33,8 @@ cleanup_nmap() {
     fi
 }
 
-# 执行Python脚本
 run_python_script() {
-    local script=$1
+    local script="$1"
     local name="${script%.*}"
 
     if [ ! -f "$script" ]; then
@@ -43,33 +42,29 @@ run_python_script() {
         return 1
     fi
 
-    # 记录开始时间（格式化的日期时间）
     local start_time=$(date "+%Y-%m-%d %H:%M:%S")
-    local start_timestamp=$(date +%s)
-    log "即将执行脚本: $script"
-    
-    # 启动后台进程
+    log "====== 开始执行脚本: $script ($start_time) ======"
+
+    # 启动脚本，nohup 后台执行，输出写入独立日志
     nohup python3 -u "$script" >> "$LOG_FILE" 2>&1 &
     local pid=$!
-    log "$name 进程已启动 (PID: $pid)"
+    log "$name 已后台启动 (PID: $pid)，日志文件: $LOG_FILE"
 
-    # 轮询检查进程是否结束
-    while kill -0 "$pid" 2>/dev/null; do
-        sleep 60  # 每分钟检查一次
-    done
+    # 等待进程结束
+    wait $pid
+    local exit_code=$?
 
-    # 记录结束时间和退出状态
     local end_time=$(date "+%Y-%m-%d %H:%M:%S")
-    local end_timestamp=$(date +%s)
-    local exit_code=$(grep -oP "exit code: \K\d+" "$LOG_FILE" || echo "0")
+    local duration=$(calculate_duration "$start_time" "$end_time")
 
-    log "$name 结束，状态码: $exit_code"
-    log "执行时长: $(calculate_duration "$start_time" "$end_time")"
+    log "$name 执行完成，状态码: $exit_code"
+    log "执行时长: $duration"
 
-    if [ $exit_code -eq 0 ]; then
-        log "$name 成功完成"
+    if [ "$exit_code" -eq 0 ]; then
+        log "$name 成功完成 ✅"
     else
-        log "警告：$name 异常退出 (代码: $exit_code)"
+        log "警告：$name 异常退出 ❌ (代码: $exit_code)"
+        log "请查看日志文件：$LOG_FILE"
     fi
 
     return $exit_code

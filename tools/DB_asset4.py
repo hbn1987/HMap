@@ -766,7 +766,8 @@ def insert_data_to_mongo(data, collection):
                 # Handle specific service fields
                 if service_name == "http-80":
                     service_info["body_title"] = service_data.get("Body Title", "Unknown")  
-                    service_info["body_sha256"] = service_data.get("Body sha256", None)  
+                    service_info["body_sha256"] = service_data.get("Body sha256", None) 
+                    service_info["body"] = service_data.get("Body", None) 
                 elif service_name == "tls-443":
                     service_info["jarm"] = service_data.get("Jarm", None)  
 

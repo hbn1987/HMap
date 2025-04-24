@@ -2,43 +2,43 @@
   "data": [
     {
       "name": "AS12824-home.pl S.A.",
-      "value": 252.51
+      "value": 254.12
     },
     {
       "name": "AS20940-Akamai International B.V.",
-      "value": 154.38
+      "value": 196.25
     },
     {
       "name": "AS18779-EGIHOSTING",
-      "value": 152.79
-    },
-    {
-      "name": "AS14061-DIGITALOCEAN-ASN",
-      "value": 118.75
-    },
-    {
-      "name": "AS197540-netcup GmbH",
-      "value": 112.25
-    },
-    {
-      "name": "AS20773-Host Europe GmbH",
-      "value": 106.51
-    },
-    {
-      "name": "AS55990-Huawei Cloud Service data center",
-      "value": 84.91
-    },
-    {
-      "name": "AS63949-Linode, LLC",
-      "value": 78.44
+      "value": 159.35
     },
     {
       "name": "AS16276-OVH SAS",
-      "value": 65.48
+      "value": 156.65
     },
     {
-      "name": "AS16509-AMAZON-02",
-      "value": 52.9
+      "name": "AS55990-Huawei Cloud Service data center",
+      "value": 153.61
+    },
+    {
+      "name": "AS14061-DIGITALOCEAN-ASN",
+      "value": 142.24
+    },
+    {
+      "name": "AS197540-netcup GmbH",
+      "value": 117.97
+    },
+    {
+      "name": "AS20773-Host Europe GmbH",
+      "value": 117.55
+    },
+    {
+      "name": "AS63949-Linode, LLC",
+      "value": 99.18
+    },
+    {
+      "name": "AS8708-RCS & RDS",
+      "value": 88.78
     }
   ],
   "unit": "K"

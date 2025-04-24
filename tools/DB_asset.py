@@ -767,6 +767,7 @@ def insert_data_to_mongo(data, collection):
                 if service_name == "http-80":
                     service_info["body_title"] = service_data.get("Body Title", "Unknown")  
                     service_info["body_sha256"] = service_data.get("Body sha256", None)  
+                    service_info["body"] = service_data.get("Body", None)
                 elif service_name == "tls-443":
                     service_info["jarm"] = service_data.get("Jarm", None)  
 
@@ -863,13 +864,11 @@ if __name__ == "__main__":
 
     Hclosest_file = find_closest_file(prefix = "Hhitlist-service_")
     Tclosest_file = find_closest_file(prefix = "Htarget-service_")
-    Hdate = extract_date_from_filename(Hclosest_file)
-    Tdate = extract_date_from_filename(Tclosest_file)
+    Hdate = extract_date_from_filename(Hclosest_file) if Hclosest_file else None
+    Tdate = extract_date_from_filename(Tclosest_file) if Tclosest_file else None
 
-    if Hdate > Tdate:
-        closest_file = Hclosest_file
-    else:
-        closest_file = Tclosest_file
+    # 如果 Tclosest_file 不存在（Tdate 为 None），则选择 Hclosest_file; 否则，比较日期，取较新的文件
+    closest_file = Hclosest_file if Tdate is None else (Hclosest_file if Hdate > Tdate else Tclosest_file)
 
     with open(closest_file, 'r') as file:
         for line in file:
