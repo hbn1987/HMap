@@ -1,7 +1,6 @@
 import os
 import sys
 import re
-from datetime import datetime, timedelta
 import ipaddress
 import pandas as pd
 import pytricia
@@ -17,25 +16,54 @@ import concurrent.futures
 import time
 import geoip2.database
 import signal
+from datetime import datetime, timedelta, date
+from typing import Set, Iterator
+from concurrent.futures import ThreadPoolExecutor
+import psutil
+import math
+import gc
 sys.path.append(os.getcwd())
 
-def get_latest_file_with_date(pattern, directory):
-    regex = re.compile(rf'{re.escape(pattern)}_(\d{{4}}-\d{{2}}-\d{{2}})')
-    latest_date = None
-    latest_file = None
+from tools.Banner_extract import banner4_extract_integrated
+from tools.Favicon import fetch_favicons_in_dict
+from tools.PyRecog import Recog_process
+from tools.Org_anotation import annotate_org_and_classify
+from tools.Nuclei_summary import nuclei_summary, nuclei_targets
 
-    for filename in os.listdir(directory):
+def find_latest_file_with_date(prefix, folder="data4/"):
+    """
+    在 folder 中查找与今天日期最接近的文件。
+    支持无后缀、.json 和 .jsonl。
+    返回完整文件路径，找不到则返回 None。
+    """
+    if not os.path.isdir(folder):
+        return None
 
-        match = regex.search(filename)
-        if match:
-            file_date = match.group(1)
-            file_date = datetime.strptime(file_date, '%Y-%m-%d')
-            
-            if latest_date is None or file_date > latest_date:
-                latest_date = file_date
-                latest_file = filename
+    if not folder.endswith("/"):
+        folder += "/"
 
-    return latest_file
+    today = date.today()
+    closest_file = None
+    closest_diff = None
+
+    pattern = re.compile(rf"^{re.escape(prefix)}(\d{{4}}-\d{{2}}-\d{{2}})(?:\.jsonl|\.json)?$")
+
+    for filename in os.listdir(folder):
+        match = pattern.match(filename)
+        if not match:
+            continue
+
+        try:
+            file_date = datetime.strptime(match.group(1), "%Y-%m-%d").date()
+        except ValueError:
+            continue
+
+        diff = abs((today - file_date).days)
+        if closest_diff is None or diff < closest_diff:
+            closest_diff = diff
+            closest_file = filename
+
+    return folder + closest_file if closest_file else None
 
 def scan4():
     now = datetime.now()
@@ -44,17 +72,10 @@ def scan4():
     command = f"hmap -4 -R 200000 -O csv -o {outf} -f \"outersaddr\" --output-filter=\"type=1||type=3||type=129\" -b /etc/hmap/blacklist4.conf"
     os.system(command)
 
-def extract_date(filename):
-    date_str = filename.replace("Hhitlist_", "")
-    try:
-        return datetime.strptime(date_str, '%Y-%m-%d')
-    except ValueError as e:
-        print(f"error parsing date from filename {filename}: {e}")
-
 def port_scan(targets):
     outf = targets.replace("_", "-port_")
     command = f"hmap -4 -I {targets} -R 100000 -O csv -o {outf} -f \"saddr, sport\" " \
-    f"--ignore-filelist-error -M tcp_syn -p 21-23,25,80,110,143,443,445,1433,1521,3306,5432,5672,6379,27017"
+    f"--ignore-filelist-error -M tcp_syn -p 21-23,25,80,8000,8080,8888,110,143,443,4443,7443,8443,445,1433,1521,3306,5432,5672,6379,27017"
     os.system(command)
     command = f"sed -i '1d' {outf}"
     os.system(command)
@@ -72,43 +93,68 @@ def save_assets(assets, outf):
     except IOError as e:
         print(f"error writing assets to file: {e}")
 
-def process_json(grab_results):
-    assets = set()
+def process_json(grab_results: str) -> None:
+    """处理超大JSON文件（内存安全版）
+    
+    保持原函数名不变，完全流式处理：
+    1. 内存占用恒定（仅存储IP集合和当前行数据）
+    2. 原子性文件写入
+    3. 完整的错误恢复机制
+    """
+    # 第一阶段：流式过滤到临时文件
+    temp_file = tempfile.NamedTemporaryFile(
+        mode='w', 
+        encoding='utf-8',
+        dir=os.path.dirname(grab_results),
+        delete=False
+    )
+    temp_filename = temp_file.name
+    assets: Set[str] = set()
+    success_count = 0
+
     try:
-        with open(grab_results, 'r') as file:
-            success_results = []
-            for line in file:
-                try:
-                    result = json.loads(line)                    
-                    for module, data in result.get('data', {}).items():
-                        if isinstance(data, dict) and data.get('status') == 'success':
-                            success_results.append(result)
-
-                            ip_address = result.get('ip')
-                            if ip_address:
-                                assets.add(ip_address)
-
-                            break
-                except json.JSONDecodeError as e:
-                    print(f"error parsing json: {e}")
+        # 流式读取和处理
+        with open(grab_results, 'r', encoding='utf-8') as src_file, \
+             temp_file as dst_file:
+            for line in src_file:
+                line = line.strip()
+                if not line:
                     continue
-            
-            if success_results:
-                with tempfile.NamedTemporaryFile(delete=False, mode='w', dir='.') as temp_file:
-                    temp_filename = temp_file.name
-                    for result in success_results:
-                        json_line = json.dumps(result)
-                        temp_file.write(f"{json_line}\n")
-                shutil.move(temp_filename, grab_results)
-                print(f"success results found and saved to {os.path.basename(grab_results)}")
-            else:
-                print("no success results found")
-            
-            outf = grab_results.replace("service", "asset")
-            save_assets(assets, outf)
+                
+                try:
+                    result = json.loads(line)
+                    # 检查是否有成功模块
+                    if any(
+                        isinstance(m, dict) and m.get('status') == 'success'
+                        for m in result.get('data', {}).values()
+                    ):
+                        dst_file.write(line + '\n')  # 直接写入原行避免重复序列化
+                        success_count += 1
+                        if ip := result.get('ip'):
+                            assets.add(ip)
+                except json.JSONDecodeError:
+                    continue
 
-    except IOError as e:
-        print(f"error opening raw file: {e}")
+        # 第二阶段：结果处理
+        if success_count > 0:
+            # 保存资产文件
+            asset_file = grab_results.replace("service", "asset")
+            with open(asset_file, 'w', encoding='utf-8') as f:
+                f.write('\n'.join(assets))
+            
+            # 原子替换原文件
+            shutil.move(temp_filename, grab_results)
+            print(f"processed {success_count} results to {os.path.basename(grab_results)}")
+        else:
+            print("no success results found")
+            os.unlink(temp_filename)
+
+    except Exception as e:
+        # 异常恢复
+        print(f"error processing file: {e}")
+        if os.path.exists(temp_filename):
+            os.unlink(temp_filename)
+        raise
 
 def service_detection(targets):
     outf = targets.replace("port", "service")
@@ -123,7 +169,7 @@ def os_extract(nmap_outf):
     ip_pattern = r'Nmap scan report for (\S+)'
     device_type_pattern = r'Device type:\s*(.+)'
     os_pattern = r'Running(?: \(JUST GUESSING\))?:\s*(.+)'
-    cpe_pattern = r'OS CPE:\s*(.+)'
+    # cpe_pattern = r'OS CPE:\s*(.+)'
 
     with tempfile.NamedTemporaryFile('w', delete=False, dir='.') as temp_file:
         temp_filename = temp_file.name 
@@ -142,18 +188,23 @@ def os_extract(nmap_outf):
 
             device_type_match = re.search(device_type_pattern, search_scope)
             os_version_match = re.search(os_pattern, search_scope)
-            cpe_match = re.search(cpe_pattern, search_scope)
+            # cpe_match = re.search(cpe_pattern, search_scope)
 
             device_type = device_type_match.group(1) if device_type_match else 'Unknown'
             os_version = os_version_match.group(1) if os_version_match else 'Unknown'
-            cpe = cpe_match.group(1) if cpe_match else 'Unkown'
+            # cpe = cpe_match.group(1) if cpe_match else 'Unkown'
 
             if device_type == 'general purpose|phone':
                 device_type = 'Unknown'
+
+            if device_type == 'general purpose':
+                device_type = 'Server'
             
             if device_type != 'Unknown':
-                result = f"{ip},{device_type},{os_version},{cpe}\n"
+                os_version = re.sub(r'\s*\([^)]*\)', '', os_version).strip()
+                result = f"{ip},{device_type},{os_version}\n"
                 temp_file.write(result)
+
     shutil.move(temp_filename, nmap_outf)
     print(f"OS detection results saved to file: {nmap_outf}")
 
@@ -202,9 +253,10 @@ def os_scan_with_threads(inf, outf, max_threads=100):
             except Exception as exc:
                 print(f"generated an exception: {exc}")
 
-def os_detection(inf):
-    outf = inf.replace("asset", "os")
-    os_scan_with_threads(inf, outf)
+def namp_os_detection(ip_list):
+    today = datetime.now().strftime("%Y-%m-%d")
+    outf = os.path.join(directory, f"Hhitlist4-os_{today}")
+    os_scan_with_threads(ip_list, outf)
     os_extract(outf)
 
 def extract_domain_and_ip(outf):
@@ -300,14 +352,14 @@ def distribution_analysis(file_name):
                     response = ccreader.country(ip)            
                     geo = response.country.iso_code
                 except Exception:
-                    geo = 'unknown'
+                    geo = 'Unknown'
 
                 asn, prefix = asndb.lookup(ip)
                 if asn is None:
-                    asn = 'unknown'
-                    as_name = 'unknown'
+                    asn = 'Unknown'
+                    as_name = 'Unknown'
                 else:
-                    as_name = ASname_dict.get(asn, 'unknown')
+                    as_name = ASname_dict.get(asn, 'Unknown')
                     
                     if asn in asn_dict.keys():
                         asn_dict[asn].append(ip)
@@ -350,6 +402,370 @@ def distribution_analysis(file_name):
     # with open(output_json_file, 'w', encoding='utf-8') as f:
     #     json.dump(all_cc_result, f, ensure_ascii=False, indent=2)
 
+# ==========================================================
+# merge_基础函数：查找最近文件 / 读写 JSONL / 更新 IP 信息
+# ==========================================================
+
+def _load_banner_as_dict(banner_file: str) -> dict:
+    """从 JSONL 文件加载到字典结构"""
+    all_data = {}
+    with open(banner_file, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if not s:
+                continue
+            try:
+                obj = json.loads(s)
+                all_data.update(obj)
+            except Exception:
+                continue
+    print(f"📥 已加载 {len(all_data)} 条 IP 记录")
+    return all_data
+
+
+def write_banner_from_dict(banner_file: str, all_data: dict):
+    """将内存中的字典写回 JSONL 文件"""
+    with open(banner_file, "w", encoding="utf-8") as f:
+        for ip, value in all_data.items():
+            f.write(json.dumps({ip: value}, ensure_ascii=False) + "\n")
+    print(f"💾 已写入 {len(all_data)} 条记录到 {banner_file}")
+
+
+def upsert_ip_meta(ip: str, fields: dict, *, overwrite: bool = True, all_data: dict):
+    """安全地向 all_data[ip] 更新字段"""
+    if ip not in all_data:
+        return
+    entry = all_data[ip]
+    for k, v in fields.items():
+        if isinstance(v, dict) and isinstance(entry.get(k), dict):
+            if overwrite:
+                entry[k].update(v)
+            else:
+                for kk, vv in v.items():
+                    if kk not in entry[k]:
+                        entry[k][kk] = vv
+        else:
+            if overwrite or k not in entry:
+                entry[k] = v
+
+# ==========================================================
+# 各 merge_* 函数：仅更新内存，不写文件
+# ==========================================================
+
+def merge_os_to_banner(all_data: dict, data_folder="data4/", os_prefix="Hhitlist4-os_"):
+    """
+    从最近的 Hhitlist-os_YYYY-MM-DD 文件读取设备类型与操作系统信息。
+    格式：ip,device_type,os_info
+    """
+    closest_os = find_latest_file_with_date(prefix=os_prefix, folder=data_folder)
+    if not closest_os:
+        print("⚠️ 未找到匹配的 OS 文件")
+        return
+
+    print(f"📂 读取 OS 文件: {closest_os}")
+    count = 0
+    with open(closest_os, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if not s or "," not in s:
+                continue
+            parts = s.split(",", 2)
+            if len(parts) < 3:
+                continue
+            ip, device_type, os_info = [x.strip() for x in parts]
+            fields = {"OS": {"Device Type": device_type, "OS": os_info}}
+            upsert_ip_meta(ip, fields, all_data=all_data)
+            count += 1
+    print(f"✅ 已合并 {count} 条 OS 记录到内存中")
+
+def merge_dns_to_banner(all_data: dict, data_folder="data4/", dns_prefix="Hhitlist4-dns_"):
+    """
+    从最近的 Hhitlist-dns_YYYY-MM-DD 文件读取 DNS 信息，更新 Domain Name 字段。
+    格式：ip,domain
+    """
+    closest_dns = find_latest_file_with_date(prefix=dns_prefix, folder=data_folder)
+    if not closest_dns:
+        print("⚠️ 未找到匹配的 DNS 文件")
+        return
+
+    print(f"📂 读取 DNS 文件: {closest_dns}")
+    count = 0
+    with open(closest_dns, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if not s or "," not in s:
+                continue
+            ip, dns = s.split(",", 1)
+            fields = {"Domain Name": dns.strip()}
+            upsert_ip_meta(ip.strip(), fields, all_data=all_data)
+            count += 1
+    print(f"✅ 已合并 {count} 条 DNS 记录到内存中")
+
+
+def merge_geo_to_banner(all_data: dict, data_folder="data4/", geo_prefix="Hhitlist4-geo_"):
+    """
+    从最近的 Hhitlist-geo_YYYY-MM-DD 文件读取 GEO/ASN 信息。
+    格式：ip,country,asn,as_name
+    """
+    closest_geo = find_latest_file_with_date(prefix=geo_prefix, folder=data_folder)
+    if not closest_geo:
+        print(f"⚠️ 未找到匹配的 GEO 文件，前缀: {geo_prefix}")
+        return
+
+    print(f"📂 读取 GEO 文件: {closest_geo}")
+    count = 0
+    with open(closest_geo, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if not s or "," not in s:
+                continue
+            parts = s.split(",", 3)
+            if len(parts) < 4:
+                continue
+            ip, country, asn, as_name = [x.strip() for x in parts]
+            fields = {"Country": country, "ASN": asn, "AS Name": as_name}
+            upsert_ip_meta(ip, fields, all_data=all_data)
+            count += 1
+    print(f"✅ 已合并 {count} 条 GEO/ASN 记录到内存中")
+
+# ==========================================================
+# merge主控制函数：一次性合并并释放内存
+# ==========================================================
+
+def full_merge_pipeline(data_folder="data4/"):
+    """
+    一次性执行 DNS、GEO、OS 信息合并流程，写回原 banner 文件。
+    """
+    banner_file = find_latest_file_with_date(prefix="Hhitlist4-banner_")
+    if not banner_file:
+        print("❌ 未找到 banner 文件")
+        return
+
+    print(f"🚀 开始合并流程，目标文件：{banner_file}")
+    all_data = _load_banner_as_dict(banner_file)
+
+    merge_os_to_banner(all_data, data_folder=data_folder)
+    merge_dns_to_banner(all_data, data_folder=data_folder)
+    merge_geo_to_banner(all_data, data_folder=data_folder)
+    return all_data
+
+# ===== 强制杀残留 nuclei 进程 =====
+def kill_lingering_nuclei():
+    for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+        try:
+            if 'nuclei' in proc.info['name'] or 'nuclei' in ' '.join(proc.info['cmdline']):
+                print(f"[CLEANUP] Killing lingering nuclei PID={proc.pid}")
+                proc.kill()
+        except Exception as e:
+            print(f"[ERROR] Failed to kill PID={proc.pid}: {e}")
+
+# ===== 启动 nuclei 子进程 =====
+def run_nuclei_with_pgid(template_id):
+    target_file = os.path.join(targets_dir, template_id)
+    temp_output = os.path.join(targets_dir, f"results_{template_id}.jsonl")
+    cmd = [
+        "nuclei", "-l", target_file,
+        "-id", template_id,
+        "-t", template_dir,
+        "-jsonl", "-o", temp_output,
+        "-silent", "-no-color",
+        "-c", "1000", "-rl", "1000",
+        "-timeout", "3", "-retries", "0"
+    ]
+    try:
+        print(f"[START] {template_id}")
+        process = subprocess.Popen(
+            cmd,
+            preexec_fn=os.setsid,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL
+        )
+        return (template_id, process, temp_output)
+    except Exception as e:
+        print(f"[ERROR] Failed to start {template_id}: {e}")
+        return (template_id, None, None)
+
+def extract_ip_from_host(host):
+    """从 host 字符串（如 '[IP]:PORT'）中提取纯 IP 地址"""
+    if not host:
+        return None
+    
+    # 匹配 IPv4/IPv6（带端口，如 '[1.2.3.4]:80' 或 '[::1]:443'）
+    match = re.match(r'^\[?(?P<ip>[0-9a-fA-F:\.]+)\]?(?::\d+)?$', host)
+    if match:
+        return match.group('ip')  # 提取 IP 部分
+    return host  # 如果不是标准格式，返回原值（可选：return None）
+
+def run_nuclei_batches():
+    template_ids = [f for f in os.listdir(targets_dir) if os.path.isfile(os.path.join(targets_dir, f))]
+    total_templates = len(template_ids)
+    batches = math.ceil(total_templates / max_workers)
+    timeout_seconds = int(total_time_budget / batches)
+
+    print(f"[INFO] Total templates: {total_templates}")
+    print(f"[INFO] Max workers per batch: {max_workers}")
+    print(f"[INFO] Total batches: {batches}")
+    print(f"[INFO] Timeout per batch: {timeout_seconds // 60} minutes")
+
+    for i in range(0, total_templates, max_workers):
+        batch = template_ids[i:i + max_workers]
+        print(f"\n[INFO] Processing batch {i // max_workers + 1}/{batches}: {batch}")
+
+        start_time = time.time()
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            futures = {executor.submit(run_nuclei_with_pgid, tid): tid for tid in batch}
+            processes = {}
+
+            # 等待所有子任务启动（最多60秒）
+            startup_deadline = time.time() + 60
+            while futures and time.time() < startup_deadline:
+                for future in list(futures):
+                    if future.done():
+                        try:
+                            template_id, process, temp_output = future.result()
+                            if process:
+                                processes[template_id] = (process, temp_output)
+                            futures.pop(future)
+                        except Exception as e:
+                            print(f"[ERROR] Cannot start task: {e}")
+                            futures.pop(future)
+                time.sleep(1)
+
+            if futures:
+                print(f"[WARNING] {len(futures)} tasks did not start in time.")
+                for future in futures:
+                    try:
+                        print(f"[SKIP] {futures[future]} did not start properly.")
+                    except:
+                        pass
+                futures.clear()
+
+            # ===== 监控运行状态并控制 timeout =====
+            while True:
+                all_finished = True
+                for template_id in list(processes.keys()):
+                    proc, temp_output = processes[template_id]
+                    if proc.poll() is not None:
+                        code = proc.returncode
+                        if code == 0:
+                            print(f"[DONE] {template_id}")
+                        else:
+                            print(f"[FAIL] {template_id} exited with {code}")
+                        processes.pop(template_id)
+                    else:
+                        all_finished = False
+
+                elapsed = time.time() - start_time
+                if all_finished:
+                    break
+                if elapsed > timeout_seconds:
+                    print("[TIMEOUT] Batch exceeded timeout. Killing remaining tasks...")
+                    kill_lingering_nuclei()
+                    break
+
+                time.sleep(check_interval)
+
+    # ===== 最终清理（先 kill） =====
+    try:
+        kill_lingering_nuclei()
+        subprocess.run(["pkill", "-9", "nuclei"], check=False)
+        print("[CLEANUP] kill_lingering_nuclei + pkill executed")
+    except Exception as e:
+        print(f"[ERROR] Final cleanup failed: {e}")
+
+    print("\n[INFO] Merging results into summary...")
+    seen_summaries = set()
+    with open(summary_output, "w", encoding="utf-8") as summary:
+        for fname in os.listdir(targets_dir):
+            if fname.startswith("results_") and fname.endswith(".jsonl"):
+                file_path = os.path.join(targets_dir, fname)
+                try:
+                    with open(file_path, "r", encoding="utf-8") as fin:
+                        for line in fin:
+                            try:
+                                record = json.loads(line)
+                                # 逻辑处理
+                                raw_ip = record.get("ip")
+                                raw_host = record.get("host")
+
+                                # 优先用 ip，如果 ip 为 null/None，则从 host 提取
+                                ip = raw_ip if raw_ip is not None else extract_ip_from_host(raw_host)
+
+                                summary_data = {
+                                    "ip": ip,
+                                    "name": record.get("info", {}).get("name"),
+                                    "description": record.get("info", {}).get("description"),
+                                    "severity": record.get("info", {}).get("severity"),
+                                    "template": record.get("template")
+                                }
+                                summary_str = json.dumps(summary_data, ensure_ascii=False)
+                                if summary_str not in seen_summaries:
+                                    seen_summaries.add(summary_str)
+                                    summary.write(summary_str + "\n")
+                            except json.JSONDecodeError:
+                                print(f"[WARN] Invalid JSON in {fname}")
+                    # os.remove(fname)
+                except Exception as e:
+                    print(f"[ERROR] Failed to read or delete {fname}: {e}")
+
+    print(f"\n[FINISHED] Summary saved to {summary_output}")
+
+def merge_poc_to_banner(all_data: dict, data_folder="data4/", poc_prefix="Hhitlist4-nuclei_"):
+    """
+    从最近的 Hhitlist-nuclei_YYYY-MM-DD 文件读取漏洞 PoC 信息并合并到内存。
+    文件格式（JSONL，每行一个 JSON 对象）:
+        {
+            "ip": "2001:db8::1",
+            "name": "CVE-2023-XXXX Exploit",
+            "description": "Remote code execution vulnerability...",
+            "severity": "high"
+        }
+    """
+    closest_poc = find_latest_file_with_date(prefix=poc_prefix, folder=data_folder)
+    if not closest_poc:
+        print(f"⚠️ 未找到匹配的 PoC 文件，前缀: {poc_prefix}")
+        return
+
+    print(f"📂 读取 PoC 文件: {closest_poc}")
+    count = 0
+    severity_map = {
+        "critical": 5,
+        "high": 3,
+        "medium": 2,
+        "low": 1,
+    }
+
+    with open(closest_poc, "r", encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if not s:
+                continue
+            try:
+                record = json.loads(s)
+            except json.JSONDecodeError:
+                continue
+
+            ip = record.get("ip")
+            if not ip:
+                continue
+
+            name = record.get("name", "")
+            description = record.get("description", "")
+            severity = record.get("severity", "").lower()
+            severity_score = severity_map.get(severity, 0)
+
+            fields = {
+                "PoC": {
+                    "Name": name,
+                    "Description": description,
+                    "Severity Score": severity_score
+                }
+            }
+            upsert_ip_meta(ip, fields, all_data=all_data)
+            count += 1
+
+    print(f"✅ 已合并 {count} 条 PoC 记录到内存中")
+
 def find_old_data(base_dirs):
     # 获取半年前的日期
     half_year_ago = datetime.now() - timedelta(days=180)
@@ -373,7 +789,7 @@ def find_old_data(base_dirs):
                     except ValueError:
                         # 如果日期格式解析失败，跳过
                         pass
-    return old_data      
+    return old_data    
 
 if __name__ == "__main__":
 
@@ -384,21 +800,60 @@ if __name__ == "__main__":
     scan4()
     
     # step 2: port scan
-    Hhitlist4 = directory + get_latest_file_with_date("Hhitlist4", directory)    
+    Hhitlist4 = find_latest_file_with_date("Hhitlist4_", directory)    
     port_scan(Hhitlist4)
 
     # step 3: service detection
-    Hhitlist4_port = directory + get_latest_file_with_date('Hhitlist4-port', directory)
+    Hhitlist4_port = find_latest_file_with_date('Hhitlist4-port_', directory)
     service_detection(Hhitlist4_port)
-    Hhitlist4_asset = directory + get_latest_file_with_date('Hhitlist4-asset', directory)   
+    Hhitlist4_service = find_latest_file_with_date('Hhitlist4-service_', directory) 
+    banner_data = banner4_extract_integrated(Hhitlist4_service)
+    banner_data = fetch_favicons_in_dict(banner_data)
+    today = datetime.now().strftime("%Y-%m-%d")
+    banner4_file = os.path.join(directory, f"Hhitlist4-banner_{today}.jsonl")
+    write_banner_from_dict(banner4_file, banner_data)    
+    del banner_data
+    gc.collect()
 
     # step 4: OS detection
-    os_detection(Hhitlist4_asset)
+    banner4_file = find_latest_file_with_date(prefix="Hhitlist4-banner_")
+    unmatched_ips = Recog_process(banner4_file)
+    namp_os_detection(unmatched_ips)
 
     # step 5: infomation anotation    
+    Hhitlist4_asset = find_latest_file_with_date('Hhitlist4-asset_', directory)
     rDNS_with_threads(Hhitlist4_asset)
     distribution_analysis(Hhitlist4_asset) 
-    print("complete IPv4 asset scanning.")
+    banner_data = full_merge_pipeline(directory)
+    banner_data = annotate_org_and_classify(banner_data)
+    banner4_file = find_latest_file_with_date(prefix="Hhitlist4-banner_")
+    write_banner_from_dict(banner4_file, banner_data)    
+    del banner_data
+    gc.collect()
+
+    print("complete IPv4 asset scanning, start PoC detection.")
+
+    # step 7: asset vulnerability discovery
+    Hhitlist4_service = find_latest_file_with_date('Hhitlist4-service_', directory) 
+    nuclei_summary("./Nuclei/nuclei-templates")
+    Hhitlist4_banner = find_latest_file_with_date('Hhitlist4-banner_', directory)
+    nuclei_targets(Hhitlist4_banner, directory)
+
+    # ===== 设置路径 =====
+    targets_dir = "./data4/targets"
+    template_dir = "./Nuclei/nuclei-templates"
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    summary_output = f"data4/Hhitlist4-nuclei_{today_str}.jsonl"
+
+    # ===== 配置参数 =====
+    max_workers = 10  # 每批最多并发 nuclei 数
+    check_interval = 60  # 每60秒检查一次
+    total_time_budget = 2 * 24 * 60 * 60  # 2天
+    run_nuclei_batches()
+    banner_data = _load_banner_as_dict(banner4_file)
+    merge_poc_to_banner(banner_data, data_folder=directory)
+    write_banner_from_dict(banner4_file, banner_data)
+    del banner_data 
 
     current_dir = os.getcwd()
     data_dir = os.path.join(current_dir, "data4")

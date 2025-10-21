@@ -133,6 +133,32 @@ else
     echo "警告：NMap 目录不存在，跳过安装！"
 fi
 
+# 安装 Nuclei
+echo -e "\n===== 安装 Nuclei ====="
+if [ -d "Nuclei/cmd/nuclei" ]; then
+    echo "进入 Nuclei/cmd/nuclei 目录..."
+    cd Nuclei/cmd/nuclei || { echo "错误：无法进入 Nuclei/cmd/nuclei 目录！"; exit 1; }
+
+    echo "构建 nuclei..."
+    go build || { echo "错误：构建 nuclei 失败！"; exit 1; }
+
+    echo "移动 nuclei 到 /usr/local/bin..."
+    sudo mv nuclei /usr/local/bin/ || { echo "错误：无法移动 nuclei 到 /usr/local/bin！"; exit 1; }
+
+    echo "验证 nuclei 版本..."
+    nuclei -version || { echo "错误：nuclei 命令无效！"; exit 1; }
+
+    echo "返回上级目录..."
+    cd ../..
+
+    echo "更新 nuclei-templates 模板..."
+    nuclei -update-templates -ud ./nuclei-templates || { echo "错误：更新模板失败！"; exit 1; }
+
+    echo "✅ Nuclei 安装完成！"
+    cd ..
+else
+    echo "警告：Nuclei/cmd/nuclei 目录不存在，跳过安装！"
+fi
 
 # 检查是否存在 requirements.txt
 if [ ! -f "requirements.txt" ]; then

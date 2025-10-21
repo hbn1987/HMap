@@ -12,6 +12,8 @@ Towards Comprehensive and Efficient Internet-wide Scan in IPv6 & IPv4 Networks.
 
 *NMap* is an open-source tool for network exploration and security auditing, capable of performing OS detection as part of the mapping system.
 
+*Nuclei* is a fast, template-driven vulnerability scanner that executes reusable YAML templates to detect exposures and misconfigurations across protocols (HTTP, DNS, TLS, TCP, etc.). 
+
 Access the IPv6 assets gathered by PiXiu by visiting [PiXiu](http://175.6.54.250:8066/)
 
 ## Installation

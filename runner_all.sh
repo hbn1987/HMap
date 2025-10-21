@@ -1,18 +1,67 @@
 #!/bin/bash
 
 # 配置文件路径
-SCRIPT_PAIRS=(
-    # "runner_targets.py:tools/DB_asset.py"
-    "runner.py:tools/DB_asset.py"
-    # "runner4.py:tools/DB_asset4.py"
+declare -A SCRIPT_PAIRS=(
+    ["hmap6"]="runner.py"    
+    ["hmap4"]="runner4.py"
+    ["db"]="tools/DB_asset.py"
+    ["db4"]="tools/DB_asset4.py"
 )
 WEB_DIR="../vue-ipv6/"
 WEB_SCRIPT="deploy.sh"
 LOG_FILE="runner_$(date +%Y-%m-%d).log"
+SELECTED_SCRIPT=""
+RUN_WEB=false
 
 # 日志记录函数
 log() {
-    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1"
+    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+}
+
+# 显示帮助信息
+show_help() {
+    echo "用法: $0 [选项]"
+    echo "选项:"
+    echo "  -s, --script NAME   指定要运行的脚本 (可选值: ${!SCRIPT_PAIRS[@]})"
+    echo "  -w, --web           同时执行Web部署"
+    echo "  -h, --help          显示此帮助信息"
+    echo ""
+    echo "示例:"
+    echo "  $0 -s hmap6         # 只运行IPv6扫描"
+    echo "  $0 -s hmap4         # 只运行IPv4扫描"
+    echo "  $0 -s db            # 只更新数据库"
+    echo "  $0 -w               # 只部署Web"
+}
+
+# 解析命令行参数
+parse_args() {
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -s|--script)
+                if [[ -n "${SCRIPT_PAIRS[$2]}" ]]; then
+                    SELECTED_SCRIPT="$SELECTED_SCRIPT $2"
+                    shift 2
+                else
+                    echo "错误: 未知的脚本 '$2'" >&2
+                    show_help
+                    exit 1
+                fi
+                ;;
+            -w|--web)
+                RUN_WEB=true
+                shift
+                ;;
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            *)
+                echo "错误: 未知选项 '$1'" >&2
+                show_help
+                exit 1
+                ;;
+        esac
+    done
 }
 
 # 计算运行时长
@@ -70,43 +119,22 @@ run_python_script() {
     return $exit_code
 }
 
-# 主执行流程
-main() {
-    # 重定向所有输出到日志文件
-    exec > >(tee -a "$LOG_FILE") 2>&1
-
-    log "===== 扫描任务开始 ====="
-
-    # 执行每对扫描脚本和对应的DB脚本
-    for pair in "${SCRIPT_PAIRS[@]}"; do
-        IFS=':' read -r scan_script db_script <<< "$pair"
-        
-        # 执行扫描脚本
-        run_python_script "$scan_script"
-        cleanup_nmap
-        
-        # 执行对应的DB脚本
-        if [ -n "$db_script" ]; then
-            log "正在执行数据库更新: $db_script"
-            run_python_script "$db_script"
-        fi
-    done
-
-    # 执行Web部署
+# 执行Web部署
+run_web_deploy() {
     log "正在切换到Web目录: $WEB_DIR"
     if ! cd "$WEB_DIR"; then
         log "错误：无法进入Web目录"
-        exit 1
+        return 1
     fi
 
     if [ ! -f "$WEB_SCRIPT" ]; then
         log "错误：未找到部署脚本 $WEB_SCRIPT"
-        exit 1
+        return 1
     fi
 
     local web_start=$(date +"%Y-%m-%d %H:%M:%S")
     log "开始Web部署..."
-    nohup bash "./$WEB_SCRIPT" >> "../$LOG_FILE" 2>&1 &
+    nohup bash "./$WEB_SCRIPT" >> "$LOG_FILE" 2>&1 &
     local web_pid=$!
     log "Web部署进程已启动 (PID: $web_pid)"
 
@@ -118,11 +146,45 @@ main() {
         log "Web部署成功完成 (耗时: $web_duration)"
     else
         log "错误：Web部署失败 (代码: $web_exit)"
-        exit $web_exit
+    fi
+
+    return $web_exit
+}
+
+# 主执行流程
+main() {
+    parse_args "$@"
+
+    # 重定向所有输出到日志文件
+    exec > >(tee -a "$LOG_FILE") 2>&1
+
+    log "===== 任务开始 ====="
+
+    # 如果没有指定脚本且没有要求Web部署，显示帮助
+    if [[ -z "$SELECTED_SCRIPT" && "$RUN_WEB" == false ]]; then
+        show_help
+        exit 0
+    fi
+
+    # 执行选中的脚本
+    for script_name in $SELECTED_SCRIPT; do
+        local script_path="${SCRIPT_PAIRS[$script_name]}"
+        
+        if [[ "$script_name" == hmap* ]]; then
+            run_python_script "$script_path"
+            cleanup_nmap
+        else
+            run_python_script "$script_path"
+        fi
+    done
+
+    # 执行Web部署
+    if [ "$RUN_WEB" = true ]; then
+        run_web_deploy
     fi
 
     log "===== 所有任务已完成 ====="
 }
 
 # 启动主流程
-main
+main "$@"
