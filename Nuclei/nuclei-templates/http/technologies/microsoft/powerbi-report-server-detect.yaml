@@ -12,7 +12,7 @@ info:
     max-request: 1
     verified: true
     shodan-query: http.html:"report server web portal"
-  tags: panel,powerbi,detect
+  tags: panel,powerbi,detect,discovery
 
 http:
   - method: GET
@@ -36,4 +36,4 @@ http:
         name: version
         json:
           - '.ProductVersion'
-# digest: 4a0a00473045022100c5bb76d0e0c906f8222c91001276831e71786145c30fa30aa150baf407c2b60a02205f0a50fb18b344af2e3e036fbba4865cdfacfba267e8eb77bfc8787d6d735e8a:922c64590222798bb761d5b6d8e72950
+# digest: 490a0046304402206c5c48064372c818524de6a1ca99d133b0ebd5b6deda5903a10ca42640db8adb0220158c856434e5ec8eaead0154eedad3312bfe202a10ed6794ff519bbdbe6b14c0:922c64590222798bb761d5b6d8e72950

@@ -9,10 +9,12 @@ info:
   reference:
     - https://wpscan.com/vulnerability/24784c84-3efd-4166-81c1-e5a266562cfc
     - https://packetstormsecurity.com/files/161576/
+  classification:
+    cwe-id: CWE-99,CWE-918
   metadata:
     verified: true
     max-request: 2
-  tags: ssrf,wp,wp-plugin,wordpress,unauth,wpscan,packetstorm
+  tags: ssrf,wp,wp-plugin,wordpress,unauth,wpscan,packetstorm,vuln
 
 flow: http(1) && http(2)
 
@@ -30,7 +32,7 @@ http:
 
   - raw:
       - |
-        POST /wp-admin/admin-ajax.php HTTP/2
+        POST /wp-admin/admin-ajax.php HTTP/1.1
         Host: {{Hostname}}
         Origin: {{BaseURL}}
         Content-Type: application/x-www-form-urlencoded
@@ -42,4 +44,4 @@ http:
         part: interactsh_protocol # Confirms the HTTP Interaction
         words:
           - "http"
-# digest: 490a004630440220257d46e64ec9fdbc78d35e517cabd2f587276ea5fdab07acd47bea63587bff290220260e5ea03b42b02fb851cab64bdfd54c039083c319c283d256582ab89de7e4ff:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100f0dc68814dfb8c430fe0df72483b39d7976fe7be879c353dfa3d83347d9a4fcd02200ca1efd1b01b43207e92f476187b7283ea5711202c253829bb4a23e5e3e94158:922c64590222798bb761d5b6d8e72950

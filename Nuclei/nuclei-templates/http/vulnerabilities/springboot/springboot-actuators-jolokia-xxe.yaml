@@ -8,9 +8,11 @@ info:
   reference:
     - https://www.veracode.com/blog/research/exploiting-spring-boot-actuators
     - https://github.com/mpgn/Spring-Boot-Actuator-Exploit
+  classification:
+    cwe-id: CWE-611
   metadata:
     max-request: 2
-  tags: springboot,jolokia,xxe
+  tags: springboot,jolokia,xxe,vuln
 
 http:
   - method: GET
@@ -33,4 +35,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 4a0a00473045022024d7e5ce412b63532e069cf49c5afac030dc026de54bb357d312d41185d5ded40221008efd60ab5077eb463dab6fb150a1a72dbee93cdbcdf18004c7c41e1873270a70:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a004730450221008524eb32fe87f060e4c281e6573307a964603af3bfda8f532c97b0aad3fca0590220378bb8c91547e91fe5162428bd98bddea7b43e0bd3455402fa29f2c4bda405f5:922c64590222798bb761d5b6d8e72950

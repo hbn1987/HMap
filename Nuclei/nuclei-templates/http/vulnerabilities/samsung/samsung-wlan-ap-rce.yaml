@@ -10,10 +10,10 @@ info:
   classification:
     cvss-metrics: CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
     cvss-score: 10
-    cwe-id: CWE-77
+    cwe-id: CWE-78
   metadata:
     max-request: 1
-  tags: xss,samsung,rce
+  tags: xss,samsung,rce,vuln
 
 http:
   - method: POST
@@ -33,4 +33,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 4a0a00473045022100dbfe91262df45636f71ece0248b39ae1b76cd7aace7a2bb76790909404bf3bac022047c839c4c317af7ad67673d9dadb33a1b6b2c504c5bd91401c3936021413f670:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100fe4ef1996f291488d46ff7fbc4d7962b52f0ae84f1cd756185a2d413f3ef067102201f1c6e17d0ababe8d3494534c0edbad6c77fbf87c743afdac6c6c642b444cacd:922c64590222798bb761d5b6d8e72950

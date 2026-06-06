@@ -10,7 +10,7 @@ info:
     verified: true
     max-request: 1
     shodan-query: html:"/cfadmin/img/"
-  tags: accellion,tech,detect
+  tags: accellion,tech,detect,discovery
 
 http:
   - method: GET
@@ -29,4 +29,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 490a0046304402200d42f63225d6979391e84a03d8848524d2f2a4cd32c93efec8190c08ef49e6660220447f3095306dc9753b92fb697a6ff16cc9876880fff46f0267dd741be4a4a585:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100d248b78cca62a4ac76078753a7811232371db783075e960f37d6db6422118c98022065ae582bbdbcdc4a8246e2d367231870df927bc554429c5dc6f84f5fc985ef99:922c64590222798bb761d5b6d8e72950

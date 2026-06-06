@@ -10,7 +10,7 @@ info:
     - https://teamviewer.com
   metadata:
     max-request: 1
-  tags: phishing,teamviewer,osint
+  tags: phishing,teamviewer,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"teamviewer.com")'
-# digest: 490a00463044022043df145f6d977cb06ba2e19346f77888d095c628c55dec1bbc2817e8f2184f4502204c8b3dbbda1726cece153ce8a23871e49f0c59bc0c7ba8ee8f65316c98a12f74:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100f7ea49fe029f6c630bcd30c3ed661f48886626b8b52a216c85b033934ea38540022020e834c60366e65759b2d6582594a486ff7b0b2a45c060fdc35f942abc3daaee:922c64590222798bb761d5b6d8e72950

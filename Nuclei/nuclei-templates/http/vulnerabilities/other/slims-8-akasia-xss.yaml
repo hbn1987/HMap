@@ -14,7 +14,7 @@ info:
     vendor: slims
     product: senayan_library_management_system
     shodan-query: html:"SLIMS"
-  tags: senayan,xss,slims
+  tags: senayan,xss,slims,vuln
 
 http:
   - method: GET
@@ -46,4 +46,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 490a00463044022024e90deb50078a720b201c48497d4d4e4f006f004a4496dada86b76fd85633f3022008571911be6e1b2151f519d51abb56de5423916272edac53b8747ad06ad355cd:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100a24867d70cfb7e8649d2a808abdaa49a0337c716227b232fe6d52ae6dfce3020022075bd49c1c8e9f28896ce4344b49274e9787bb595a4762899a08a55d267131426:922c64590222798bb761d5b6d8e72950

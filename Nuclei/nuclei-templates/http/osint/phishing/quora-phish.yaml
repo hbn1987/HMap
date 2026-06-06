@@ -10,7 +10,7 @@ info:
     - https://quora.com
   metadata:
     max-request: 1
-  tags: phishing,quora,osint
+  tags: phishing,quora,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"quora.com")'
-# digest: 490a004630440220760c10db174ae1f28b1a4311ab80823c382aafbcb5588ccd70dfb26c8fa4031a022027ac5899d793762944af3bd2162a7b005b7eaa81764da101b47f8a05f0e77843:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a004830460221008a830c4ccb390ff51b9ea0a8600b16e692342df9b8b6c259aad847f0b88a557b022100dd8e41a57276d857455cf348b998ba2ed3e899eda5aed434e4b43201b808be96:922c64590222798bb761d5b6d8e72950

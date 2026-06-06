@@ -7,10 +7,12 @@ info:
   reference:
     - https://github.com/praetorian-inc/noseyparker/blob/main/crates/noseyparker/data/default/builtin/rules/mailgun.yml
     - https://documentation.mailgun.com/en/latest/api-intro.html#authentication-1
+  classification:
+    cwe-id: CWE-522,CWE-540
   metadata:
     verified: true
     max-request: 1
-  tags: mailgun,token,exposure
+  tags: mailgun,token,exposure,vuln
 
 http:
   - method: GET
@@ -22,4 +24,4 @@ http:
         part: body
         regex:
           - '(?i)(?:mailgun|mg).{0,20}key-([a-z0-9]{32})\b'
-# digest: 490a00463044022068a5545da1e0adf6eabc2354654e93daef0f1e047e5e51248870f85dc1372a0b02200ea8e7c4147f9f02489bca1b9d30d35e99f557512de010f2d6a9f95aa018302d:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100dc43edd498f8914715e80dd13e94cb95e9f159208ba5c8db1ff418f0f3e37330022100a31af32c680d6ba33e188e81a179eeb7bbd60a824cd80da6028b6bc5e95bf761:922c64590222798bb761d5b6d8e72950

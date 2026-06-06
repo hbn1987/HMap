@@ -10,7 +10,7 @@ info:
     - https://steampowered.com
   metadata:
     max-request: 1
-  tags: phishing,steam,osint
+  tags: phishing,steam,osint,discovery
 http:
   - method: GET
     path:
@@ -25,7 +25,6 @@ http:
         words:
           - 'Welcome to Steam'
           - 'Steam is the ultimate destination for playing, discussing, and creating games.'
-        condition: and
 
 
       - type: status
@@ -35,4 +34,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"steampowered.com")'
-# digest: 4a0a00473045022008d9dd23a465c6b7f1af5e05fa99dd6491c37eb4a906cf93a719d2084ac9a392022100c47970d87af3db95a17800d2264387881a0c7dfb4c77ac86e03d81b2349f0d4d:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a0047304502200a52e18fff2832fc29d551b84e2ed96b3eb1e4c94bc7cda1a1e3be63e274c8df022100baceb76811faec8506e407e806c4d89c440a722981f380644592114b7de6ba21:922c64590222798bb761d5b6d8e72950

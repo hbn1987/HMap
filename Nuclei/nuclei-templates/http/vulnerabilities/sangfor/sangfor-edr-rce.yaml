@@ -10,11 +10,11 @@ info:
   classification:
     cvss-metrics: CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
     cvss-score: 10
-    cwe-id: CWE-77
+    cwe-id: CWE-78
   metadata:
     max-request: 1
     fofa-query: app="sangfor"
-  tags: rce,sangfor
+  tags: rce,sangfor,vuln
 
 http:
   - method: POST
@@ -37,4 +37,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 4a0a00473045022100f3971769a1ff6984cc933c31ee2d443bc672edc7cf109cdaaf2dea10d3803f6402200141c0eff5a331be62774d4433eee3a94370b033fbf091a416a3be1ba2ebda20:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100d5095c7e8726c1caf25168067fdf7e4827a08d26e6487e9f934074f95f2316b7022100877f0f597654d5c219e3669352156976866823f137c8a21f91ceef64663702c6:922c64590222798bb761d5b6d8e72950

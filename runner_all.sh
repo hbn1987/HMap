@@ -4,7 +4,7 @@
 declare -A SCRIPT_PAIRS=(
     ["hmap6"]="runner.py"    
     ["hmap4"]="runner4.py"
-    ["db"]="tools/DB_asset.py"
+    ["db6"]="tools/DB_asset.py"
     ["db4"]="tools/DB_asset4.py"
 )
 WEB_DIR="../vue-ipv6/"
@@ -29,7 +29,8 @@ show_help() {
     echo "示例:"
     echo "  $0 -s hmap6         # 只运行IPv6扫描"
     echo "  $0 -s hmap4         # 只运行IPv4扫描"
-    echo "  $0 -s db            # 只更新数据库"
+    echo "  $0 -s db6            # 只更新v6数据库"
+    echo "  $0 -s db4           # 只更新v4数据库"
     echo "  $0 -w               # 只部署Web"
 }
 

@@ -10,7 +10,7 @@ info:
     - https://thunderbird.net
   metadata:
     max-request: 1
-  tags: phishing,thunderbird,osint
+  tags: phishing,thunderbird,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"thunderbird.net")'
-# digest: 4a0a004730450221008903585ddf3dbebd8c53240c894ac33303f118e4eb8b523f589e01c6e41b1a6e0220649c4a8d135b51189124211cb0d5c2096938c54db3bf553556c7f607cd5a106a:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100e7a722273c8eb08410e5d6e547030f4c9350cce8d069309dcba42c786ec6769802201a63f5725af81d49f8ed8e24fc9d05d0e849aedd6f7df3e5c6a617a59d4df5b0:922c64590222798bb761d5b6d8e72950

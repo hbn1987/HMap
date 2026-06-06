@@ -1,44 +1,44 @@
 {
   "data": [
     {
-      "name": "BR-巴西",
-      "value": 318.12
-    },
-    {
-      "name": "DE-德国",
-      "value": 309.94
-    },
-    {
-      "name": "NL-荷兰",
-      "value": 254.23
-    },
-    {
-      "name": "PL-波兰",
-      "value": 243.89
-    },
-    {
-      "name": "TR-土耳其",
-      "value": 203.61
-    },
-    {
       "name": "US-美国",
-      "value": 186.73
-    },
-    {
-      "name": "RU-俄罗斯",
-      "value": 183.78
+      "value": 716.33
     },
     {
       "name": "CN-中国",
-      "value": 180.26
+      "value": 436.61
+    },
+    {
+      "name": "NL-荷兰",
+      "value": 415.98
+    },
+    {
+      "name": "BR-巴西",
+      "value": 384.28
+    },
+    {
+      "name": "DE-德国",
+      "value": 315.07
+    },
+    {
+      "name": "RU-俄罗斯",
+      "value": 276.32
+    },
+    {
+      "name": "PL-波兰",
+      "value": 257.02
     },
     {
       "name": "FR-法国",
-      "value": 172.81
+      "value": 240.78
     },
     {
-      "name": "UA-乌克兰",
-      "value": 94.61
+      "name": "TR-土耳其",
+      "value": 231.12
+    },
+    {
+      "name": "AE-阿拉伯联合酋长国",
+      "value": 141.58
     }
   ],
   "unit": "K"

@@ -10,7 +10,7 @@ info:
     - https://winscp.net
   metadata:
     max-request: 1
-  tags: phishing,winscp,osint
+  tags: phishing,winscp,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"winscp.net")'
-# digest: 4b0a00483046022100b0c5920429d02a11ddb0100c9cd02409bc44b14c9b3581adaca1f4a76786140e022100d04e83e8c27486cf591a42ca2d7859b04d5f23d58db8680dbb2aa6e5702ff524:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100a082500d08269c295fee52e32978513474566499492e64321f5f761992b130430221009d96a3fbedd8b4e70b6b7904a3eafd63c6fbc56914b302aa9ac115eb69370edd:922c64590222798bb761d5b6d8e72950

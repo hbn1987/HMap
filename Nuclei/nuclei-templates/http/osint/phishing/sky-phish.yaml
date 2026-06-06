@@ -10,7 +10,7 @@ info:
     - https://sky.com
   metadata:
     max-request: 1
-  tags: phishing,sky,osint
+  tags: phishing,sky,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"sky.com")'
-# digest: 4b0a00483046022100a70913246841acfa3c2de1ad391c56ef2bbdfa30d3430efc97d45e502dd84089022100e5a622b4dd79b4556317d9096dd23c9e118cb03186e13a943c9807bf11335415:922c64590222798bb761d5b6d8e72950
+# digest: 490a00463044022023dd5858ce1a4cd3853a55294669fdb1e86a6efcbb7d84b68e8b5eeb72224c36022071fcd92639cbf4b364dbef461d2d42f5a7bc0954a8ddf13e5529c7b65b7c5ade:922c64590222798bb761d5b6d8e72950

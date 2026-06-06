@@ -11,10 +11,10 @@ info:
   classification:
     cvss-metrics: CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N
     cvss-score: 7.5
-    cwe-id: CWE-22
+    cwe-id: CWE-23,CWE-73
   metadata:
     max-request: 1
-  tags: lfi,packetstorm
+  tags: lfi,packetstorm,vuln
 
 http:
   - method: GET
@@ -30,4 +30,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 4a0a00473045022100f911774673849ba8f42dc0ec10c1ee89a391f09f56815383b90a3d6d9cc2624302207aad3fb45f4f448347233c5c9b431e10e561c3cfeec971e280664b67d3df8ea4:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a0048304602210088ee75aee1bd83c8ca63e6da159f3f092d15eb6f64849c244cda1b3b7a52ba27022100f91f1c57a43129fa9868dc6f851099d5b1e48019eaa8748af4cea658729840a1:922c64590222798bb761d5b6d8e72950

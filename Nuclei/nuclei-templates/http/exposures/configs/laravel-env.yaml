@@ -15,7 +15,7 @@ info:
     cwe-id: CWE-522
   metadata:
     max-request: 22
-  tags: config,exposure,laravel
+  tags: config,exposure,laravel,vuln
 
 http:
   - method: GET
@@ -55,7 +55,11 @@ http:
           - "(?mi)^DB_(HOST|PASSWORD|DATABASE)="
         condition: or
 
+      - type: dsl
+        dsl:
+          - "!contains(tolower(content_type), 'text/html')"
+
       - type: status
         status:
           - 200
-# digest: 490a00463044022079f4a99fac86fae4799c4736fb3584a525d5d88c5ce6b2b13aad12ad9b69790f02204cd98b1286ef456fe695a9f424a2c2221239b749fab1768506c65a2f7ecab5f6:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a0047304502201fe182bc5b716fb15cc168d7ca597178c6dd0bba60f826aae4f3490d6b566044022100f50021648bb38e51bdaff1a5d18e5f18edf95d280604b77da04d368e08fa9579:922c64590222798bb761d5b6d8e72950

@@ -10,7 +10,7 @@ info:
     - https://mcafee.com
   metadata:
     max-request: 1
-  tags: phishing,mcafee,osint
+  tags: phishing,mcafee,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"mcafee.com")'
-# digest: 490a0046304402205a14ca8b9490608f3054e4a3db96dfff11e9139519b39d5aa6f9859a078023bb022079ec7454fff50d22b6f39ddb05eb6ed5094a81869f2237ab6efa9fb0b1d3e9c9:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100953c90813230b48668d521ae7b0e4f8a8647ae0e92a743634d35bc950024de77022100ab06eff510958f1458195e28a0ce5288e4b836334759942c9d2974eb49a8e745:922c64590222798bb761d5b6d8e72950

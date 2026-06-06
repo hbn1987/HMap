@@ -10,7 +10,7 @@ info:
     - https://zoom.us
   metadata:
     max-request: 1
-  tags: phishing,zoom,osint
+  tags: phishing,zoom,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"zoom.us")'
-# digest: 4b0a004830460221009f161c687eada017a9a3dd0cf5b94dc111ca0af49cdbcac35e45aee96cc358170221009c798f9617258cc98326e46205e1148c06d3775e72bccbbbe7d73acd6dc35079:922c64590222798bb761d5b6d8e72950
+# digest: 490a0046304402203a904166384a4b38405a90995904ba5aef158e4dc64ce3058375b14a347754cf02203d860fdbdb93e91bbfe171b317232d8c2060aa29cda23a054537ae92189e4b4e:922c64590222798bb761d5b6d8e72950

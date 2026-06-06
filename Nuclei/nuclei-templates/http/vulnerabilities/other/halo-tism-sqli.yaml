@@ -8,11 +8,13 @@ info:
     A Time-Based SQL Injection vulnerability in Halo ITSM allows unauthenticated attackers to execute malicious SQL queries by leveraging time delays, potentially leading to data exfiltration, privilege escalation, or full system compromise.
   reference:
     - https://slcyber.io/assetnote-security-research-center/loose-types-sink-ships-pre-authentication-sql-injection-in-halo-itsm/
+  classification:
+    cwe-id: CWE-89
   metadata:
     verified: true
     max-request: 1
     shodan-query: http.favicon.hash:489905671
-  tags: halo,itsm,sqli,time-based-sqli
+  tags: halo,itsm,sqli,time-based-sqli,vuln
 
 variables:
   string: "{{rand_text_numeric(10)}}"
@@ -42,4 +44,4 @@ http:
           - 'contains(content_type, "application/json")'
           - 'contains(body, "ok")'
         condition: and
-# digest: 4a0a0047304502203dd1ccbb2f6088cd15ff821166fae942d7c7ab7b159b5293fa63c870416856e702210097966e8e512c7c6c46b03622b65abb1c7fd9785ce3f401f4ad4f442f6224f0e9:922c64590222798bb761d5b6d8e72950
+# digest: 490a0046304402204c482b0e133ea41cfc0d718c3b1658df2db2ffa25cc56dc61dae57f23d0b147b02201a97058ab98129bbd55438d69258b52e82910ec8bb37f9fe91f1567ddf1a90ba:922c64590222798bb761d5b6d8e72950

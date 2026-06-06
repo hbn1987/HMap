@@ -89,20 +89,22 @@ def extract_http_like_banner(service_data):
 
     header_lines = [f"{http_version} {status_line}"]
     for key, values in headers.items():
-        if key != 'unknown':
+        if key != 'unknown' and key != 'date': 
             line = f"{key.replace('_', '-').capitalize()}: {safe_join_values(values)}"
             header_lines.append(line)
 
     banner = "\n".join(header_lines)
 
-    body = response.get("body", "") or ""
+    body = response.get("body", "")
+    body = f"\n{body}" if body else ""
+
     body_sha256 = response.get("body_sha256", "No body_sha256")
     title_match = re.search(r"<title>(.*?)</title>", body, re.IGNORECASE | re.DOTALL)
     title = title_match.group(1).strip() if title_match else ""
     out = {
             "Banner": banner,
             "Body Title": title,
-            "Body": body,
+            "Html Body": body,
             "Body sha256": body_sha256
     }
 
@@ -218,7 +220,7 @@ Signature Self Signed: {sig_self_signed}"""
         out = {
             "Banner": banner,
             "Body Title": title,
-            "Body": body,
+            "Html Body": body,
             "Body sha256": body_sha256,
             # TLS-related (present only if handshake was parsed)
             "TLS Banner": tls_banner,
@@ -229,10 +231,13 @@ Signature Self Signed: {sig_self_signed}"""
 def extract_jarm_banner(service_data):
     try:
         result = service_data.get("result", {})
-        jarm_fingerprint = result.get("fingerprint", "N/A")
-        return {
-            "Jarm": jarm_fingerprint
-        } if jarm_fingerprint else None
+        jarm_fingerprint = result.get("fingerprint", "")
+        
+        # 如果 JARM 为空或为全 0 fingerprint，则返回 None
+        if not jarm_fingerprint or jarm_fingerprint == "0" * 62:
+            return None
+        
+        return {"Jarm": jarm_fingerprint}
     except Exception as e:
         print(f"[!] JARM banner extraction error: {e}")
         return None
@@ -719,6 +724,10 @@ def separate_service_port(input_string: str) -> str:
         m = re.match(r"(pop3)(\d+)", input_string)
         if m:
             return f"{m.group(1)}-{m.group(2)}"
+    if input_string == "ms-wbt-server":
+        return "rdp-3389"
+    if input_string == "ldap":
+        return "ldap-389"
     m = re.match(r"([a-zA-Z]+)(\d+)", input_string)
     return f"{m.group(1)}-{m.group(2)}" if m else input_string
 
@@ -788,6 +797,7 @@ def _process_one_record(ip: str, services_dict: dict, *, all_data: dict):
         elif raw_name.startswith("amqp"):            result_fields = extract_amqp_banner(service_data)
         elif raw_name.startswith(("mysql", "mssql")):result_fields = extract_sql_banner(raw_name, service_data)
         elif raw_name.startswith("smb"):             result_fields = extract_smb_banner(service_data)
+        elif raw_name in ["ms-wbt-server", "ldap"]:  result_fields = {"Banner": service_data}
         else:                                        result_fields = extract_banner(service_data)
 
         if not result_fields:
@@ -799,7 +809,7 @@ def _process_one_record(ip: str, services_dict: dict, *, all_data: dict):
             svc = separate_service_port(raw_name)
             fields = {}
             # 公共 HTTP 字段
-            for k in ("Banner", "Body Title", "Body", "Body sha256"):
+            for k in ("Banner", "Body Title", "Html Body", "Body sha256"):
                 if k in result_fields:
                     fields[k] = result_fields[k]
             # HTTPS 才可能有 TLS/Org
@@ -860,38 +870,88 @@ def banner_extract_integrated(input_file: str, log_every: int = 10000) -> str:
 
     return all_data
 
-def banner4_extract_integrated(input_file: str, log_every: int = 10000) -> str:
+def ldap_rdp_banner_extract(input_file: str, all_data: Dict[str, Dict[str, Any]]) -> str:
+
     """
-    直接从 Hhitlist4-service_YYYY-MM-DD.jsonl 读取，
-    输出到 Hhitlist4-banner_YYYY-MM-DD.jsonl（同样的归一化/合并逻辑）
+    Parse nmap output file.
+    - Only collect banners for ports with state 'open'
+    - Remove any line containing 'ldap-rootdse:'
+    - Remove any line containing 'System_Time:'
+    - For lines starting with '|_', remove '|_' and prepend one space
+    - Preserve newlines and indentation
     """
 
-    all_data: Dict[str, Dict[str, Any]] = {}
-    total, start_time = 0, time.time()
+    results: dict[str, dict[str, str]] = {}
 
-    with open(input_file, "r", encoding="utf-8") as f:
-        for ln in f:
-            ln = ln.strip()
-            if not ln:
-                continue
-            try:
-                obj = json.loads(ln)
-            except Exception:
-                continue
-            ip = obj.get("ip")
-            if not ip:
-                continue
-            services = obj.get("data", {}) or {}
-            _process_one_record(ip, services, all_data=all_data)
+    current_ip = None
+    current_service = None
+    collecting = False
+    banner_lines: list[str] = []
 
-            total += 1
-            if total % log_every == 0:
-                elapsed = time.time() - start_time
-                rate = total / elapsed if elapsed > 0 else 0
-                print(f"[banner extract] {total} records processed, elapsed={elapsed:.1f}s, rate={rate:.1f}/s")
+    def flush_banner():
+        nonlocal banner_lines, collecting
+        if collecting and current_ip and current_service and banner_lines:
+            banner = "\n".join(banner_lines).rstrip()
+            results.setdefault(current_ip, {})
+            results[current_ip][current_service] = banner
+        banner_lines = []
+        collecting = False
 
-    elapsed = time.time() - start_time
-    print(f"[done] total={total} processed, elapsed={elapsed:.2f}s, avg_rate={total/elapsed:.1f}/s")
+    with open(input_file, "r", encoding="utf-8", errors="ignore") as f:
+        lines = f.read().splitlines()
 
-    # write_to_json_file(output_file, all_data)
+    for raw in lines:
+        # ---------- 1) New host ----------
+        m_ip = re.match(
+            r"^Nmap scan report for\s+([0-9a-fA-F:.]+)\s*$",
+            raw
+        )
+
+        if m_ip:
+            flush_banner()
+            current_ip = m_ip.group(1)
+            current_service = None
+            collecting = False
+            continue
+
+        # ---------- 2) Port line ----------
+        # Example: 3389/tcp open ms-wbt-server
+        m_port = re.match(r"^\s*\d+/tcp\s+(\w+)\s+(\S+)\s*$", raw)
+        if m_port:
+            flush_banner()
+            state = m_port.group(1)
+            service = m_port.group(2)
+
+            if state == "open":
+                current_service = service
+                collecting = True
+            else:
+                current_service = None
+                collecting = False
+            continue
+
+        # ---------- 3) Collect banner ----------
+        if collecting and current_ip and current_service:
+            if raw.startswith("|"):
+                content = raw[1:]
+
+                # |_ → 删除并补一个空格
+                if content.startswith("_"):
+                    content = " " + content[1:]
+
+                # 过滤不需要的行
+                if "ldap-rootdse:" in content:
+                    continue
+                if "System_Time:" in content:
+                    continue
+
+                banner_lines.append(content.rstrip())
+            else:
+                flush_banner()
+
+    # ---------- flush last ----------
+    flush_banner()
+    for ip, services in results.items():
+        _process_one_record(ip, services, all_data=all_data)
+            
     return all_data

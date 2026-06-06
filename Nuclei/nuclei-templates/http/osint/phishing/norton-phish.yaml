@@ -10,7 +10,7 @@ info:
     - https://norton.com
   metadata:
     max-request: 1
-  tags: phishing,norton,osint
+  tags: phishing,norton,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"norton.com")'
-# digest: 490a00463044022053603b1434d1912649bb594edbbde16ad60e58e6248fa9637b1e0e5d4ca86fd402205c796d9871f8c461e7ed786345cc8495152d32f5ebd0b72e4ba6726a211e5ba7:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100bffef9986652ececfc606496cc4abbf825a5dd62336c6dad276042b65167b610022100fc5946bd1e426fe043e528590839b5277189be32b5bec32ce8f79f2fc77311da:922c64590222798bb761d5b6d8e72950

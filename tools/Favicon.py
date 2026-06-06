@@ -78,7 +78,7 @@ async def process_one(sema: asyncio.Semaphore,
         for scheme, port, svc_name in targets:
             h = await fetch_favicon_hash(session, ip, scheme, port, timeout)
             if h is not None:
-                meta.setdefault("Services", {}).setdefault(svc_name, {})["Favicon Hash"] = h
+                meta.setdefault("Services", {}).setdefault(svc_name, {})["Favicon Hash"] = str(h)
                 counter["success"] += 1
                 break
         if counter["total"] % LOG_EVERY == 0:

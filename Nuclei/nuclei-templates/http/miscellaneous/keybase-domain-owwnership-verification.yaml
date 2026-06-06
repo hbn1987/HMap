@@ -12,7 +12,7 @@ info:
     verified: true
     max-request: 1
     shodan-query: html:"keybase.txt"
-  tags: keybase,identity,well-known,pgp,discovery,osint,misc
+  tags: keybase,identity,well-known,pgp,discovery,osint,misc,vuln
 
 http:
   - method: GET
@@ -36,4 +36,4 @@ http:
         part: body
         regex:
           - "-----BEGIN PGP MESSAGE-----[\\s\\S]+?-----END PGP MESSAGE-----"
-# digest: 4b0a004830460221008d89e59a69282f19741772d598d007b0f9c28929e09a9a4ef206d580a305c5a6022100cfe5cc21f132d72f97ded4d756923d1ab15303d811279f4435c4a34c3c954406:922c64590222798bb761d5b6d8e72950
+# digest: 490a0046304402204e734b80360bff0efae9251a844d966ab40a9f959c242b145131ef9e78b83bd20220403ab7d2ee949253271b7c796e6f61e680f372051d4ce80d9f61f97524eb8f39:922c64590222798bb761d5b6d8e72950

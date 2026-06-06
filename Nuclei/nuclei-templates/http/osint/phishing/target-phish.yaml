@@ -10,7 +10,7 @@ info:
     - https://target.com
   metadata:
     max-request: 1
-  tags: phishing,target,osint
+  tags: phishing,target,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"target.com")'
-# digest: 4a0a00473045022100bc29b24cdce8b9c9e53c3e727a533875947e8b9875069a74d097b08291902823022017437ede34cfa997cd8f24e51913a6ed7605883c39573aa1f38a8e953a9c1176:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100e83bb3c6320735b593d15457d4561eb273fb82aeaf6812068a9401b7dce171eb022058662f05cafe0914ebf6aab19fd49cf3135579f30ad4523bf103aea165afc7d7:922c64590222798bb761d5b6d8e72950

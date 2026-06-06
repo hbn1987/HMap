@@ -268,7 +268,7 @@ def annotate_org_and_classify(all_data: Dict[str, Dict[str, Any]], *,
             if processed % log_every == 0:
                 elapsed = time.time() - t0
                 rate = processed / elapsed if elapsed > 0 else 0
-                print(f"[progress] {processed}/{total} processed, matched={matched}, rate={rate:.1f}/s")
+                print(f"[annotate org progress] {processed}/{total} processed, matched={matched}, rate={rate:.1f}/s")
             continue
 
         best_key = max(kw_scores, key=kw_scores.get)
@@ -284,9 +284,9 @@ def annotate_org_and_classify(all_data: Dict[str, Dict[str, Any]], *,
         if processed % log_every == 0:
             elapsed = time.time() - t0
             rate = processed / elapsed if elapsed > 0 else 0
-            print(f"[progress] {processed}/{total} processed, matched={matched}, rate={rate:.1f}/s")
+            print(f"[annotate org progress] {processed}/{total} processed, matched={matched}, rate={rate:.1f}/s")
 
     elapsed = time.time() - t0
-    print(f"[done] total={total}, matched={matched}, elapsed={elapsed:.2f}s, rate={total/elapsed:.1f}/s")
+    print(f"[done annotate org progress] total={total}, matched={matched}, elapsed={elapsed:.2f}s, rate={total/elapsed:.1f}/s")
 
     return all_data

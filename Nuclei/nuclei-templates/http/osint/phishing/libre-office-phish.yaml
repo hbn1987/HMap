@@ -10,7 +10,7 @@ info:
     - https://libreoffice.org
   metadata:
     max-request: 1
-  tags: phishing,libre-office,osint
+  tags: phishing,libre-office,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"libreoffice.org")'
-# digest: 4a0a00473045022100c5b6aa0416e1c4ba2f5f0bd116ed7916e2c357bb69b2b2a04c4083628b3f118a0220247b5f882e6349f89faf634f33a57c505363a1b3f1cc4b5de6e833b4f393f45b:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a0048304602210098a10c79330319ead7ad2721c83d21f3bb882350a741da82482c370fcadcf1fd022100d788603dbb774900b3bf2faa969bb3638a76dd466e82becd73ba39c10d3a81a7:922c64590222798bb761d5b6d8e72950

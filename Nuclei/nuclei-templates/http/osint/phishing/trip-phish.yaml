@@ -10,7 +10,7 @@ info:
     - https://trip.com
   metadata:
     max-request: 1
-  tags: phishing,trip,osint
+  tags: phishing,trip,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"trip.com")'
-# digest: 4b0a00483046022100929e0181827cea62fc1f36b4f54ae903a6a99ac2c92d5c2cbbffec068a8d2c2402210096426c9745f0fae4fb4da2d040fd86f26d06e43a73f686f7d295b2720e919111:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100cd67487fe7b2b94e31cd13aa96d9f0d18cabe26e407879dbc1e799effd68a24002200a1fbc7acf4001cb9eb776b9640d90e8b70054f615d2f3d7a84ef89f0d11f1c6:922c64590222798bb761d5b6d8e72950

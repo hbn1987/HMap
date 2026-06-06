@@ -12,7 +12,7 @@ info:
   metadata:
     max-request: 1
     verified: true
-  tags: osint,osint-social,sessionize
+  tags: osint,osint-social,sessionize,discovery
 
 self-contained: true
 
@@ -34,4 +34,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 490a004630440220149889050ac62ad5d065293ec9799a0a34b4bc1bc0eb3659c081feca2b3e482302205383ae33e6201853ffb6068a25ef7e8d3ff88f7ec2711fe64824395b0e244432:922c64590222798bb761d5b6d8e72950
+# digest: 490a00463044022029cf75d6d143ac3837ef24441149134cc655076496905ae4d17e2fda2e0a903a0220026e9d64f85046015c509a52c5e04a3b5500d2d8270be4d14d123fc295febbe7:922c64590222798bb761d5b6d8e72950

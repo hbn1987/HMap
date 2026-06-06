@@ -11,11 +11,11 @@ info:
   classification:
     cvss-metrics: CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N
     cvss-score: 7.2
-    cwe-id: CWE-79
+    cwe-id: CWE-80
   metadata:
     max-request: 1
     shodan-query: html:"httpbingo.org"
-  tags: xss,httpbin,oss
+  tags: xss,httpbin,oss,vuln
 
 http:
   - method: GET
@@ -39,4 +39,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 4a0a0047304502203f0800739cc50aedd362715f157b0ea3523ca025e9024890d4591cd9a6fadf3e022100ea931eebff8f4f6dfd84ef6505451434cd179228e6cec4de40d2f1a75ac85c4e:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100e14c25804c216c3c964640cba9ca09349a09c489604e3276f5f880fcd1a3ec75022100d76149eb0eee52cebf88b1d0c1e05dea919ba2a9347e48d02e811e5747ba26f6:922c64590222798bb761d5b6d8e72950

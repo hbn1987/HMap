@@ -12,7 +12,7 @@ info:
     verified: true
     max-request: 2
     shodan-query: html:"title=\"blue yonder\""
-  tags: panel,login,blue-yonder,detect
+  tags: panel,login,blue-yonder,detect,discovery
 
 http:
   - method: GET
@@ -29,4 +29,4 @@ http:
           - 'status_code == 200'
           - 'contains(to_lower(body), "title=\"blue yonder\"")'
         condition: and
-# digest: 490a004630440220011d2cdc373b7ba5f2184e63afd32cfb53f9d9c3541104504c7a1f8235ebe99802204cd8735ca4bec2e88f28bbc8e93a1070e183b9f46c9ae6db747666e7efccec6d:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100847977a71ddc8dcd26f4275f39b4681864136611e96fc4e31d8c6fc127114baf022100a8b5f801a1dee047e95f63cd934244f53409a1a3771f1bd1aeb3c2f2034a2f45:922c64590222798bb761d5b6d8e72950

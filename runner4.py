@@ -2,6 +2,7 @@ import os
 import sys
 import re
 import ipaddress
+import threading
 import pandas as pd
 import pytricia
 import pyasn
@@ -24,7 +25,7 @@ import math
 import gc
 sys.path.append(os.getcwd())
 
-from tools.Banner_extract import banner4_extract_integrated
+from tools.Banner_extract import banner_extract_integrated, ldap_rdp_banner_extract
 from tools.Favicon import fetch_favicons_in_dict
 from tools.PyRecog import Recog_process
 from tools.Org_anotation import annotate_org_and_classify
@@ -83,6 +84,38 @@ def port_scan(targets):
     os.system(command)
     command = f"mv temp {outf}"
     os.system(command)
+
+def scan4_ports_direct():
+    now = datetime.now()
+    date_string = now.strftime("%Y-%m-%d")
+
+    outf = f"data4/Hhitlist4-port_{date_string}"
+
+    ports = (
+        "21-23,25,80,8000,8080,8888,"
+        "110,143,443,4443,7443,8443,"
+        "445,1433,1521,3306,5432,5672,6379,27017"
+    )
+
+    command = (
+        f"hmap -4 "
+        f"-R 100000 "
+        f"-O csv "
+        f"-o {outf} "
+        f"-f \"saddr,sport\" "
+        f"--ignore-filelist-error "
+        f"-M tcp_syn "
+        f"-p {ports} "
+        f"-b /etc/hmap/blacklist4.conf"
+    )
+
+    os.system(command)
+
+    # 删除 CSV 表头
+    os.system(f"sed -i '1d' {outf}")
+
+    # 如果你后续程序需要原来的 “ip,,port” 格式，保留这一句
+    os.system(f"sed 's/,/,,/' {outf} > temp && mv temp {outf}")
 
 def save_assets(assets, outf):
     try:
@@ -196,19 +229,19 @@ def os_extract(nmap_outf):
 
             if device_type == 'general purpose|phone':
                 device_type = 'Unknown'
-
-            if device_type == 'general purpose':
-                device_type = 'Server'
             
             if device_type != 'Unknown':
-                os_version = re.sub(r'\s*\([^)]*\)', '', os_version).strip()
+                device_type = device_type.split('|')[0].strip()
+                if device_type == 'general purpose':
+                    device_type = 'Server'
+                os_version = re.split(r'\s*\([^)]*\)', os_version)[0].split(',')[0].strip()
                 result = f"{ip},{device_type},{os_version}\n"
                 temp_file.write(result)
 
     shutil.move(temp_filename, nmap_outf)
     print(f"OS detection results saved to file: {nmap_outf}")
 
-def run_nmap_command(targets, outf):
+def run_nmap_command4os(targets, outf):
     command = f"nmap -O -Pn -n --max-hostgroup 10 -T5 -p 22,80,443 --osscan-limit --osscan-guess --max-retries 0 --host-timeout 30s {targets}"
     try:
         with open(outf, "a") as outfile:
@@ -228,36 +261,115 @@ def run_nmap_command(targets, outf):
     except Exception as e:
         print(f"Error: {e}")
 
-def os_scan_with_threads(inf, outf, max_threads=100):
-    with open(inf) as f:
-        lines = f.read().splitlines()
+def run_nmap_command4windows(targets: str, outf: str):
+    PORTS = "389,3389"
+    SCRIPTS = ",".join([
+        "ldap-rootdse",
+        "rdp-enum-encryption",
+        "rdp-ntlm-info",
+    ])
+
+    MAX_HOSTGROUP = 10
+    HOST_TIMEOUT = "30s"      # 单主机超时
+    TIMING = "T5"
+    MAX_RETRIES = 0
+
+    command = (
+        f"nmap -Pn -n "
+        f"--max-hostgroup {MAX_HOSTGROUP} -{TIMING} "
+        f"--max-retries {MAX_RETRIES} "
+        f"--host-timeout {HOST_TIMEOUT} "
+        f"-p {PORTS} "
+        f"--script {SCRIPTS} "
+        f"{targets}"
+    )
+    
+    try:
+        with open(outf, "a") as outfile:
+            process = subprocess.Popen(
+                command,
+                shell=True,
+                stdout=outfile,
+                stderr=outfile,
+                preexec_fn=os.setsid
+            )
+            process.wait(timeout=100)
+    except subprocess.TimeoutExpired:
+        print(f"command timed out after 100 seconds: {command}")
+        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+    except Exception as e:
+        print(f"Error: {e}")
+
+def nmap_scan_with_threads(ip_list, outf, run_nmap_command, max_threads=100):
+    """
+    使用多线程批量执行 nmap OS 探测（无进度输出）
+
+    :param ip_list: list[str]，目标 IP 地址列表
+    :param outf: str，输出文件路径
+    :param run_nmap_command: callable，实际执行 nmap 的函数
+    :param max_threads: int，最大并发线程数
+    """
     group = []
+    futures = []
+
+    group_size = 10
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
-        futures = []
-        
-        for i, line in enumerate(lines, 1):
-            group.append(line)
-            
-            if i % 10 == 0:
+        # 提交任务（每 10 个 IP 一组）
+        for i, ip in enumerate(ip_list, 1):
+            group.append(ip)
+
+            if i % group_size == 0:
                 targets = " ".join(group)
                 futures.append(executor.submit(run_nmap_command, targets, outf))
                 group = []
-        
+
+        # 处理最后不足 10 个的 IP
         if group:
             targets = " ".join(group)
             futures.append(executor.submit(run_nmap_command, targets, outf))
 
+        # 等待所有线程执行完毕
         for future in concurrent.futures.as_completed(futures):
             try:
-                future.result() 
+                future.result()
             except Exception as exc:
-                print(f"generated an exception: {exc}")
+                print(f"[ERROR] nmap task failed: {exc}")
 
-def namp_os_detection(ip_list):
+def nmap_os_detection(ip_list):
     today = datetime.now().strftime("%Y-%m-%d")
     outf = os.path.join(directory, f"Hhitlist4-os_{today}")
-    os_scan_with_threads(ip_list, outf)
+    nmap_scan_with_threads(ip_list, outf, run_nmap_command4os)
     os_extract(outf)
+
+def ldap_rdp_detection(windows_devices, all_data, directory):
+    # 创建临时文件
+    tmp_file = tempfile.NamedTemporaryFile(
+        mode="w+",
+        prefix="ldap_rdp_",
+        suffix=".tmp",
+        dir=directory,     # 如果你希望临时文件也在该目录
+        delete=False       # 手动删除，便于外部工具使用
+    )
+    outf = tmp_file.name
+
+    nmap_scan_with_threads(windows_devices, outf, run_nmap_command4windows)
+    ldap_rdp_banner_extract(outf, all_data)
+    
+    if os.path.exists(outf):
+        os.remove(outf)
+
+def extract_windows_devices(all_data):
+    windows_devices = list()
+    for ip, info in all_data.items():
+        os_info = info.get("OS", {})
+        os_name = os_info.get("OS", "").lower()
+        if os_name:
+            if "windows" in os_name:
+                windows_devices.append(ip)
+        else:
+            windows_devices.append(ip)
+    return windows_devices
 
 def extract_domain_and_ip(outf):
     with open(outf) as f:
@@ -280,7 +392,7 @@ def rDNS_with_threads(inf, max_threads=10):
 
     def run_rDNS(temp_in_file, temp_out_file):
         command = f"nmap -R -sn -Pn --dns-servers 223.5.5.5 -iL {temp_in_file} -oN {temp_out_file}"
-        subprocess.run(command, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(command, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=7200)
 
     with open(inf) as f:
         ips = f.read().splitlines()
@@ -301,6 +413,11 @@ def rDNS_with_threads(inf, max_threads=10):
             temp_out_file = tempfile.NamedTemporaryFile(delete=False, mode='w', dir='.')
             temp_out_files.append(temp_out_file.name)
             temp_out_file.close()
+        
+        total_chunks = len(temp_in_files)
+        done_chunks = 0
+        start_ts = time.time()
+        lock = threading.Lock()
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
             futures = [executor.submit(run_rDNS, temp_in_files[i], temp_out_files[i]) for i in range(len(temp_in_files))]
@@ -308,6 +425,16 @@ def rDNS_with_threads(inf, max_threads=10):
             for future in concurrent.futures.as_completed(futures):
                 try:
                     future.result()
+                    with lock:
+                        done_chunks += 1
+                        percent = done_chunks / total_chunks * 100
+                        elapsed = time.time() - start_ts
+
+                    print(
+                        f"[rDNS progress]: {done_chunks}/{total_chunks} "
+                        f"({percent:.1f}%), elapsed={elapsed:.1f}s",
+                        flush=True
+                    )
                 except Exception as exc:
                     print(f"rDNS generated an exception: {exc}")
 
@@ -321,6 +448,7 @@ def rDNS_with_threads(inf, max_threads=10):
             os.remove(temp_in_file)
         for temp_out_file in temp_out_files:
             os.remove(temp_out_file)
+        pass
     os.system("killall -9 nmap")
     extract_domain_and_ip(final_outf)
 
@@ -431,22 +559,45 @@ def write_banner_from_dict(banner_file: str, all_data: dict):
     print(f"💾 已写入 {len(all_data)} 条记录到 {banner_file}")
 
 
-def upsert_ip_meta(ip: str, fields: dict, *, overwrite: bool = True, all_data: dict):
-    """安全地向 all_data[ip] 更新字段"""
+def upsert_ip_meta(ip: str, fields: dict, *, all_data: dict, overwrite: bool = True):
+    """
+    安全地向 all_data[ip] 更新字段，支持 PoC 结构：
+    fields 例如：
+    {
+        "PoC": {
+            "Name1": "Description1",
+            "Name2": "Description2",
+            "Severity": 3
+        }
+    }
+    """
     if ip not in all_data:
         return
     entry = all_data[ip]
+
     for k, v in fields.items():
-        if isinstance(v, dict) and isinstance(entry.get(k), dict):
-            if overwrite:
-                entry[k].update(v)
-            else:
-                for kk, vv in v.items():
-                    if kk not in entry[k]:
-                        entry[k][kk] = vv
+        if k == "PoC" and isinstance(v, dict):
+            poc_entry = entry.setdefault("PoC", {})
+            # 更新 Severity
+            new_score = v.get("Severity", 0)
+            poc_entry["Severity"] = poc_entry.get("Severity", 0) + new_score
+
+            # 更新 PoC Name -> Description
+            for name, desc in v.items():
+                if name != "Severity":
+                    poc_entry[name] = desc
         else:
-            if overwrite or k not in entry:
-                entry[k] = v
+            # 通用字段更新
+            if isinstance(v, dict) and isinstance(entry.get(k), dict):
+                if overwrite:
+                    entry[k].update(v)
+                else:
+                    for kk, vv in v.items():
+                        if kk not in entry[k]:
+                            entry[k][kk] = vv
+            else:
+                if overwrite or k not in entry:
+                    entry[k] = v
 
 # ==========================================================
 # 各 merge_* 函数：仅更新内存，不写文件
@@ -473,6 +624,11 @@ def merge_os_to_banner(all_data: dict, data_folder="data4/", os_prefix="Hhitlist
             if len(parts) < 3:
                 continue
             ip, device_type, os_info = [x.strip() for x in parts]
+
+            device_type = device_type[:1].upper() + device_type[1:]
+            if device_type in {"RouterOS", "Broadband Router", "Broadband router"}:
+                device_type = "Router"
+                
             fields = {"OS": {"Device Type": device_type, "OS": os_info}}
             upsert_ip_meta(ip, fields, all_data=all_data)
             count += 1
@@ -532,7 +688,7 @@ def merge_geo_to_banner(all_data: dict, data_folder="data4/", geo_prefix="Hhitli
 # merge主控制函数：一次性合并并释放内存
 # ==========================================================
 
-def full_merge_pipeline(data_folder="data4/"):
+def dns_geo_merge_pipeline(data_folder="data4/"):
     """
     一次性执行 DNS、GEO、OS 信息合并流程，写回原 banner 文件。
     """
@@ -544,20 +700,43 @@ def full_merge_pipeline(data_folder="data4/"):
     print(f"🚀 开始合并流程，目标文件：{banner_file}")
     all_data = _load_banner_as_dict(banner_file)
 
-    merge_os_to_banner(all_data, data_folder=data_folder)
     merge_dns_to_banner(all_data, data_folder=data_folder)
     merge_geo_to_banner(all_data, data_folder=data_folder)
     return all_data
 
 # ===== 强制杀残留 nuclei 进程 =====
-def kill_lingering_nuclei():
-    for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+def kill_lingering_nuclei(max_retries=3, retry_sleep=0.05):
+    """
+    Kill lingering nuclei processes.
+    Handles psutil race conditions where /proc/<pid>/stat disappears mid-iteration.
+    """
+    for _ in range(max_retries):
         try:
-            if 'nuclei' in proc.info['name'] or 'nuclei' in ' '.join(proc.info['cmdline']):
-                print(f"[CLEANUP] Killing lingering nuclei PID={proc.pid}")
-                proc.kill()
+            for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+                try:
+                    info = proc.info or {}
+                    name = info.get('name') or ''
+                    cmdline = info.get('cmdline') or []
+
+                    if name == 'nuclei' or ('nuclei' in ' '.join(cmdline)):
+                        print(f"[CLEANUP] Killing lingering nuclei PID={proc.pid}")
+                        proc.kill()
+
+                except (psutil.NoSuchProcess, psutil.AccessDenied, FileNotFoundError):
+                    # proc vanished or no permission
+                    continue
+
+            return  # success, exit
+
+        except FileNotFoundError:
+            # Race at iterator creation stage
+            time.sleep(retry_sleep)
+            continue
         except Exception as e:
-            print(f"[ERROR] Failed to kill PID={proc.pid}: {e}")
+            # last resort: don't let cleanup crash the whole pipeline
+            print(f"[WARN] kill_lingering_nuclei() aborted: {e}")
+            return
+
 
 # ===== 启动 nuclei 子进程 =====
 def run_nuclei_with_pgid(template_id):
@@ -693,7 +872,7 @@ def run_nuclei_batches():
 
                                 summary_data = {
                                     "ip": ip,
-                                    "name": record.get("info", {}).get("name"),
+                                    "name": record.get("template-id", ""),
                                     "description": record.get("info", {}).get("description"),
                                     "severity": record.get("info", {}).get("severity"),
                                     "template": record.get("template")
@@ -746,7 +925,7 @@ def merge_poc_to_banner(all_data: dict, data_folder="data4/", poc_prefix="Hhitli
                 continue
 
             ip = record.get("ip")
-            if not ip:
+            if not ip or ip not in all_data:
                 continue
 
             name = record.get("name", "")
@@ -756,11 +935,12 @@ def merge_poc_to_banner(all_data: dict, data_folder="data4/", poc_prefix="Hhitli
 
             fields = {
                 "PoC": {
-                    "Name": name,
-                    "Description": description,
-                    "Severity Score": severity_score
+                    name: description,
+                    "Severity": severity_score
                 }
             }
+
+            # ✅ 使用通用 upsert 函数
             upsert_ip_meta(ip, fields, all_data=all_data)
             count += 1
 
@@ -797,17 +977,18 @@ if __name__ == "__main__":
     directory = 'data4/'
     if not os.path.exists(directory):
         os.makedirs(directory)
-    scan4()
+    # scan4()
     
     # step 2: port scan
-    Hhitlist4 = find_latest_file_with_date("Hhitlist4_", directory)    
-    port_scan(Hhitlist4)
+    # Hhitlist4 = find_latest_file_with_date("Hhitlist4_", directory)    
+    # port_scan(Hhitlist4)
+    scan4_ports_direct()
 
     # step 3: service detection
     Hhitlist4_port = find_latest_file_with_date('Hhitlist4-port_', directory)
     service_detection(Hhitlist4_port)
     Hhitlist4_service = find_latest_file_with_date('Hhitlist4-service_', directory) 
-    banner_data = banner4_extract_integrated(Hhitlist4_service)
+    banner_data = banner_extract_integrated(Hhitlist4_service)
     banner_data = fetch_favicons_in_dict(banner_data)
     today = datetime.now().strftime("%Y-%m-%d")
     banner4_file = os.path.join(directory, f"Hhitlist4-banner_{today}.jsonl")
@@ -818,13 +999,23 @@ if __name__ == "__main__":
     # step 4: OS detection
     banner4_file = find_latest_file_with_date(prefix="Hhitlist4-banner_")
     unmatched_ips = Recog_process(banner4_file)
-    namp_os_detection(unmatched_ips)
+    nmap_os_detection(unmatched_ips)
+    all_data = _load_banner_as_dict(banner4_file)
+    merge_os_to_banner(all_data, directory)
+
+    # step 4.1: windows LDAP & RDP detection
+    # windows_devices = extract_windows_devices(all_data)
+    # print(f"{len(windows_devices)} windows devices for LDAP & RDP detection.")
+    # ldap_rdp_detection(windows_devices, all_data, directory)
+    write_banner_from_dict(banner4_file, all_data)
+    del all_data
+    gc.collect()
 
     # step 5: infomation anotation    
     Hhitlist4_asset = find_latest_file_with_date('Hhitlist4-asset_', directory)
     rDNS_with_threads(Hhitlist4_asset)
     distribution_analysis(Hhitlist4_asset) 
-    banner_data = full_merge_pipeline(directory)
+    banner_data = dns_geo_merge_pipeline(directory)
     banner_data = annotate_org_and_classify(banner_data)
     banner4_file = find_latest_file_with_date(prefix="Hhitlist4-banner_")
     write_banner_from_dict(banner4_file, banner_data)    

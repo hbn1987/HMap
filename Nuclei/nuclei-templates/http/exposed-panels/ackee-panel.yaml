@@ -13,7 +13,7 @@ info:
     verified: true
     max-request: 2
     shodan-query: http.favicon.hash:-1495233116
-  tags: panel,ackee,login,detect
+  tags: panel,ackee,login,detect,discovery
 
 http:
   - method: GET
@@ -28,4 +28,4 @@ http:
           - 'status_code==200 && contains(tolower(body), "<title>ackee")'
           - "status_code==200 && (\"-1495233116\" == mmh3(base64_py(body)))"
         condition: or
-# digest: 4a0a00473045022066b3e2ea5b92776ebe9dbd5b8725a4969404924197d7ce8f3f08602d08aed308022100ce7289bf1791eb53adf934c063f679576a22426be3af7b86e25f5502aac10073:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022028cc1d5f91a80ad97276322d0d68acdfa3072c771cef489a69f29066869dc79302210084a4c2f3823cffa7b027b4a7a8702fe3ee5e876ed43ab005f89e1d7785eb5d0f:922c64590222798bb761d5b6d8e72950

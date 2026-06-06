@@ -10,10 +10,10 @@ info:
   classification:
     cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:N
     cvss-score: 5.4
-    cwe-id: CWE-80
+    cwe-id: CWE-79,CWE-83
   metadata:
     max-request: 1
-  tags: xss,wordpress,wpscan
+  tags: xss,wordpress,wpscan,vuln
 
 http:
   - method: GET
@@ -37,4 +37,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 4a0a0047304502204bf8b2cf7bc696286dffff0a9735bdc129481fb4fa06496cdafca0f927dbee71022100dc1c23dc3141f6d83c3a0d715476f2b48e57b0592c6306a00c259921629537ed:922c64590222798bb761d5b6d8e72950
+# digest: 490a00463044022025ddc4a3aafea79f44ed7447fff113f5af27da83fd6c8124666f56f0bc7cec22022051d29e4bce4f71bcf3f431a57b31d95fc900ed1f7db2d02e61d875c7282cdd09:922c64590222798bb761d5b6d8e72950

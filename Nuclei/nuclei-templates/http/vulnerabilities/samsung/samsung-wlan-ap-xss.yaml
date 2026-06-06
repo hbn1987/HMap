@@ -10,10 +10,10 @@ info:
   classification:
     cvss-metrics: CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N
     cvss-score: 7.2
-    cwe-id: CWE-79
+    cwe-id: CWE-80
   metadata:
     max-request: 1
-  tags: xss,samsung
+  tags: xss,samsung,vuln
 
 http:
   - method: GET
@@ -35,4 +35,4 @@ http:
         words:
           - "text/html"
         part: header
-# digest: 4a0a00473045022100dfa01d41eac897d86a26714d8c3bcd4ed2e448800d96ae3df959f500b481a87c0220687980f948188d1d5cd4c6d8c312f50f19e5d96f3ed42a20ff1e1064b4d0325c:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100f6eb8639395a7c12aa54c7a1aba6ca5611a926c19de23e09543518583b29452c022100d6fc0e7c561c883f763ad23f178194dfc3142877318fefc539d895b1490bddbf:922c64590222798bb761d5b6d8e72950

@@ -11,10 +11,10 @@ info:
   classification:
     cvss-metrics: CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:N/A:N
     cvss-score: 8.6
-    cwe-id: CWE-22
+    cwe-id: CWE-22,CWE-73
   metadata:
     max-request: 1
-  tags: wordpress,wp-plugin,lfi,wp
+  tags: wordpress,wp-plugin,lfi,wp,vuln
 
 http:
   - method: GET
@@ -33,4 +33,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 490a00463044022072efc8740706a08c92a0ffbff752444e7ec98a0bc0613e58349cd43dd6d563940220369a73a5e5e692951b04ff5abbfd68c69e7b16f200a24543ce349c5f144420c5:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022044313fe48aee3b4d0bd1189cf9281bab8aa25eb1c56fe42866e1ab36e9736188022100b555e9725d79f1fbf27ff598029526046ce460f569208e81f06f7338301ed0d2:922c64590222798bb761d5b6d8e72950

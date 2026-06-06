@@ -10,7 +10,7 @@ info:
     - https://uber.com
   metadata:
     max-request: 1
-  tags: phishing,uber,osint
+  tags: phishing,uber,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"uber.com")'
-# digest: 4a0a00473045022016ca7bdc5de38144d35e52b179ba43146ac957c45af3011b24558db2ecff32430221008e7e2685005421983c11a4defeb667c07182a45c7df3cc4f586ff4b8865df2a5:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022100aa6cf727c0570083c30040a11a70ee6138a7d8a3066468d72b526bccb82297a202207242da190bbefee5ca5c0792dc9dbc569af8d7b76599c1e72a5c7ab33abf887c:922c64590222798bb761d5b6d8e72950

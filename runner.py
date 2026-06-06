@@ -22,7 +22,7 @@ import gc
 
 sys.path.append(os.getcwd())
 from tools.APD import APM, APD
-from tools.Banner_extract import banner_extract_integrated
+from tools.Banner_extract import banner_extract_integrated, ldap_rdp_banner_extract
 from tools.Favicon import fetch_favicons_in_dict
 from tools.PyRecog import Recog_process
 from tools.Org_anotation import annotate_org_and_classify
@@ -394,19 +394,18 @@ def os_extract(nmap_outf):
 
             if device_type == 'general purpose|phone':
                 device_type = 'Unknown'
-
-            if device_type == 'general purpose':
-                device_type = 'Server'
             
             if device_type != 'Unknown':
                 device_type = device_type.split('|')[0].strip()
+                if device_type == 'general purpose':
+                    device_type = 'Server'
                 os_version = re.split(r'\s*\([^)]*\)', os_version)[0].split(',')[0].strip()
                 result = f"{ip},{device_type},{os_version}\n"
                 temp_file.write(result)
     shutil.move(temp_filename, nmap_outf)
     print(f"OS detection results saved to file: {nmap_outf}")
 
-def run_nmap_command(targets, outf):
+def run_nmap_command4os(targets, outf):
     command = f"nmap -6 -O -Pn -n --max-hostgroup 10 -T5 -p 22,80,443 --osscan-limit --osscan-guess --max-retries 0 --host-timeout 30s {targets}"
     
     try:
@@ -427,27 +426,70 @@ def run_nmap_command(targets, outf):
     except Exception as e:
         print(f"Error: {e}")
 
-def os_scan_with_threads(ip_list, outf, max_threads=100):
+def run_nmap_command4windows(targets: str, outf: str):
+    PORTS = "389,3389"
+    SCRIPTS = ",".join([
+        "ldap-rootdse",
+        "rdp-enum-encryption",
+        "rdp-ntlm-info",
+    ])
+
+    MAX_HOSTGROUP = 10
+    HOST_TIMEOUT = "30s"      # 单主机超时
+    TIMING = "T5"
+    MAX_RETRIES = 0
+
+    command = (
+        f"nmap -6 -Pn -n "
+        f"--max-hostgroup {MAX_HOSTGROUP} -{TIMING} "
+        f"--max-retries {MAX_RETRIES} "
+        f"--host-timeout {HOST_TIMEOUT} "
+        f"-p {PORTS} "
+        f"--script {SCRIPTS} "
+        f"{targets}"
+    )
+    
+    try:
+        with open(outf, "a") as outfile:
+            process = subprocess.Popen(
+                command,
+                shell=True,
+                stdout=outfile,
+                stderr=outfile,
+                preexec_fn=os.setsid
+            )
+            process.wait(timeout=100)
+    except subprocess.TimeoutExpired:
+        print(f"command timed out after 100 seconds: {command}")
+        os.killpg(os.getpgid(process.pid), signal.SIGTERM)
+    except Exception as e:
+        print(f"Error: {e}")
+
+def nmap_scan_with_threads(ip_list, outf, run_nmap_command, max_threads=100):
     """
-    使用多线程批量执行 nmap OS 探测
+    使用多线程批量执行 nmap OS 探测（无进度输出）
+
     :param ip_list: list[str]，目标 IP 地址列表
     :param outf: str，输出文件路径
+    :param run_nmap_command: callable，实际执行 nmap 的函数
     :param max_threads: int，最大并发线程数
     """
     group = []
     futures = []
 
+    group_size = 10
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=max_threads) as executor:
+        # 提交任务（每 10 个 IP 一组）
         for i, ip in enumerate(ip_list, 1):
             group.append(ip)
-            
-            # 每10个IP组成一组
-            if i % 10 == 0:
+
+            if i % group_size == 0:
                 targets = " ".join(group)
                 futures.append(executor.submit(run_nmap_command, targets, outf))
                 group = []
 
-        # 处理最后不足10个的IP
+        # 处理最后不足 10 个的 IP
         if group:
             targets = " ".join(group)
             futures.append(executor.submit(run_nmap_command, targets, outf))
@@ -457,14 +499,42 @@ def os_scan_with_threads(ip_list, outf, max_threads=100):
             try:
                 future.result()
             except Exception as exc:
-                print(f"Generated an exception: {exc}")
+                print(f"[ERROR] nmap task failed: {exc}")
 
-
-def namp_os_detection(ip_list):
+def nmap_os_detection(ip_list):
     today = datetime.now().strftime("%Y-%m-%d")
     outf = os.path.join(directory, f"Hhitlist-os_{today}")
-    os_scan_with_threads(ip_list, outf)
+    nmap_scan_with_threads(ip_list, outf, run_nmap_command4os)
     os_extract(outf)
+
+def ldap_rdp_detection(windows_devices, all_data, directory):
+    # 创建临时文件
+    tmp_file = tempfile.NamedTemporaryFile(
+        mode="w+",
+        prefix="ldap_rdp_",
+        suffix=".tmp",
+        dir=directory,     # 如果你希望临时文件也在该目录
+        delete=False       # 手动删除，便于外部工具使用
+    )
+    outf = tmp_file.name
+
+    nmap_scan_with_threads(windows_devices, outf, run_nmap_command4windows)
+    ldap_rdp_banner_extract(outf, all_data)
+    
+    if os.path.exists(outf):
+        os.remove(outf)
+
+def extract_windows_devices(all_data):
+    windows_devices = list()
+    for ip, info in all_data.items():
+        os_info = info.get("OS", {})
+        os_name = os_info.get("OS", "").lower()
+        if os_name:
+            if "windows" in os_name:
+                windows_devices.append(ip)
+        else:
+            windows_devices.append(ip)
+    return windows_devices
 
 def extract_domain_and_ip(outf):
     with open(outf) as f:
@@ -579,7 +649,7 @@ def distribution_analysis(file_name):
 # merge_基础函数：查找最近文件 / 读写 JSONL / 更新 IP 信息
 # ==========================================================
 
-def _load_banner_as_dict(banner_file: str) -> dict:
+def load_banner_as_dict(banner_file: str) -> dict:
     """从 JSONL 文件加载到字典结构"""
     all_data = {}
     with open(banner_file, "r", encoding="utf-8") as f:
@@ -604,22 +674,46 @@ def write_banner_from_dict(banner_file: str, all_data: dict):
     print(f"💾 已写入 {len(all_data)} 条记录到 {banner_file}")
 
 
-def upsert_ip_meta(ip: str, fields: dict, *, overwrite: bool = True, all_data: dict):
-    """安全地向 all_data[ip] 更新字段"""
+def upsert_ip_meta(ip: str, fields: dict, *, all_data: dict, overwrite: bool = True):
+    """
+    安全地向 all_data[ip] 更新字段，支持 PoC 结构：
+    fields 例如：
+    {
+        "PoC": {
+            "Name1": "Description1",
+            "Name2": "Description2",
+            "Severity": 3
+        }
+    }
+    """
     if ip not in all_data:
         return
     entry = all_data[ip]
+
     for k, v in fields.items():
-        if isinstance(v, dict) and isinstance(entry.get(k), dict):
-            if overwrite:
-                entry[k].update(v)
-            else:
-                for kk, vv in v.items():
-                    if kk not in entry[k]:
-                        entry[k][kk] = vv
+        if k == "PoC" and isinstance(v, dict):
+            poc_entry = entry.setdefault("PoC", {})
+            # 更新 Severity
+            new_score = v.get("Severity", 0)
+            poc_entry["Severity"] = poc_entry.get("Severity", 0) + new_score
+
+            # 更新 PoC Name -> Description
+            for name, desc in v.items():
+                if name != "Severity":
+                    poc_entry[name] = desc
         else:
-            if overwrite or k not in entry:
-                entry[k] = v
+            # 通用字段更新
+            if isinstance(v, dict) and isinstance(entry.get(k), dict):
+                if overwrite:
+                    entry[k].update(v)
+                else:
+                    for kk, vv in v.items():
+                        if kk not in entry[k]:
+                            entry[k][kk] = vv
+            else:
+                if overwrite or k not in entry:
+                    entry[k] = v
+
 
 # ==========================================================
 # 各 merge_* 函数：仅更新内存，不写文件
@@ -646,6 +740,11 @@ def merge_os_to_banner(all_data: dict, data_folder="data/", os_prefix="Hhitlist-
             if len(parts) < 3:
                 continue
             ip, device_type, os_info = [x.strip() for x in parts]
+
+            device_type = device_type[:1].upper() + device_type[1:]
+            if device_type in {"RouterOS", "Broadband Router", "Broadband router"}:
+                device_type = "Router"
+
             fields = {"OS": {"Device Type": device_type, "OS": os_info}}
             upsert_ip_meta(ip, fields, all_data=all_data)
             count += 1
@@ -705,9 +804,9 @@ def merge_geo_to_banner(all_data: dict, data_folder="data/", geo_prefix="Hhitlis
 # merge主控制函数：一次性合并并释放内存
 # ==========================================================
 
-def full_merge_pipeline(data_folder="data/"):
+def dns_geo_merge_pipeline(data_folder="data/"):
     """
-    一次性执行 DNS、GEO、OS 信息合并流程，写回原 banner 文件。
+    一次性执行 DNS、GEO信息合并流程，写回原 banner 文件。
     """
     banner_file = find_latest_file_with_date(prefix="Hhitlist-banner_")
     if not banner_file:
@@ -715,22 +814,34 @@ def full_merge_pipeline(data_folder="data/"):
         return
 
     print(f"🚀 开始合并流程，目标文件：{banner_file}")
-    all_data = _load_banner_as_dict(banner_file)
+    all_data = load_banner_as_dict(banner_file)
 
-    merge_os_to_banner(all_data, data_folder=data_folder)
     merge_dns_to_banner(all_data, data_folder=data_folder)
     merge_geo_to_banner(all_data, data_folder=data_folder)
     return all_data
 
 # ===== 强制杀残留 nuclei 进程 =====
 def kill_lingering_nuclei():
-    for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+    it = psutil.process_iter(['pid', 'name', 'cmdline'])
+
+    while True:
         try:
-            if 'nuclei' in proc.info['name'] or 'nuclei' in ' '.join(proc.info['cmdline']):
+            proc = next(it)
+        except StopIteration:
+            break
+        except Exception:
+            continue
+
+        try:
+            name = proc.info.get('name') or ''
+            cmdline = proc.info.get('cmdline') or []
+            cmd_str = ' '.join(cmdline) if isinstance(cmdline, list) else str(cmdline)
+
+            if 'nuclei' in name.lower() or 'nuclei' in cmd_str.lower():
                 print(f"[CLEANUP] Killing lingering nuclei PID={proc.pid}")
                 proc.kill()
         except Exception as e:
-            print(f"[ERROR] Failed to kill PID={proc.pid}: {e}")
+            print(f"[ERROR] Failed to kill PID={getattr(proc, 'pid', 'unknown')}: {e}")
 
 # ===== 启动 nuclei 子进程 =====
 def run_nuclei_with_pgid(template_id):
@@ -867,7 +978,7 @@ def run_nuclei_batches():
 
                                 summary_data = {
                                     "ip": ip,
-                                    "name": record.get("info", {}).get("name"),
+                                    "name": record.get("template-id", ""),
                                     "description": record.get("info", {}).get("description"),
                                     "severity": record.get("info", {}).get("severity"),
                                     "template": record.get("template")
@@ -920,7 +1031,7 @@ def merge_poc_to_banner(all_data: dict, data_folder="data/", poc_prefix="Hhitlis
                 continue
 
             ip = record.get("ip")
-            if not ip:
+            if not ip or ip not in all_data:
                 continue
 
             name = record.get("name", "")
@@ -930,11 +1041,12 @@ def merge_poc_to_banner(all_data: dict, data_folder="data/", poc_prefix="Hhitlis
 
             fields = {
                 "PoC": {
-                    "Name": name,
-                    "Description": description,
-                    "Severity Score": severity_score
+                    name: description,
+                    "Severity": severity_score
                 }
             }
+
+            # ✅ 使用通用 upsert 函数
             upsert_ip_meta(ip, fields, all_data=all_data)
             count += 1
 
@@ -1001,17 +1113,18 @@ if __name__ == "__main__":
     merge_results()
     Hhitlist = find_latest_file_with_date('Hhitlist_', directory)
     rm_invalid_IP(Hhitlist)
-    files, err = get_recent_files(directory)
-    hitlist1 = os.path.join(directory, files[0])
-    hitlist2 = os.path.join(directory, files[1])
-    inter_hitlist, err = get_intersection(hitlist1, hitlist2)
-    today = datetime.now().strftime("%Y-%m-%d")
-    Hhitlist_month = os.path.join(directory, f"Hhitlist-month_{today}")
-    write_intersection_to_file(Hhitlist_month, inter_hitlist)
+
+    # files, err = get_recent_files(directory)
+    # hitlist1 = os.path.join(directory, files[0])
+    # hitlist2 = os.path.join(directory, files[1])
+    # inter_hitlist, err = get_intersection(hitlist1, hitlist2)
+    # today = datetime.now().strftime("%Y-%m-%d")
+    # Hhitlist_month = os.path.join(directory, f"Hhitlist-month_{today}")
+    # write_intersection_to_file(Hhitlist_month, inter_hitlist)
 
     # step 3: port scan
-    Hhitlist_month = find_latest_file_with_date('Hhitlist-month_', directory)
-    port_scan(Hhitlist_month)
+    # Hhitlist_month = find_latest_file_with_date('Hhitlist-month_', directory)
+    port_scan(Hhitlist)
 
     # step 4: service detection
     Hhitlist_port = find_latest_file_with_date('Hhitlist-port_', directory)
@@ -1028,13 +1141,23 @@ if __name__ == "__main__":
     # step 5: OS detection
     banner_file = find_latest_file_with_date(prefix="Hhitlist-banner_")
     unmatched_ips = Recog_process(banner_file)
-    namp_os_detection(unmatched_ips)    
+    # nmap_os_detection(unmatched_ips) 
+    # all_data = load_banner_as_dict(banner_file)
+    # merge_os_to_banner(all_data, data_folder=directory)     
+
+    # step 5.1: windows LDAP & RDP detection
+    # windows_devices = extract_windows_devices(all_data)
+    # print(f"{len(windows_devices)} windows devices for LDAP & RDP detection.")
+    # ldap_rdp_detection(windows_devices, all_data, directory)
+    # write_banner_from_dict(banner_file, all_data)
+    # del all_data
+    # gc.collect()
 
     # step 6: infomation anotation   
     Hhitlist_asset = find_latest_file_with_date('Hhitlist-asset_', directory)  
     rDNS_with_threads(Hhitlist_asset)
     distribution_analysis(Hhitlist_asset) 
-    banner_data = full_merge_pipeline(directory)
+    banner_data = dns_geo_merge_pipeline(directory)
     banner_data = annotate_org_and_classify(banner_data)
     banner_file = find_latest_file_with_date(prefix="Hhitlist-banner_")
     write_banner_from_dict(banner_file, banner_data)    
@@ -1043,8 +1166,8 @@ if __name__ == "__main__":
 
     print("complete IPv6 asset scanning, start PoC detection.")
 
-    # # step 7: asset vulnerability discovery    
-    # nuclei_summary("./Nuclei/nuclei-templates")
+    # step 7: asset vulnerability discovery    
+    nuclei_summary("./Nuclei/nuclei-templates")
     Hhitlist_banner = find_latest_file_with_date('Hhitlist-banner_', directory)
     nuclei_targets(Hhitlist_banner, directory)
 
@@ -1059,10 +1182,9 @@ if __name__ == "__main__":
     check_interval = 60  # 每60秒检查一次
     total_time_budget = 2 * 24 * 60 * 60  # 2天
     run_nuclei_batches()
-    banner_data = _load_banner_as_dict(banner_file)
+    banner_data = load_banner_as_dict(banner_file)
     merge_poc_to_banner(banner_data, data_folder=directory)
     write_banner_from_dict(banner_file, banner_data)
-    del banner_data 
 
     current_dir = os.getcwd()
     data_dir = os.path.join(current_dir, "data")

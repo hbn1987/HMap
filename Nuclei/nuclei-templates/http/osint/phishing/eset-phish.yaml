@@ -10,7 +10,7 @@ info:
     - https://eset.com
   metadata:
     max-request: 1
-  tags: phishing,eset,osint
+  tags: phishing,eset,osint,discovery
 http:
   - method: GET
     path:
@@ -32,4 +32,4 @@ http:
       - type: dsl
         dsl:
           - '!contains(host,"eset.com")'
-# digest: 4a0a00473045022100c93e0ca1a8fe66fd4d90dd3cbb9082a05d03ad09c427b87831b1074c20615f43022004c572797d0960c7a88ea2944fd483785e202d0eb359a7950a1d76df05ea9e8d:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022017c08676410905577fdbfddd2491c21300a73361417ef712a25d1dbb43f18f8902210083e96f5c587d464ebca4a67f399f2c37bfb60c796812c7cbcb7519172877ebd4:922c64590222798bb761d5b6d8e72950

@@ -13,7 +13,7 @@ info:
     verified: true
     max-request: 1
     shodan-query: title:"CentreStack"
-  tags: panel,centrestack,login,gladinet
+  tags: panel,centrestack,login,gladinet,discovery
 
 http:
   - method: GET
@@ -30,4 +30,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 490a004630440220508c35084ac3c919240f724bcc28456abfc2a414672eb25ea0501278ed8f3a9902202edb10c5c05b2f48e6a8c3808b876edc42ac30617d5dd33b5dcec6634d0cca6c:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a0047304502205f14065156ca9104e3a526dd26da601eb49dec1a5a77b35a285a8c036d3b05ff022100b16534facd8aca94c1320b319c586fd318b3504d74c3e71ea95142b13d2c1a6b:922c64590222798bb761d5b6d8e72950

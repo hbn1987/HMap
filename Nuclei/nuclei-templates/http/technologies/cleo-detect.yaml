@@ -12,7 +12,7 @@ info:
     max-request: 1
     verified: true
     shodan-query: 'Server: Cleo'
-  tags: tech,detect,cleo
+  tags: tech,detect,cleo,discovery
 
 http:
   - method: GET
@@ -38,4 +38,4 @@ http:
           - "Cleo VLTrader/([0-9.]+)"
           - "Cleo Harmony/([0-9.]+)"
           - "Cleo LexiCom/([0-9.]+)"
-# digest: 4a0a004730450221009b13836333c964d88149c48e658b25ae6b3d5dd07ade2b5748da583073144f39022040634b6ec846a0353cb9ac6882b77bb18320f9e306bb92719275593e74ea5a4b:922c64590222798bb761d5b6d8e72950
+# digest: 4b0a00483046022100d97b28367b7e4dfd659e4ddf1276738b155ac9f04758502cf662bb0ba662c204022100a129bf501f1e00dd19168b1675c0b2bda7c9d66201e8354b3860aec52c7321c4:922c64590222798bb761d5b6d8e72950

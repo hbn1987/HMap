@@ -11,13 +11,14 @@ info:
     - https://cxsecurity.com/issue/WLB-2024040004
   classification:
     cpe: cpe:2.3:a:opencart:opencart:*:*:*:*:*:*:*:*
+    cwe-id: CWE-89
   metadata:
     max-request: 2
     shodan-query: title:"OpenCart"
     fofa-query: icon_hash="-1443008128"
     product: opencart
     vendor: opencart
-  tags: time-based-sqli,opencart,sqli
+  tags: time-based-sqli,opencart,sqli,vuln
 flow: http(1) && http(2)
 
 http:
@@ -46,4 +47,4 @@ http:
           - 'contains(body, "Nabb</title>")'
           - "status_code == 200"
         condition: and
-# digest: 490a0046304402200ce135837b067cef5ab17cbe2416bceee6d5f27367535665de706e1521d51c40022033e6d073b6c6cde2166a2a64b2f179c4eea7525a48423db34368410571b4f9d0:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a0047304502201d7cb544a713e9d15502cb1d0482a3f1f2759da02ef2bcdc9e4fee44bc50524d022100db4ad97305a34a3182efff37e18de98ea3aa185a96e1828b727a4a68b0643a52:922c64590222798bb761d5b6d8e72950

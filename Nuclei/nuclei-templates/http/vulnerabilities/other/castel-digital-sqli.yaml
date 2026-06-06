@@ -9,11 +9,13 @@ info:
   reference:
     - https://www.casteldigital.com.br/
     - https://cxsecurity.com/issue/WLB-2024050032
+  classification:
+    cwe-id: CWE-89
   metadata:
     verified: true
     max-request: 2
     google-query: "Castel Digital"
-  tags: sqli,auth-bypass,castel
+  tags: sqli,auth-bypass,castel,vuln
 
 http:
   - raw:
@@ -40,4 +42,4 @@ http:
       - type: status
         status:
           - 200
-# digest: 4a0a00473045022100c3bed844e2e499430568a9e64ae03fde8b05b55d27cf2a37cb16fe0b977b0d7002205b43bc9fdc0255fec38a90579dd9849a50b990d4254ff1fe1917dd3e83afec8f:922c64590222798bb761d5b6d8e72950
+# digest: 4a0a00473045022025f8bbf33c089eac1ed06e6118e1ff7556af9322adf8e89e14d18b57dd3527c10221008708ead38d0dc530b2e63723e9003db4e0039fb4781c419b8b0f066d2b4daec5:922c64590222798bb761d5b6d8e72950

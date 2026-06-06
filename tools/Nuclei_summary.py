@@ -85,7 +85,7 @@ def extract_pixiu_mappings(value) -> list:
             mappings.add(f"Body Title:{clean(m)}")
 
 
-    # 3. 页面内容 → services.body
+    # 3. 页面内容 → services.html_body
     for pattern in [
         r'body(?:=|:)[\'"]?([^\'"]+)[\'"]?',
         r'app(?:=|:)[\'"]?([^\'"]+)[\'"]?',
@@ -93,7 +93,7 @@ def extract_pixiu_mappings(value) -> list:
         r'(?:http\.)?html(?:=|:)[\'"]?([^\'"]+)[\'"]?',
     ]:
         for m in re.findall(pattern, value, flags=re.IGNORECASE):
-            mappings.add(f"Body:{clean(m)}")
+            mappings.add(f"Html Body:{clean(m)}")
 
     # 4. 服务特征 → services.banner
     for pattern in [
@@ -236,13 +236,13 @@ def check_banner_match(banner_data, key, value):
     for ip, services in banner_data.items():
         for service_name, service_data in services.items():
             banner_content = service_data.get("Banner", "").lower()
-            body_content = service_data.get("Body", "").lower()
+            body_content = service_data.get("Html Body", "").lower()
             title_content = service_data.get("Body Title", "").lower()
             favicon_hash = str(service_data.get("Favicon Hash", "")).lower()
 
             if key == "Banner" and value in banner_content:
                 matches.append({"ip": ip, "service": service_name})
-            elif key == "Body" and value in body_content:
+            elif key == "Html Body" and value in body_content:
                 matches.append({"ip": ip, "service": service_name})
             elif key == "Body Title" and value in title_content:
                 matches.append({"ip": ip, "service": service_name})
@@ -283,7 +283,7 @@ def format_match_targets(match_list):
 
 def nuclei_targets(banner_file, output_dir, input_file="./tools/data/nuclei_summary.jsonl"):
     # 正则用于解析 pixiu-query（如 "Banner:postgresql"）
-    valid_keys = ["Banner", "Body", "Body Title", "Service Name", "Favicon Hash"]
+    valid_keys = ["Banner", "Html Body", "Body Title", "Service Name", "Favicon Hash"]
     pattern = re.compile(
         rf"^\s*({'|'.join(re.escape(k) for k in valid_keys)})\s*[:：]\s*(.+?)\s*$"
     )

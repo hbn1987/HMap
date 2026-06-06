@@ -533,7 +533,12 @@ def build_os_fields_from_match(rec: Dict[str, str]) -> Dict[str, Any]:
     device = (rec.get("device") or "").strip()
 
     device_type = device if device else product
+    device_type = device_type[:1].upper() + device_type[1:]
+    if device_type in {"RouterOS", "Broadband Router", "Broadband router"}:
+        device_type = "Router"
     os_info = vendor
+    if os_info == "Microsoft":
+        os_info = "Microsoft Windows"
 
     return {"OS": {"Device Type": device_type or "Unknown", "OS": os_info or "Unknown"}}
 
@@ -628,6 +633,7 @@ def Recog_process(input_path: str) -> list[str]:
       - 若未命中：保持原样
     结束后原子替换原始 input 文件。
     返回：未命中 IP 的 list（仅包含格式正确且能解析出 IP 的行）
+
     """
     # 固定配置
     xml_dir = "tools/data/recog_xml"
@@ -688,7 +694,6 @@ def Recog_process(input_path: str) -> list[str]:
                 rec = matcher.match_first(candidates, debug=debug_line, line_no=line_no)
 
                 if rec:
-                    # 命中则生成 OS 字段并写回
                     fields = build_os_fields_from_match(rec)
                     doc.setdefault("OS", {})
                     if not isinstance(doc["OS"], dict):
@@ -700,16 +705,18 @@ def Recog_process(input_path: str) -> list[str]:
                     unmatched_ips.append(ip)
                     n_unm += 1
 
-                # 写入（命中或未命中都回写）
+
+                # 写回
                 ftmp.write(json.dumps({ip: doc}, ensure_ascii=False) + "\n")
 
                 if n_in % 10000 == 0:
                     log.info("[recog progress]: processed=%d, matched=%d, unmatched=%d", n_in, n_hit, n_unm)
 
-        # 原子替换输入文件
+        # 原子替换
         os.replace(tmp_path, abs_path)
         log.info("inplace written: %s", abs_path)
         log.info("[done recog progress]: processed=%d, matched=%d, unmatched=%d", n_in, n_hit, n_unm)
+
         return unmatched_ips
 
     except Exception as e:
@@ -719,6 +726,7 @@ def Recog_process(input_path: str) -> list[str]:
         except Exception:
             pass
         raise
+
 
 
 # def main():
