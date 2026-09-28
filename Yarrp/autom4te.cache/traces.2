@@ -1,10 +1,10 @@
-m4trace:aclocal.m4:699: -1- AC_SUBST([am__quote])
-m4trace:aclocal.m4:699: -1- AC_SUBST_TRACE([am__quote])
-m4trace:aclocal.m4:699: -1- m4_pattern_allow([^am__quote$])
-m4trace:aclocal.m4:1151: -1- m4_include([m4/ax_check_zlib.m4])
-m4trace:aclocal.m4:1152: -1- m4_include([m4/ax_compare_version.m4])
-m4trace:aclocal.m4:1153: -1- m4_include([m4/ax_cxx_compile_stdcxx.m4])
-m4trace:aclocal.m4:1154: -1- m4_include([m4/ax_pthread.m4])
+m4trace:aclocal.m4:679: -1- AC_SUBST([am__quote])
+m4trace:aclocal.m4:679: -1- AC_SUBST_TRACE([am__quote])
+m4trace:aclocal.m4:679: -1- m4_pattern_allow([^am__quote$])
+m4trace:aclocal.m4:1136: -1- m4_include([m4/ax_check_zlib.m4])
+m4trace:aclocal.m4:1137: -1- m4_include([m4/ax_compare_version.m4])
+m4trace:aclocal.m4:1138: -1- m4_include([m4/ax_cxx_compile_stdcxx.m4])
+m4trace:aclocal.m4:1139: -1- m4_include([m4/ax_pthread.m4])
 m4trace:configure.ac:5: -1- AC_INIT([yarrp], [0.8], [yarrp@cmand.org])
 m4trace:configure.ac:5: -1- m4_pattern_forbid([^_?A[CHUM]_])
 m4trace:configure.ac:5: -1- m4_pattern_forbid([_AC_])
@@ -159,7 +159,7 @@ m4trace:configure.ac:5: -1- m4_pattern_allow([^target_alias$])
 m4trace:configure.ac:7: -1- AC_CONFIG_AUX_DIR([build-aux])
 m4trace:configure.ac:8: -1- AM_INIT_AUTOMAKE([-Wall foreign subdir-objects])
 m4trace:configure.ac:8: -1- m4_pattern_allow([^AM_[A-Z]+FLAGS$])
-m4trace:configure.ac:8: -1- AM_AUTOMAKE_VERSION([1.16.5])
+m4trace:configure.ac:8: -1- AM_AUTOMAKE_VERSION([1.16.1])
 m4trace:configure.ac:8: -1- AC_REQUIRE_AUX_FILE([install-sh])
 m4trace:configure.ac:8: -1- AC_SUBST([INSTALL_PROGRAM])
 m4trace:configure.ac:8: -1- AC_SUBST_TRACE([INSTALL_PROGRAM])
@@ -241,15 +241,6 @@ m4trace:configure.ac:8: -1- m4_pattern_allow([^am__tar$])
 m4trace:configure.ac:8: -1- AC_SUBST([am__untar])
 m4trace:configure.ac:8: -1- AC_SUBST_TRACE([am__untar])
 m4trace:configure.ac:8: -1- m4_pattern_allow([^am__untar$])
-m4trace:configure.ac:8: -1- AC_SUBST([CTAGS])
-m4trace:configure.ac:8: -1- AC_SUBST_TRACE([CTAGS])
-m4trace:configure.ac:8: -1- m4_pattern_allow([^CTAGS$])
-m4trace:configure.ac:8: -1- AC_SUBST([ETAGS])
-m4trace:configure.ac:8: -1- AC_SUBST_TRACE([ETAGS])
-m4trace:configure.ac:8: -1- m4_pattern_allow([^ETAGS$])
-m4trace:configure.ac:8: -1- AC_SUBST([CSCOPE])
-m4trace:configure.ac:8: -1- AC_SUBST_TRACE([CSCOPE])
-m4trace:configure.ac:8: -1- m4_pattern_allow([^CSCOPE$])
 m4trace:configure.ac:8: -1- AM_SILENT_RULES
 m4trace:configure.ac:8: -1- AC_SUBST([AM_V])
 m4trace:configure.ac:8: -1- AC_SUBST_TRACE([AM_V])
@@ -267,7 +258,6 @@ m4trace:configure.ac:8: -1- AC_SUBST_TRACE([AM_BACKSLASH])
 m4trace:configure.ac:8: -1- m4_pattern_allow([^AM_BACKSLASH$])
 m4trace:configure.ac:8: -1- _AM_SUBST_NOTMAKE([AM_BACKSLASH])
 m4trace:configure.ac:9: -1- AC_CONFIG_HEADERS([config.h])
-m4trace:configure.ac:10: -1- AC_CONFIG_MACRO_DIR_TRACE([m4])
 m4trace:configure.ac:11: -1- AC_CANONICAL_HOST
 m4trace:configure.ac:11: -1- AC_CANONICAL_BUILD
 m4trace:configure.ac:11: -1- AC_REQUIRE_AUX_FILE([config.sub])
@@ -401,9 +391,6 @@ m4trace:configure.ac:19: -1- m4_pattern_allow([^CC$])
 m4trace:configure.ac:19: -1- AC_SUBST([ac_ct_CC])
 m4trace:configure.ac:19: -1- AC_SUBST_TRACE([ac_ct_CC])
 m4trace:configure.ac:19: -1- m4_pattern_allow([^ac_ct_CC$])
-m4trace:configure.ac:19: -1- AC_SUBST([CC])
-m4trace:configure.ac:19: -1- AC_SUBST_TRACE([CC])
-m4trace:configure.ac:19: -1- m4_pattern_allow([^CC$])
 m4trace:configure.ac:19: -1- AC_REQUIRE_AUX_FILE([compile])
 m4trace:configure.ac:19: -1- AC_SUBST([CCDEPMODE], [depmode=$am_cv_CC_dependencies_compiler_type])
 m4trace:configure.ac:19: -1- AC_SUBST_TRACE([CCDEPMODE])
@@ -471,30 +458,28 @@ m4trace:configure.ac:19: -1- AC_DEFINE_TRACE_LITERAL([HAVE_PTHREAD])
 m4trace:configure.ac:19: -1- m4_pattern_allow([^HAVE_PTHREAD$])
 m4trace:configure.ac:19: -1- AH_OUTPUT([HAVE_PTHREAD], [/* Define if you have POSIX threads libraries and header files. */
 @%:@undef HAVE_PTHREAD])
-m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_STDIO_H], [/* Define to 1 if you have the <stdio.h> header file. */
-@%:@undef HAVE_STDIO_H])
+m4trace:configure.ac:24: -1- AC_DEFINE_TRACE_LITERAL([STDC_HEADERS])
+m4trace:configure.ac:24: -1- m4_pattern_allow([^STDC_HEADERS$])
+m4trace:configure.ac:24: -1- AH_OUTPUT([STDC_HEADERS], [/* Define to 1 if you have the ANSI C header files. */
+@%:@undef STDC_HEADERS])
+m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_SYS_TYPES_H], [/* Define to 1 if you have the <sys/types.h> header file. */
+@%:@undef HAVE_SYS_TYPES_H])
+m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_SYS_STAT_H], [/* Define to 1 if you have the <sys/stat.h> header file. */
+@%:@undef HAVE_SYS_STAT_H])
 m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_STDLIB_H], [/* Define to 1 if you have the <stdlib.h> header file. */
 @%:@undef HAVE_STDLIB_H])
 m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_STRING_H], [/* Define to 1 if you have the <string.h> header file. */
 @%:@undef HAVE_STRING_H])
+m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_MEMORY_H], [/* Define to 1 if you have the <memory.h> header file. */
+@%:@undef HAVE_MEMORY_H])
+m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_STRINGS_H], [/* Define to 1 if you have the <strings.h> header file. */
+@%:@undef HAVE_STRINGS_H])
 m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_INTTYPES_H], [/* Define to 1 if you have the <inttypes.h> header file. */
 @%:@undef HAVE_INTTYPES_H])
 m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_STDINT_H], [/* Define to 1 if you have the <stdint.h> header file. */
 @%:@undef HAVE_STDINT_H])
-m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_STRINGS_H], [/* Define to 1 if you have the <strings.h> header file. */
-@%:@undef HAVE_STRINGS_H])
-m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_SYS_STAT_H], [/* Define to 1 if you have the <sys/stat.h> header file. */
-@%:@undef HAVE_SYS_STAT_H])
-m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_SYS_TYPES_H], [/* Define to 1 if you have the <sys/types.h> header file. */
-@%:@undef HAVE_SYS_TYPES_H])
 m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_UNISTD_H], [/* Define to 1 if you have the <unistd.h> header file. */
 @%:@undef HAVE_UNISTD_H])
-m4trace:configure.ac:24: -1- AC_DEFINE_TRACE_LITERAL([STDC_HEADERS])
-m4trace:configure.ac:24: -1- m4_pattern_allow([^STDC_HEADERS$])
-m4trace:configure.ac:24: -1- AH_OUTPUT([STDC_HEADERS], [/* Define to 1 if all of the C90 standard headers exist (not just the ones
-   required in a freestanding environment). This macro is provided for
-   backward compatibility; new code need not use it. */
-@%:@undef STDC_HEADERS])
 m4trace:configure.ac:24: -1- AC_DEFINE_TRACE_LITERAL([HAVE_LIBZ])
 m4trace:configure.ac:24: -1- m4_pattern_allow([^HAVE_LIBZ$])
 m4trace:configure.ac:24: -1- AH_OUTPUT([HAVE_LIBZ], [/* Define to 1 if you have `z\' library (-lz) */
@@ -549,95 +534,66 @@ m4trace:configure.ac:46: -1- AH_OUTPUT([OS], [/* Operating System String */
 @%:@undef OS])
 m4trace:configure.ac:50: -1- AH_OUTPUT([HAVE_ARPA_INET_H], [/* Define to 1 if you have the <arpa/inet.h> header file. */
 @%:@undef HAVE_ARPA_INET_H])
-m4trace:configure.ac:50: -1- AC_DEFINE_TRACE_LITERAL([HAVE_ARPA_INET_H])
-m4trace:configure.ac:50: -1- m4_pattern_allow([^HAVE_ARPA_INET_H$])
 m4trace:configure.ac:50: -1- AH_OUTPUT([HAVE_FCNTL_H], [/* Define to 1 if you have the <fcntl.h> header file. */
 @%:@undef HAVE_FCNTL_H])
-m4trace:configure.ac:50: -1- AC_DEFINE_TRACE_LITERAL([HAVE_FCNTL_H])
-m4trace:configure.ac:50: -1- m4_pattern_allow([^HAVE_FCNTL_H$])
 m4trace:configure.ac:50: -1- AH_OUTPUT([HAVE_INTTYPES_H], [/* Define to 1 if you have the <inttypes.h> header file. */
 @%:@undef HAVE_INTTYPES_H])
-m4trace:configure.ac:50: -1- AC_DEFINE_TRACE_LITERAL([HAVE_INTTYPES_H])
-m4trace:configure.ac:50: -1- m4_pattern_allow([^HAVE_INTTYPES_H$])
 m4trace:configure.ac:50: -1- AH_OUTPUT([HAVE_NETDB_H], [/* Define to 1 if you have the <netdb.h> header file. */
 @%:@undef HAVE_NETDB_H])
-m4trace:configure.ac:50: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETDB_H])
-m4trace:configure.ac:50: -1- m4_pattern_allow([^HAVE_NETDB_H$])
+m4trace:configure.ac:50: -1- AC_SUBST([CXXCPP])
+m4trace:configure.ac:50: -1- AC_SUBST_TRACE([CXXCPP])
+m4trace:configure.ac:50: -1- m4_pattern_allow([^CXXCPP$])
+m4trace:configure.ac:50: -1- AC_SUBST([CPPFLAGS])
+m4trace:configure.ac:50: -1- AC_SUBST_TRACE([CPPFLAGS])
+m4trace:configure.ac:50: -1- m4_pattern_allow([^CPPFLAGS$])
+m4trace:configure.ac:50: -1- AC_SUBST([CXXCPP])
+m4trace:configure.ac:50: -1- AC_SUBST_TRACE([CXXCPP])
+m4trace:configure.ac:50: -1- m4_pattern_allow([^CXXCPP$])
 m4trace:configure.ac:51: -1- AH_OUTPUT([HAVE_INTTYPES_H], [/* Define to 1 if you have the <inttypes.h> header file. */
 @%:@undef HAVE_INTTYPES_H])
 m4trace:configure.ac:51: -1- AC_DEFINE_TRACE_LITERAL([HAVE_INTTYPES_H])
 m4trace:configure.ac:51: -1- m4_pattern_allow([^HAVE_INTTYPES_H$])
 m4trace:configure.ac:52: -1- AH_OUTPUT([HAVE_NETINET_IN_H], [/* Define to 1 if you have the <netinet/in.h> header file. */
 @%:@undef HAVE_NETINET_IN_H])
-m4trace:configure.ac:52: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_IN_H])
-m4trace:configure.ac:52: -1- m4_pattern_allow([^HAVE_NETINET_IN_H$])
 m4trace:configure.ac:52: -1- AH_OUTPUT([HAVE_STDINT_H], [/* Define to 1 if you have the <stdint.h> header file. */
 @%:@undef HAVE_STDINT_H])
-m4trace:configure.ac:52: -1- AC_DEFINE_TRACE_LITERAL([HAVE_STDINT_H])
-m4trace:configure.ac:52: -1- m4_pattern_allow([^HAVE_STDINT_H$])
 m4trace:configure.ac:52: -1- AH_OUTPUT([HAVE_STDLIB_H], [/* Define to 1 if you have the <stdlib.h> header file. */
 @%:@undef HAVE_STDLIB_H])
-m4trace:configure.ac:52: -1- AC_DEFINE_TRACE_LITERAL([HAVE_STDLIB_H])
-m4trace:configure.ac:52: -1- m4_pattern_allow([^HAVE_STDLIB_H$])
 m4trace:configure.ac:52: -1- AH_OUTPUT([HAVE_STRING_H], [/* Define to 1 if you have the <string.h> header file. */
 @%:@undef HAVE_STRING_H])
-m4trace:configure.ac:52: -1- AC_DEFINE_TRACE_LITERAL([HAVE_STRING_H])
-m4trace:configure.ac:52: -1- m4_pattern_allow([^HAVE_STRING_H$])
 m4trace:configure.ac:52: -1- AH_OUTPUT([HAVE_STRINGS_H], [/* Define to 1 if you have the <strings.h> header file. */
 @%:@undef HAVE_STRINGS_H])
-m4trace:configure.ac:52: -1- AC_DEFINE_TRACE_LITERAL([HAVE_STRINGS_H])
-m4trace:configure.ac:52: -1- m4_pattern_allow([^HAVE_STRINGS_H$])
 m4trace:configure.ac:53: -1- AH_OUTPUT([HAVE_SYS_PARAM_H], [/* Define to 1 if you have the <sys/param.h> header file. */
 @%:@undef HAVE_SYS_PARAM_H])
-m4trace:configure.ac:53: -1- AC_DEFINE_TRACE_LITERAL([HAVE_SYS_PARAM_H])
-m4trace:configure.ac:53: -1- m4_pattern_allow([^HAVE_SYS_PARAM_H$])
 m4trace:configure.ac:53: -1- AH_OUTPUT([HAVE_SYS_STAT_H], [/* Define to 1 if you have the <sys/stat.h> header file. */
 @%:@undef HAVE_SYS_STAT_H])
-m4trace:configure.ac:53: -1- AC_DEFINE_TRACE_LITERAL([HAVE_SYS_STAT_H])
-m4trace:configure.ac:53: -1- m4_pattern_allow([^HAVE_SYS_STAT_H$])
 m4trace:configure.ac:53: -1- AH_OUTPUT([HAVE_SYS_TYPES_H], [/* Define to 1 if you have the <sys/types.h> header file. */
 @%:@undef HAVE_SYS_TYPES_H])
-m4trace:configure.ac:53: -1- AC_DEFINE_TRACE_LITERAL([HAVE_SYS_TYPES_H])
-m4trace:configure.ac:53: -1- m4_pattern_allow([^HAVE_SYS_TYPES_H$])
 m4trace:configure.ac:53: -1- AH_OUTPUT([HAVE_SYS_SOCKET_H], [/* Define to 1 if you have the <sys/socket.h> header file. */
 @%:@undef HAVE_SYS_SOCKET_H])
-m4trace:configure.ac:53: -1- AC_DEFINE_TRACE_LITERAL([HAVE_SYS_SOCKET_H])
-m4trace:configure.ac:53: -1- m4_pattern_allow([^HAVE_SYS_SOCKET_H$])
 m4trace:configure.ac:53: -1- AH_OUTPUT([HAVE_UNISTD_H], [/* Define to 1 if you have the <unistd.h> header file. */
 @%:@undef HAVE_UNISTD_H])
-m4trace:configure.ac:53: -1- AC_DEFINE_TRACE_LITERAL([HAVE_UNISTD_H])
-m4trace:configure.ac:53: -1- m4_pattern_allow([^HAVE_UNISTD_H$])
 m4trace:configure.ac:54: -1- AH_OUTPUT([HAVE_NETINET_IN_SYSTM_H], [/* Define to 1 if you have the <netinet/in_systm.h> header file. */
 @%:@undef HAVE_NETINET_IN_SYSTM_H])
-m4trace:configure.ac:54: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_IN_SYSTM_H])
-m4trace:configure.ac:54: -1- m4_pattern_allow([^HAVE_NETINET_IN_SYSTM_H$])
 m4trace:configure.ac:54: -1- AH_OUTPUT([HAVE_NETINET_UDP_H], [/* Define to 1 if you have the <netinet/udp.h> header file. */
 @%:@undef HAVE_NETINET_UDP_H])
-m4trace:configure.ac:54: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_UDP_H])
-m4trace:configure.ac:54: -1- m4_pattern_allow([^HAVE_NETINET_UDP_H$])
 m4trace:configure.ac:55: -1- AH_OUTPUT([HAVE_NETINET_TCP_H], [/* Define to 1 if you have the <netinet/tcp.h> header file. */
 @%:@undef HAVE_NETINET_TCP_H])
 m4trace:configure.ac:55: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_TCP_H])
 m4trace:configure.ac:55: -1- m4_pattern_allow([^HAVE_NETINET_TCP_H$])
 m4trace:configure.ac:56: -1- AH_OUTPUT([HAVE_NETINET_IP_H], [/* Define to 1 if you have the <netinet/ip.h> header file. */
 @%:@undef HAVE_NETINET_IP_H])
-m4trace:configure.ac:56: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_IP_H])
-m4trace:configure.ac:56: -1- m4_pattern_allow([^HAVE_NETINET_IP_H$])
 m4trace:configure.ac:56: -1- AH_OUTPUT([HAVE_NETINET_IP_ICMP_H], [/* Define to 1 if you have the <netinet/ip_icmp.h> header file. */
 @%:@undef HAVE_NETINET_IP_ICMP_H])
-m4trace:configure.ac:56: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_IP_ICMP_H])
-m4trace:configure.ac:56: -1- m4_pattern_allow([^HAVE_NETINET_IP_ICMP_H$])
 m4trace:configure.ac:56: -1- AH_OUTPUT([HAVE_NETINET_IP_VAR_H], [/* Define to 1 if you have the <netinet/ip_var.h> header file. */
 @%:@undef HAVE_NETINET_IP_VAR_H])
-m4trace:configure.ac:56: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_IP_VAR_H])
-m4trace:configure.ac:56: -1- m4_pattern_allow([^HAVE_NETINET_IP_VAR_H$])
 m4trace:configure.ac:67: -1- AH_OUTPUT([HAVE_NETINET_UDP_VAR_H], [/* Define to 1 if you have the <netinet/udp_var.h> header file. */
 @%:@undef HAVE_NETINET_UDP_VAR_H])
 m4trace:configure.ac:67: -1- AC_DEFINE_TRACE_LITERAL([HAVE_NETINET_UDP_VAR_H])
 m4trace:configure.ac:67: -1- m4_pattern_allow([^HAVE_NETINET_UDP_VAR_H$])
 m4trace:configure.ac:86: -1- AC_DEFINE_TRACE_LITERAL([pid_t])
 m4trace:configure.ac:86: -1- m4_pattern_allow([^pid_t$])
-m4trace:configure.ac:86: -1- AH_OUTPUT([pid_t], [/* Define as a signed integer type capable of holding a process identifier. */
+m4trace:configure.ac:86: -1- AH_OUTPUT([pid_t], [/* Define to `int\' if <sys/types.h> does not define. */
 @%:@undef pid_t])
 m4trace:configure.ac:87: -1- AC_DEFINE_TRACE_LITERAL([size_t])
 m4trace:configure.ac:87: -1- m4_pattern_allow([^size_t$])
@@ -693,15 +649,6 @@ m4trace:configure.ac:93: -1- m4_pattern_allow([^uint8_t$])
 m4trace:configure.ac:93: -1- AH_OUTPUT([uint8_t], [/* Define to the type of an unsigned integer type of width exactly 8 bits if
    such a type exists and the standard includes do not define it. */
 @%:@undef uint8_t])
-m4trace:configure.ac:95: -1- AC_SUBST([CXXCPP])
-m4trace:configure.ac:95: -1- AC_SUBST_TRACE([CXXCPP])
-m4trace:configure.ac:95: -1- m4_pattern_allow([^CXXCPP$])
-m4trace:configure.ac:95: -1- AC_SUBST([CPPFLAGS])
-m4trace:configure.ac:95: -1- AC_SUBST_TRACE([CPPFLAGS])
-m4trace:configure.ac:95: -1- m4_pattern_allow([^CPPFLAGS$])
-m4trace:configure.ac:95: -1- AC_SUBST([CXXCPP])
-m4trace:configure.ac:95: -1- AC_SUBST_TRACE([CXXCPP])
-m4trace:configure.ac:95: -1- m4_pattern_allow([^CXXCPP$])
 m4trace:configure.ac:101: -1- AC_DEFINE_TRACE_LITERAL([HAVE_IN_ADDR_T])
 m4trace:configure.ac:101: -1- m4_pattern_allow([^HAVE_IN_ADDR_T$])
 m4trace:configure.ac:101: -1- AH_OUTPUT([HAVE_IN_ADDR_T], [/* Define to 1 if type in_addr_t is available. */
@@ -729,24 +676,14 @@ m4trace:configure.ac:107: -1- AH_OUTPUT([HAVE_BIG_ENDIAN], [/* Define to 1 for b
 @%:@undef HAVE_BIG_ENDIAN])
 m4trace:configure.ac:111: -1- AH_OUTPUT([HAVE_INET_NTOA], [/* Define to 1 if you have the `inet_ntoa\' function. */
 @%:@undef HAVE_INET_NTOA])
-m4trace:configure.ac:111: -1- AC_DEFINE_TRACE_LITERAL([HAVE_INET_NTOA])
-m4trace:configure.ac:111: -1- m4_pattern_allow([^HAVE_INET_NTOA$])
 m4trace:configure.ac:111: -1- AH_OUTPUT([HAVE_MEMSET], [/* Define to 1 if you have the `memset\' function. */
 @%:@undef HAVE_MEMSET])
-m4trace:configure.ac:111: -1- AC_DEFINE_TRACE_LITERAL([HAVE_MEMSET])
-m4trace:configure.ac:111: -1- m4_pattern_allow([^HAVE_MEMSET$])
 m4trace:configure.ac:111: -1- AH_OUTPUT([HAVE_SELECT], [/* Define to 1 if you have the `select\' function. */
 @%:@undef HAVE_SELECT])
-m4trace:configure.ac:111: -1- AC_DEFINE_TRACE_LITERAL([HAVE_SELECT])
-m4trace:configure.ac:111: -1- m4_pattern_allow([^HAVE_SELECT$])
 m4trace:configure.ac:111: -1- AH_OUTPUT([HAVE_SOCKET], [/* Define to 1 if you have the `socket\' function. */
 @%:@undef HAVE_SOCKET])
-m4trace:configure.ac:111: -1- AC_DEFINE_TRACE_LITERAL([HAVE_SOCKET])
-m4trace:configure.ac:111: -1- m4_pattern_allow([^HAVE_SOCKET$])
 m4trace:configure.ac:111: -1- AH_OUTPUT([HAVE_STRERROR], [/* Define to 1 if you have the `strerror\' function. */
 @%:@undef HAVE_STRERROR])
-m4trace:configure.ac:111: -1- AC_DEFINE_TRACE_LITERAL([HAVE_STRERROR])
-m4trace:configure.ac:111: -1- m4_pattern_allow([^HAVE_STRERROR$])
 m4trace:configure.ac:120: -1- AC_CONFIG_FILES([
 	Makefile
 ])

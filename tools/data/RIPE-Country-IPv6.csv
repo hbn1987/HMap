@@ -1,6 +1,7 @@
 prefixes,country code,country name
 2001:df2:ff80::/48,TV,Tuvalu
 2400:3500::/32,TV,Tuvalu
+prefixes,country code,country name
 2001:208::/35,SG,Singapore
 2001:208:2000::/35,SG,Singapore
 2001:208:4000::/34,SG,Singapore
@@ -26044,6 +26045,8 @@ prefixes,country code,country name
 2a11:b400::/29,OM,Oman
 2a12:5ac0::/32,OM,Oman
 prefixes,country code,country name
+2804:14d::/32,BR,Brazil
+2804:14c::/32,BR,Brazil
 2001:1280::/32,BR,Brazil
 2001:1284::/32,BR,Brazil
 2001:1288::/32,BR,Brazil
@@ -45547,6 +45550,7 @@ prefixes,country code,country name
 2001:250:2000::/35,CN,China
 2001:250:4000::/34,CN,China
 2001:250:8000::/33,CN,China
+2409:8a55::/32,CN,China
 2001:251::/32,CN,China
 2001:252::/32,CN,China
 2001:253::/32,CN,China
@@ -47496,6 +47500,38 @@ prefixes,country code,country name
 2a0d:280::/29,CN,China
 2a0e:7580::/29,CN,China
 2a10:1cc0::/29,CN,China
+2409:801a::/32,CN,China
+2409:801b::/32,CN,China
+2409:801c::/32,CN,China
+2409:801d::/32,CN,China
+2409:8087::/32,CN,China
+2409:871a::/32,CN,China
+2409:871b::/32,CN,China
+2409:871c::/32,CN,China
+2409:871d::/32,CN,China
+2409:881a::/32,CN,China
+2409:891a::/32,CN,China
+2409:891b::/32,CN,China
+2409:891c::/32,CN,China
+2409:891d::/32,CN,China
+2409:8a1a::/32,CN,China
+2409:8a1b::/32,CN,China
+2409:8a1c::/32,CN,China
+2409:8a1d::/32,CN,China
+2409:8b1a::/32,CN,China
+2409:8b1b::/32,CN,China
+2409:8b1c::/32,CN,China
+2409:8b1d::/32,CN,China
+2409:8c1a::/32,CN,China
+2409:8c1b::/32,CN,China
+2409:8c1c::/32,CN,China
+2409:8c1d::/32,CN,China
+2409:8d1a::/32,CN,China
+2409:8e1a::/32,CN,China
+240a:429a::/32,CN,China
+240a:429b::/32,CN,China
+240a:42a0::/32,CN,China
+240a:42a1::/32,CN,China
 prefixes,country code,country name
 2800:70::/32,TT,Trinidad and Tobago
 2800:180::/32,TT,Trinidad and Tobago

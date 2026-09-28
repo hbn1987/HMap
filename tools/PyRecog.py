@@ -27,18 +27,19 @@
   * 统计各服务命中次数：处理结束时输出每个 service 命中数量（仅 debug 模式或设置了 --debug-sample）
 """
 
-import argparse
 import json
 import logging
 import os
 import re
 import sys
-import traceback
 import xml.etree.ElementTree as ET
 from glob import glob
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Mapping
 from collections import Counter
 import tempfile
+
+from .Firmware import Firmware_detection
+
 
 log = logging.getLogger("pyrecog")
 
@@ -289,6 +290,43 @@ ISSUER_RE    = re.compile(r"^\s*Issuer:\s*(.+?)\s*$",  re.IGNORECASE | re.MULTIL
 COOKIE_RE = re.compile(r"^Set-Cookie:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 WWWAUTH_RE = re.compile(r"^WWW-Authenticate:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 
+TPLink_Router_RE = re.compile(
+    r"web-static/js/su/su\.js",
+    re.IGNORECASE | re.MULTILINE
+)
+
+ZLD_Router_RE = re.compile(
+    r"ext-js/app/common/zld_product_spec\.js",
+    re.IGNORECASE | re.MULTILINE
+)
+
+def match_builtin_http_body(s: str, svcname: str) -> Optional[Dict[str, str]]:
+    """
+    Built-in HTTP/HTTPS body fingerprints.
+    Return a recog-like result:
+      {"vendor": ..., "product": ..., "service": ..., "device": ...}
+    """
+    if not isinstance(s, str) or not s:
+        return None
+
+    if TPLink_Router_RE.search(s):
+        return {
+            "vendor": "TP-Link",
+            "product": "TP-Link",
+            "service": svcname,
+            "device": "Router"
+        }
+
+    if ZLD_Router_RE.search(s):
+        return {
+            "vendor": "Zyxel",
+            "product": "Zyxel",
+            "service": svcname,
+            "device": "Firewall"
+        }
+
+    return None
+
 def extract_server_header(s: str) -> Optional[str]:
     m = SERVER_HDR_RE.search(s or "")
     return m.group(1).strip() if m else None
@@ -344,121 +382,198 @@ def get_tls_banner_mysql_from_banner(banner: str) -> Optional[str]:
         return tail if tail else None
     return None
 
-def iter_candidates_from_services(doc: Dict[str, Any], debug: bool=False, line_no: int=0) -> List[Tuple[str, str, str]]:
+
+TARGET_PROBE_VENDORS = {
+    "FortiGate",
+    "MikroTik",
+    "TP-LINK",
+    "Juniper",
+    "Zyxel",
+}
+
+
+def extract_http_like_ports(doc: Dict[str, Any]) -> List[int]:
+    """
+    从当前 IP 的 Services 中提取 http-like 服务端口：
+      http-80   -> 80
+      https-443 -> 443
+      http-8080 -> 8080
+      https-8443 -> 8443
+
+    只返回 proto 为 http 或 https 的端口。
+    """
+    ports: List[int] = []
+
+    if not isinstance(doc, dict):
+        return ports
+
+    services = doc.get("Services") or {}
+    if not isinstance(services, dict):
+        return ports
+
+    for svc_name in services.keys():
+        if not isinstance(svc_name, str):
+            continue
+
+        parts = svc_name.split("-", 1)
+        proto = parts[0].lower().strip()
+
+        if proto not in {"http", "https"}:
+            continue
+
+        if len(parts) != 2:
+            continue
+
+        try:
+            port = int(parts[1])
+        except Exception:
+            continue
+
+        ports.append(port)
+
+    # 去重并保持原始顺序
+    seen = set()
+    uniq_ports: List[int] = []
+
+    for port in ports:
+        if port in seen:
+            continue
+        seen.add(port)
+        uniq_ports.append(port)
+
+    return uniq_ports
+
+
+def collect_probe_targets(ip: str, doc: Dict[str, Any], rec: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """
+    如果 rec["vendor"] 属于目标 vendor 集合，
+    则基于当前 IP 的 Services 提取所有 http/https 端口，返回：
+
+      [
+        {"vendor": vendor, "ip": ip, "port": 80},
+        {"vendor": vendor, "ip": ip, "port": 443}
+      ]
+
+    注意：不改变 TARGET_PROBE_VENDORS。
+    """
+    if not isinstance(rec, dict):
+        return []
+
+    vendor = rec.get("vendor")
+
+    if vendor not in TARGET_PROBE_VENDORS:
+        return []
+
+    ports = extract_http_like_ports(doc)
+
+    targets: List[Dict[str, Any]] = []
+
+    for port in ports:
+        targets.append({
+            "vendor": vendor,
+            "ip": ip,
+            "port": port,
+        })
+
+    return targets
+
+
+def iter_candidates_from_services(
+    doc: Dict[str, Any],
+    debug: bool = False,
+    line_no: int = 0
+) -> List[Tuple[str, str, str]]:
     """
     返回 [(matches_key, string, service_name), ...]
-    候选整体严格按 Services 的出现顺序逐个服务生成；
-    仅在“单个 TLS-like 服务内部”采用如下候选顺序：
-      tls.jarm → x509.subject → x509.issuer → tls.banner → apache_os(仅 http/https) → http_header.server
-      （附加：html_title / http_header.cookie / http_header.wwwauth）
+    不解析 port。
     """
     cands: List[Tuple[str, str, str]] = []
 
     services = (doc.get("Services") or {}) if isinstance(doc, dict) else {}
-    # Python 3.7+ 字典保持插入顺序；json.loads 也会保留对象成员顺序
+
     for svc_name, svc in services.items():
         if not isinstance(svc, dict):
             continue
 
-        parts = svc_name.split("-", 1)
-        proto = parts[0].lower()
+        parts = str(svc_name).split("-", 1)
+        proto = parts[0].lower().strip()
+
         banner = svc.get("Banner") or ""
 
-        # --- SMB：追加 Native OS / LAN Manager 候选（按服务出现顺序插入） ---
+        # --- SMB：Native OS / LAN Manager ---
         if proto == "smb" and banner:
             os_val, lm_val = extract_smb_native_fields(banner)
+
             if os_val:
                 cands.append(("smb.native_os", os_val, "smb"))
-                cands.append(("smb_native_os", os_val, "smb"))  # 兼容无 matches 的文件名派生
-                if debug:
-                    log.debug("[line %d] +candidate SMB(native_os): %s", line_no, os_val[:200])
+                cands.append(("smb_native_os", os_val, "smb"))
+
             if lm_val:
                 cands.append(("smb.native_lm", lm_val, "smb"))
                 cands.append(("smb_native_lm", lm_val, "smb"))
-                if debug:
-                    log.debug("[line %d] +candidate SMB(native_lm): %s", line_no, lm_val[:200])
 
-        # --- 明文协议（ftp/ssh/smtp/imap/pop3/telnet/mysql 等；HTTP/HTTPS 另行处理） ---
+        # --- 明文协议 ---
         if proto in PROTO_MATCHES_MAP and banner:
             mkey = PROTO_MATCHES_MAP[proto]
             candidate = first_line(banner) if proto == "ssh" else banner
+
             if candidate.strip():
                 cands.append((mkey, candidate.strip(), proto))
-                if debug:
-                    log.debug("[line %d] +candidate %s: %s", line_no, mkey, first_line(candidate))
 
-        # --- TLS-like（仅 https / mysql）：在“同一服务内部”施加顺序 ---
+        # --- TLS-like 协议：https/mysql ---
         if is_tls_like(proto):
-            # 1) JARM（最先）
             jarm = svc.get("Jarm") or svc.get("JARM") or svc.get("jarm")
             if isinstance(jarm, str) and jarm.strip():
                 cands.append(("tls.jarm", jarm.strip(), proto))
-                if debug:
-                    log.debug("[line %d] +candidate tls.jarm: %s", line_no, jarm.strip())
 
-            # 2) 获取 TLS Banner（https: TLS Banner 字段；mysql: Banner 中 SSL Certificate: 之后）
             tls_banner = None
             if proto == "https":
                 tls_banner = get_tls_banner_https(svc)
             elif proto == "mysql":
                 tls_banner = get_tls_banner_mysql_from_banner(banner)
 
-            # 3) 从 TLS Banner 派生 x509.subject / x509.issuer，然后再追加 tls.banner 本体
             if isinstance(tls_banner, str) and tls_banner.strip():
                 subj = extract_x509_subject(tls_banner)
                 if subj:
                     cands.append(("x509.subject", subj, proto))
-                    if debug:
-                        log.debug("[line %d] +candidate x509.subject: %s", line_no, subj)
 
                 iss = extract_x509_issuer(tls_banner)
                 if iss:
                     cands.append(("x509.issuer", iss, proto))
-                    if debug:
-                        log.debug("[line %d] +candidate x509.issuer: %s", line_no, iss)
 
                 cands.append(("tls.banner", tls_banner, proto))
-                if debug:
-                    log.debug("[line %d] +candidate tls.banner: %s", line_no, first_line(tls_banner))
 
-            # 4) 仅 http/https：apache_os → http_header.server
-            if proto in ("http", "https"):
-                server_hdr = extract_server_header(banner)
-                if server_hdr:
-                    sh = server_hdr.strip()
-                    if "apache" in sh.lower():
-                        cands.append(("apache_os", sh, proto))
-                        if debug:
-                            log.debug("[line %d] +candidate apache_os: %s", line_no, sh)
-                    cands.append(("http_header.server", sh, proto))
-                    if debug:
-                        log.debug("[line %d] +candidate http_header.server: %s", line_no, sh)
+        # --- HTTP/HTTPS Banner / Header / Title / Cookie / Auth ---
+        if proto in ("http", "https"):
+            if isinstance(banner, str) and banner.strip():
+                cands.append(("http_body.banner", banner, proto))
 
-                # 附加 HTTP 线索（顺序置后）
-                title_val = extract_body_title(svc)
-                if title_val:
-                    cands.append(("html_title", title_val, proto))
-                    if debug:
-                        log.debug("[line %d] +candidate html_title: %s", line_no, title_val[:200])
+            server_hdr = extract_server_header(banner)
+            if server_hdr:
+                sh = server_hdr.strip()
 
-                for cookie_val in extract_set_cookie_values(banner):
-                    cands.append(("http_header.cookie", cookie_val, proto))
-                    if debug:
-                        log.debug("[line %d] +candidate http_header.cookie: %s", line_no, cookie_val[:200])
+                if "apache" in sh.lower():
+                    cands.append(("apache_os", sh, proto))
 
-                for auth_val in extract_www_auth_values(banner):
-                    cands.append(("http_header.wwwauth", auth_val, proto))
-                    if debug:
-                        log.debug("[line %d] +candidate http_header.wwwauth: %s", line_no, auth_val[:200])
+                cands.append(("http_header.server", sh, proto))
 
-    if debug:
-        log.debug("[line %d] total candidates: %d (service-order)", line_no, len(cands))
+            title_val = extract_body_title(svc)
+            if title_val:
+                cands.append(("html_title", title_val, proto))
+
+            for cookie_val in extract_set_cookie_values(banner):
+                cands.append(("http_header.cookie", cookie_val, proto))
+
+            for auth_val in extract_www_auth_values(banner):
+                cands.append(("http_header.wwwauth", auth_val, proto))
+
     return cands
 
 # ---------- 匹配器 ----------
 class Matcher:
     def __init__(self, dbs: List[FingerprintDB]):
         self.index: Dict[str, List[Fingerprint]] = {}
+
         for db in dbs:
             self.index.setdefault(db.matches, []).extend(db.fingerprints)
 
@@ -466,57 +581,57 @@ class Matcher:
         for g in groups:
             log.info("group %-22s count=%d", g, len(self.index[g]))
 
-        # 统计各服务命中次数
         self.service_hit_counter = Counter()
 
-    def match_first(self, candidates: List[Tuple[str, str, str]], debug: bool=False, line_no: int=0) -> Optional[Dict[str, str]]:
+    def match_first(
+        self,
+        candidates: List[Tuple[str, str, str]],
+        debug: bool = False,
+        line_no: int = 0
+    ) -> Optional[Dict[str, Any]]:
         seen = set()
-        reported_groups: set = set()
 
         for mkey, s, svcname in candidates:
-            key = (mkey, s)
+            key = (mkey, s, svcname)
             if key in seen:
                 continue
+
             seen.add(key)
 
-            fps = self.index.get(mkey, [])
-            if debug:
-                log.debug("[line %d] try group '%s' (fingerprints=%d)", line_no, mkey, len(fps))
+            # 内置 HTTP body 指纹，例如 TP-Link / Zyxel
+            if mkey == "http_body.banner":
+                res = match_builtin_http_body(s, svcname)
+                if res:
+                    self.service_hit_counter[svcname] += 1
+                    return res
 
-            for i, fp in enumerate(fps):
+            fps = self.index.get(mkey, [])
+
+            for fp in fps:
                 res = fp.match(s)
                 if not res:
                     continue
 
-                vp = pick_vendor_product(res)  # 仅 HW/OS
+                vp = pick_vendor_product(res)
                 if not vp:
-                    if debug:
-                        log.debug("[line %d]   matched but no HW/OS vendor/product extracted (skip)", line_no)
                     continue
 
-                if debug and mkey not in reported_groups:
-                    sample = s if len(s) <= 200 else (s[:200] + " …")
-                    log.debug("[line %d]  GROUP '%s' HIT example: regex=%r | service=%s | banner=%r",
-                              line_no, mkey, fp.pattern_str, svcname, sample)
-                    reported_groups.add(mkey)
-
                 vendor, product = vp
-                out = {"vendor": vendor, "product": product, "service": svcname}
-                dev = pick_device(res)  # 优先 HW，再 OS
+
+                out: Dict[str, Any] = {
+                    "vendor": vendor,
+                    "product": product,
+                    "service": svcname,
+                }
+
+                dev = pick_device(res)
                 if dev:
                     out["device"] = dev
 
-                # 记录命中次数
                 self.service_hit_counter[svcname] += 1
 
-                if debug:
-                    log.debug("[line %d]  => EMIT %s", line_no, out)
                 return out
 
-            if debug:
-                log.debug("[line %d] group '%s' no usable match", line_no, mkey)
-        if debug:
-            log.debug("[line %d] no match at all", line_no)
         return None
 
 def build_os_fields_from_match(rec: Dict[str, str]) -> Dict[str, Any]:
@@ -542,211 +657,403 @@ def build_os_fields_from_match(rec: Dict[str, str]) -> Dict[str, Any]:
 
     return {"OS": {"Device Type": device_type or "Unknown", "OS": os_info or "Unknown"}}
 
-# ---------- 主流程 ----------
-def process_stream(args):
-    logging.basicConfig(
-        level=getattr(logging, args.log_level.upper(), logging.INFO),
-        format="%(asctime)s.%(msecs)03d [%(levelname)s] %(message)s",
-        datefmt="%H:%M:%S",
-        stream=sys.stderr,
-    )
-    logging.Formatter.converter = lambda *x: __import__('time').localtime()
-
-    dbs = load_all_dbs(args.xml_dir)
-    matcher = Matcher(dbs)
-
-    fin = sys.stdin if args.input == "-" else open(args.input, "r", encoding="utf-8", errors="ignore")
-    fout = sys.stdout if args.output == "-" else open(args.output, "w", encoding="utf-8")
-    funm = None
-    if args.unmatched_output:
-        funm = open(args.unmatched_output, "w", encoding="utf-8")
-
-    n_in = n_out = n_unm = 0
-    try:
-        for line_no, line in enumerate(fin, start=1):
-            n_in += 1
-            raw = line.rstrip("\n")
-            s = raw.strip()
-            if not s:
-                continue
-
-            debug_line = args.debug_sample > 0 and line_no <= args.debug_sample
-
-            try:
-                one = json.loads(s)
-            except Exception:
-                if funm:
-                    funm.write(raw + "\n"); n_unm += 1
-                if debug_line:
-                    log.debug("[line %d] JSON parse failed; sent to unmatched", line_no)
-                continue
-
-            if not isinstance(one, dict) or len(one) != 1:
-                if funm:
-                    funm.write(raw + "\n"); n_unm += 1
-                if debug_line:
-                    log.debug("[line %d] not single-key dict; sent to unmatched", line_no)
-                continue
-
-            ip, doc = next(iter(one.items()))
-            if not isinstance(doc, dict):
-                if funm:
-                    funm.write(raw + "\n"); n_unm += 1
-                if debug_line:
-                    log.debug("[line %d] value not dict; sent to unmatched", line_no)
-                continue
-
-            candidates = iter_candidates_from_services(doc, debug=debug_line, line_no=line_no)
-            rec = matcher.match_first(candidates, debug=debug_line, line_no=line_no)
-            if rec:
-                fields = build_os_fields_from_match(rec)
-
-                fout.write(json.dumps({"ip": ip, "fields": fields}, ensure_ascii=False) + "\n")
-                n_out += 1
-            else:
-                if funm:
-                    funm.write(raw + "\n")
-                    n_unm += 1
-
-            if n_in % 10000 == 0:
-                log.info("progress: processed=%d, emitted=%d, unmatched=%d", n_in, n_out, n_unm)
-    finally:
-        if fin is not sys.stdin:
-            fin.close()
-        if fout is not sys.stdout:
-            fout.close()
-        if funm:
-            funm.close()
-
-        # 输出命中统计（仅在 DEBUG 或 --debug-sample>0 时）
-        if args.log_level.upper() == "DEBUG" or args.debug_sample > 0:
-            log.info("---- Per-service match count ----")
-            for svc, cnt in sorted(matcher.service_hit_counter.items(), key=lambda x: -x[1]):
-                log.info("%-10s  %d", svc, cnt)
-
-        log.info("done: processed=%d, emitted=%d, unmatched=%d", n_in, n_out, n_unm)
-
-def Recog_process(input_path: str) -> list[str]:
+def Recog_process(
+    input_path: str,
+    *,
+    recog_batch_size: int = 1_000_000,
+    probe_concurrency: int = 100,
+    probe_timeout: float = 8.0,
+    probe_retries: int = 1,
+    show_probe_progress: bool = True,
+) -> list[str]:
     """
-    读取 input JSONL 文件并逐行匹配：
-      - 若命中：回写 {"OS": {"Device Type": ..., "OS": ...}} 到该 IP 节点
-      - 若未命中：保持原样
-    结束后原子替换原始 input 文件。
-    返回：未命中 IP 的 list（仅包含格式正确且能解析出 IP 的行）
+    读取 JSONL 文件，执行 Recog 识别和固件主动探测，并原地更新文件。
 
+    每处理完成 1,000,000 条 Recog 记录后：
+      1. 对本批次收集到的目标执行一次 Firmware_detection；
+      2. 固件探测成功时覆盖 doc["OS"]["OS"]；
+      3. 固件探测失败时保留 Recog 的基础 OS；
+      4. 将当前批次内容写入临时文件。
+
+    文件结束时，不足 1,000,000 条的剩余记录也会执行一次探测。
+
+    返回：
+        未被 Recog 规则命中的 IP 列表。
     """
-    # 固定配置
+
     xml_dir = "tools/data/recog_xml"
     log_level = "INFO"
-    debug_sample = 0
 
     logging.basicConfig(
-        level=getattr(logging, log_level.upper(), logging.INFO),
-        format="%(asctime)s.%(msecs)03d [%(levelname)s] %(message)s",
+        level=getattr(
+            logging,
+            log_level.upper(),
+            logging.INFO,
+        ),
+        format=(
+            "%(asctime)s.%(msecs)03d "
+            "[%(levelname)s] %(message)s"
+        ),
         datefmt="%H:%M:%S",
         stream=sys.stderr,
     )
-    logging.Formatter.converter = lambda *x: __import__('time').localtime()
+
+    logging.Formatter.converter = (
+        lambda *args: __import__("time").localtime()
+    )
+
     log = logging.getLogger()
 
     dbs = load_all_dbs(xml_dir)
     matcher = Matcher(dbs)
 
     abs_path = os.path.abspath(input_path)
-    in_dir = os.path.dirname(abs_path)
-    fd, tmp_path = tempfile.mkstemp(prefix=".tmp_pyrecog_", dir=in_dir, text=True)
+    input_dir = os.path.dirname(abs_path) or "."
+
+    fd, tmp_path = tempfile.mkstemp(
+        prefix=".tmp_pyrecog_",
+        dir=input_dir,
+        text=True,
+    )
     os.close(fd)
 
     unmatched_ips: list[str] = []
 
-    n_in = n_hit = n_unm = 0
+    n_in = 0
+    n_hit = 0
+    n_unmatched = 0
+    n_probe_batches = 0
+    n_probe_targets = 0
+    n_probe_success = 0
+    n_probe_failed = 0
+
+    processed_since_flush = 0
+
+    pending_items: list[dict[str, Any]] = []
+    pending_probe_targets: list[Dict[str, Any]] = []
+
+    pending_probe_target_keys: set[
+        tuple[str, str, int]
+    ] = set()
+
+    def add_probe_targets(
+        targets: Any,
+    ) -> set[str]:
+        nonlocal n_probe_targets
+
+        target_ips: set[str] = set()
+
+        if not targets:
+            return target_ips
+
+        for target in targets:
+            vendor = str(
+                target.get("vendor") or ""
+            ).strip()
+
+            ip = str(
+                target.get("ip") or ""
+            ).strip()
+
+            port = int(
+                target.get("port")
+            )
+
+            key = (
+                vendor.lower(),
+                ip,
+                port,
+            )
+
+            target_ips.add(ip)
+
+            if key in pending_probe_target_keys:
+                continue
+
+            pending_probe_target_keys.add(key)
+
+            pending_probe_targets.append({
+                "vendor": vendor,
+                "ip": ip,
+                "port": port,
+            })
+
+            n_probe_targets += 1
+
+        return target_ips
+
+    def flush_batch(
+        ftmp: Any,
+    ) -> None:
+        nonlocal processed_since_flush
+        nonlocal n_probe_batches
+        nonlocal n_probe_success
+        nonlocal n_probe_failed
+
+        if not pending_items:
+            return
+
+        firmware_map: dict[str, str] = {}
+
+        if pending_probe_targets:
+            n_probe_batches += 1
+
+            log.info(
+                "[firmware batch]: "
+                "batch=%d, "
+                "recog_processed=%d, "
+                "documents=%d, "
+                "targets=%d",
+                n_probe_batches,
+                processed_since_flush,
+                len(pending_items),
+                len(pending_probe_targets),
+            )
+
+            try:
+                firmware_map = Firmware_detection(
+                    pending_probe_targets,
+                    concurrency=probe_concurrency,
+                    timeout=probe_timeout,
+                    retries=probe_retries,
+                    show_progress=show_probe_progress,
+                )
+
+                if not isinstance(
+                    firmware_map,
+                    dict,
+                ):
+                    firmware_map = {}
+
+            except Exception:
+                log.exception(
+                    "Firmware_detection failed for "
+                    "batch %d; keeping Recog OS results",
+                    n_probe_batches,
+                )
+
+                firmware_map = {}
+
+        for item in pending_items:
+            ip = item["ip"]
+            doc = item["doc"]
+
+            firmware_version = str(
+                firmware_map.get(ip) or ""
+            ).strip()
+
+            if firmware_version:
+                doc.setdefault("OS", {})
+
+                if not isinstance(
+                    doc["OS"],
+                    dict,
+                ):
+                    doc["OS"] = {}
+
+                doc["OS"]["OS"] = firmware_version
+                n_probe_success += 1
+
+            elif item["has_probe_target"]:
+                n_probe_failed += 1
+
+            ftmp.write(
+                json.dumps(
+                    {ip: doc},
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+
+        pending_items.clear()
+        pending_probe_targets.clear()
+        pending_probe_target_keys.clear()
+
+        processed_since_flush = 0
+
     try:
-        with open(abs_path, "r", encoding="utf-8", errors="ignore") as fin, \
-             open(tmp_path, "w", encoding="utf-8") as ftmp:
-            for line_no, line in enumerate(fin, start=1):
+        with open(
+            abs_path,
+            "r",
+            encoding="utf-8",
+            errors="ignore",
+        ) as fin, open(
+            tmp_path,
+            "w",
+            encoding="utf-8",
+        ) as ftmp:
+
+            for line in fin:
                 n_in += 1
-                raw = line.rstrip("\n")
-                s = raw.strip()
-                if not s:
-                    ftmp.write(raw + "\n")
-                    continue
+                processed_since_flush += 1
 
-                debug_line = debug_sample > 0 and line_no <= debug_sample
+                one = json.loads(
+                    line
+                )
 
-                # 尝试解析 JSON
-                try:
-                    one = json.loads(s)
-                except Exception:
-                    ftmp.write(raw + "\n")
-                    continue
+                ip, doc = next(
+                    iter(one.items())
+                )
 
-                if not isinstance(one, dict) or len(one) != 1:
-                    ftmp.write(raw + "\n")
-                    continue
+                candidates = (
+                    iter_candidates_from_services(
+                        doc
+                    )
+                )
 
-                ip, doc = next(iter(one.items()))
-                if not isinstance(doc, dict):
-                    ftmp.write(raw + "\n")
-                    continue
+                rec = matcher.match_first(
+                    candidates
+                )
 
-                # 匹配识别
-                candidates = iter_candidates_from_services(doc, debug=debug_line, line_no=line_no)
-                rec = matcher.match_first(candidates, debug=debug_line, line_no=line_no)
+                has_probe_target = False
 
                 if rec:
-                    fields = build_os_fields_from_match(rec)
-                    doc.setdefault("OS", {})
-                    if not isinstance(doc["OS"], dict):
+                    fields = (
+                        build_os_fields_from_match(
+                            rec
+                        )
+                    )
+
+                    doc.setdefault(
+                        "OS",
+                        {},
+                    )
+
+                    if not isinstance(
+                        doc["OS"],
+                        dict,
+                    ):
                         doc["OS"] = {}
-                    doc["OS"]["Device Type"] = fields["OS"]["Device Type"]
-                    doc["OS"]["OS"] = fields["OS"]["OS"]
+
+                    doc["OS"]["Device Type"] = (
+                        fields["OS"]["Device Type"]
+                    )
+
+                    doc["OS"]["OS"] = (
+                        fields["OS"]["OS"]
+                    )
+
+                    targets = collect_probe_targets(
+                        ip,
+                        doc,
+                        rec,
+                    )
+
+                    if targets:
+                        target_ips = add_probe_targets(
+                            targets
+                        )
+
+                        has_probe_target = (
+                            ip in target_ips
+                        )
+
                     n_hit += 1
+
                 else:
-                    unmatched_ips.append(ip)
-                    n_unm += 1
+                    unmatched_ips.append(
+                        ip
+                    )
 
+                    n_unmatched += 1
 
-                # 写回
-                ftmp.write(json.dumps({ip: doc}, ensure_ascii=False) + "\n")
+                pending_items.append({
+                    "ip": ip,
+                    "doc": doc,
+                    "has_probe_target": (
+                        has_probe_target
+                    ),
+                })
 
-                if n_in % 10000 == 0:
-                    log.info("[recog progress]: processed=%d, matched=%d, unmatched=%d", n_in, n_hit, n_unm)
+                if (
+                    processed_since_flush
+                    >= recog_batch_size
+                ):
+                    log.info(
+                        "[recog progress]: "
+                        "processed=%d, "
+                        "matched=%d, "
+                        "unmatched=%d, "
+                        "pending_targets=%d",
+                        n_in,
+                        n_hit,
+                        n_unmatched,
+                        len(pending_probe_targets),
+                    )
 
-        # 原子替换
-        os.replace(tmp_path, abs_path)
-        log.info("inplace written: %s", abs_path)
-        log.info("[done recog progress]: processed=%d, matched=%d, unmatched=%d", n_in, n_hit, n_unm)
+                    flush_batch(ftmp)
+
+            if pending_items:
+                log.info(
+                    "[recog final batch]: "
+                    "processed=%d, "
+                    "pending_recog=%d, "
+                    "pending_targets=%d",
+                    n_in,
+                    processed_since_flush,
+                    len(pending_probe_targets),
+                )
+
+                flush_batch(ftmp)
+
+            ftmp.flush()
+            os.fsync(
+                ftmp.fileno()
+            )
+
+        os.replace(
+            tmp_path,
+            abs_path,
+        )
+
+        log.info(
+            "inplace written: %s",
+            abs_path,
+        )
+
+        log.info(
+            "[done recog progress]: "
+            "processed=%d, "
+            "matched=%d, "
+            "unmatched=%d, "
+            "probe_batches=%d, "
+            "probe_targets=%d, "
+            "firmware_success=%d, "
+            "firmware_failed=%d",
+            n_in,
+            n_hit,
+            n_unmatched,
+            n_probe_batches,
+            n_probe_targets,
+            n_probe_success,
+            n_probe_failed,
+        )
 
         return unmatched_ips
 
-    except Exception as e:
-        log.error("error: %s", e)
-        try:
-            os.remove(tmp_path)
-        except Exception:
-            pass
+    except Exception:
+        log.exception(
+            "Recog_process failed; "
+            "the original input file was not replaced"
+        )
         raise
 
-
-
-# def main():
-#     ap = argparse.ArgumentParser(description="Recog-like matcher (HW>OS; anchors removed; service-order candidates; HTTPS-like only https/mysql; x509 from TLS; debug logging; per-service hit stats)")
-#     ap.add_argument("--xml-dir", required=True, help="Path to Rapid7 recog/xml directory")
-#     ap.add_argument("--input", required=True, help="Input JSONL file; use '-' for stdin")
-#     ap.add_argument("--output", required=True, help="Output JSONL file; use '-' for stdout")
-#     ap.add_argument("--unmatched-output", required=True, help="Output JSONL file for unmatched raw lines")
-#     ap.add_argument("--log-level", default="INFO", help="Logging level: DEBUG, INFO, WARNING, ERROR (default: INFO)")
-#     ap.add_argument("--debug-sample", type=int, default=0, help="Print detailed candidate/match logs for first N lines (default: 0)")
-#     args = ap.parse_args()
-#     process_stream(args)
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(
+                    tmp_path
+                )
+            except OSError as exc:
+                log.warning(
+                    "failed to remove temporary "
+                    "file %s: %s",
+                    tmp_path,
+                    exc,
+                )
 
 if __name__ == "__main__":
-    # try:
-    #     main()
-    # except KeyboardInterrupt:
-    #     pass
-    # except Exception:
-    #     traceback.print_exc()
-    #     sys.exit(1)
-    ips = Recog_process()
-    print(ips[:10])  # 仅打印前 100 个未命中 IP
+    
+    banner_file = "data/Hhitlist-banner_test.jsonl"
+    unmatched_ips = Recog_process(banner_file)
+    print("[+] unmatched ip count:", len(unmatched_ips))

@@ -28,6 +28,14 @@ from tools.PyRecog import Recog_process
 from tools.Org_anotation import annotate_org_and_classify
 from tools.Nuclei_summary import nuclei_summary, nuclei_targets
 
+# ===== PoC 配置参数 =====
+targets_dir = "./data/targets"
+template_dir = "./Nuclei/nuclei-templates"
+today_str = datetime.now().strftime("%Y-%m-%d")
+summary_output = f"data/Hhitlist-nuclei_{today_str}.jsonl"
+max_workers = 10  # 每批最多并发 nuclei 数
+check_interval = 60  # 每60秒检查一次
+total_time_budget = 2 * 24 * 60 * 60  # 2天
 
 def download():
     command = f"hmap -D hitlist"
@@ -271,7 +279,7 @@ def write_intersection_to_file(filename, ip_map):
        print(str(e))
 
 def port_scan(targets):
-    outf = targets.replace("month", "port")
+    outf = targets.replace("Hhitlist_", "Hhitlist-port_")
     command = f"hmap -I {targets} -R 100000 -O csv -o {outf} -f \"saddr, sport\" " \
     f"--ignore-filelist-error -M tcp_syn -p 21-23,25,80,8000,8080,8888,110,143,443,4443,7443,8443,445,1433,1521,3306,5432,5672,6379,27017"
     os.system(command)
@@ -1114,16 +1122,16 @@ if __name__ == "__main__":
     Hhitlist = find_latest_file_with_date('Hhitlist_', directory)
     rm_invalid_IP(Hhitlist)
 
-    # files, err = get_recent_files(directory)
-    # hitlist1 = os.path.join(directory, files[0])
-    # hitlist2 = os.path.join(directory, files[1])
-    # inter_hitlist, err = get_intersection(hitlist1, hitlist2)
-    # today = datetime.now().strftime("%Y-%m-%d")
-    # Hhitlist_month = os.path.join(directory, f"Hhitlist-month_{today}")
-    # write_intersection_to_file(Hhitlist_month, inter_hitlist)
+    ### files, err = get_recent_files(directory)
+    ### hitlist1 = os.path.join(directory, files[0])
+    ### hitlist2 = os.path.join(directory, files[1])
+    ### inter_hitlist, err = get_intersection(hitlist1, hitlist2)
+    ### today = datetime.now().strftime("%Y-%m-%d")
+    ### Hhitlist_month = os.path.join(directory, f"Hhitlist-month_{today}")
+    ### write_intersection_to_file(Hhitlist_month, inter_hitlist)
 
     # step 3: port scan
-    # Hhitlist_month = find_latest_file_with_date('Hhitlist-month_', directory)
+    ### Hhitlist_month = find_latest_file_with_date('Hhitlist-month_', directory)
     port_scan(Hhitlist)
 
     # step 4: service detection
@@ -1131,7 +1139,7 @@ if __name__ == "__main__":
     service_detection(Hhitlist_port)  
     Hhitlist_service = find_latest_file_with_date('Hhitlist-service_', directory) 
     banner_data = banner_extract_integrated(Hhitlist_service)
-    banner_data = fetch_favicons_in_dict(banner_data)
+    ### banner_data = fetch_favicons_in_dict(banner_data)
     today = datetime.now().strftime("%Y-%m-%d")
     banner_file = os.path.join(directory, f"Hhitlist-banner_{today}.jsonl")
     write_banner_from_dict(banner_file, banner_data)    
@@ -1141,17 +1149,18 @@ if __name__ == "__main__":
     # step 5: OS detection
     banner_file = find_latest_file_with_date(prefix="Hhitlist-banner_")
     unmatched_ips = Recog_process(banner_file)
-    # nmap_os_detection(unmatched_ips) 
-    # all_data = load_banner_as_dict(banner_file)
-    # merge_os_to_banner(all_data, data_folder=directory)     
 
-    # step 5.1: windows LDAP & RDP detection
-    # windows_devices = extract_windows_devices(all_data)
-    # print(f"{len(windows_devices)} windows devices for LDAP & RDP detection.")
-    # ldap_rdp_detection(windows_devices, all_data, directory)
-    # write_banner_from_dict(banner_file, all_data)
-    # del all_data
-    # gc.collect()
+    ### nmap_os_detection(unmatched_ips) 
+    ### all_data = load_banner_as_dict(banner_file)
+    ### merge_os_to_banner(all_data, data_folder=directory)     
+
+    ### step 5.1: windows LDAP & RDP detection
+    ### windows_devices = extract_windows_devices(all_data)
+    ### print(f"{len(windows_devices)} windows devices for LDAP & RDP detection.")
+    ### ldap_rdp_detection(windows_devices, all_data, directory)
+    ### write_banner_from_dict(banner_file, all_data)
+    ### del all_data
+    ### gc.collect()
 
     # step 6: infomation anotation   
     Hhitlist_asset = find_latest_file_with_date('Hhitlist-asset_', directory)  
@@ -1171,16 +1180,6 @@ if __name__ == "__main__":
     Hhitlist_banner = find_latest_file_with_date('Hhitlist-banner_', directory)
     nuclei_targets(Hhitlist_banner, directory)
 
-    # ===== 设置路径 =====
-    targets_dir = "./data/targets"
-    template_dir = "./Nuclei/nuclei-templates"
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    summary_output = f"data/Hhitlist-nuclei_{today_str}.jsonl"
-
-    # ===== 配置参数 =====
-    max_workers = 10  # 每批最多并发 nuclei 数
-    check_interval = 60  # 每60秒检查一次
-    total_time_budget = 2 * 24 * 60 * 60  # 2天
     run_nuclei_batches()
     banner_data = load_banner_as_dict(banner_file)
     merge_poc_to_banner(banner_data, data_folder=directory)

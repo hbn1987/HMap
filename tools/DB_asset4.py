@@ -11,10 +11,7 @@ from pymongo import MongoClient, ReplaceOne
 from pymongo.errors import BulkWriteError, OperationFailure
 
 
-MONGODB_URI = os.getenv(
-    "MONGODB_URI",
-    "mongodb://root:M26V2J_Wj4bYjB2WPWgGg@81.68.128.201:30000/admin"
-)
+MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://root:m38SaBVWw9GiaGdDn6_gS@81.68.128.201:30000/admin")
 DB_NAME = "Hassets"
 COLLECTION_NAME = "Hassets4_latest"
 
@@ -22,10 +19,15 @@ BANNER_PREFIX = "Hhitlist4-banner_"
 DATA_FOLDER = "data4/"
 LATEST_JSON_FILE = "data4/Hassets4_latest.json"
 JSON_OUTPUT_FOLDER = "data4/jsons"
-VUE_DATA_FOLDER = "/dabing/vue-ipv6/src/data"
 
 COUNTRY_FILE = "./tools/data/CC-Country.json"
 ASN_FILE = "./tools/data/GeoLite2-ASN-Blocks-IPv4.csv"
+
+# MongoDB collection retention settings
+BATCH_SIZE = 1000
+MAX_COLLECTION_SIZE = 10_000_000
+TRIM_DELETE_BATCH_SIZE = 10_000
+UNKNOWN_COUNTRY = "Unknown"
 
 
 def find_latest_file_with_date(prefix, folder="data4/"):
@@ -188,7 +190,7 @@ def create_document(ip, ip_data):
         "ip_index_mid": ipmid,
         "ip_index_low": iplow,
         "services": services_list,
-        "country": ip_data.get("Country", "Unknown"),
+        "country": ip_data.get("Country") if len(str(ip_data.get("Country"))) == 2 else "Unknown",
         "asn": ip_data.get("ASN", "Unknown"),
         "as_name": ip_data.get("AS Name", "Unknown"),
         "timestamp": timestamp,
@@ -235,8 +237,7 @@ def is_valid_bson_document(doc, max_size=16 * 1024 * 1024):
 def ensure_ip_index(collection):
     """
     确保 ip 字段有索引，用于加速 upsert 的匹配条件。
-    这里默认创建普通索引，避免历史数据中存在重复 ip 时 unique 索引创建失败。
-    如果你确认集合中 ip 唯一，可手动在 MongoDB 中改建 unique 索引。
+    这里保持原脚本的普通索引策略，避免历史重复 IP 导致 unique 索引创建失败。
     """
     try:
         collection.create_index("ip", background=True)
@@ -245,13 +246,32 @@ def ensure_ip_index(collection):
         print(f"⚠️ 创建 ip 索引失败，但不影响继续执行 upsert: {e}")
 
 
+def ensure_retention_index(collection):
+    """
+    为容量清洗建立 (country, timestamp) 复合索引。
+
+    清洗条件固定为 country=Unknown，并按 timestamp 升序删除最早资产；
+    该索引可以避免在千万级集合上反复全表扫描和排序。
+    """
+    try:
+        collection.create_index(
+            [("country", 1), ("timestamp", 1)],
+            name="country_timestamp_retention_idx",
+            background=True,
+        )
+        print("✅ 已确认/创建容量清洗索引: (country, timestamp)")
+    except OperationFailure as e:
+        print(f"⚠️ 创建容量清洗索引失败: {e}")
+        raise
+
+
 def batch_upsert_to_mongo(collection, data_batch):
     """
     批量按 ip 更新/插入。
     与 latest JSON 的合并语义保持一致：同一 IP 使用新文档整体覆盖旧文档。
     """
     if not data_batch:
-        return
+        return {"matched": 0, "modified": 0, "upserted": 0}
 
     operations = []
     for doc in data_batch:
@@ -267,37 +287,156 @@ def batch_upsert_to_mongo(collection, data_batch):
         )
 
     if not operations:
-        return
+        return {"matched": 0, "modified": 0, "upserted": 0}
 
     try:
         result = collection.bulk_write(operations, ordered=False)
+        upserted_count = len(result.upserted_ids)
         print(
             "批量 upsert 完成: "
             f"matched={result.matched_count}, "
             f"modified={result.modified_count}, "
-            f"upserted={len(result.upserted_ids)}"
+            f"upserted={upserted_count}"
         )
+        return {
+            "matched": result.matched_count,
+            "modified": result.modified_count,
+            "upserted": upserted_count,
+        }
     except BulkWriteError as bwe:
         print(f"批量 upsert 部分失败: {bwe.details}")
         raise
 
 
-def process_large_json_file(file_path, db, collection_name, batch_size=1000):
+def trim_old_unknown_assets(
+    collection,
+    delete_count,
+    delete_batch_size=TRIM_DELETE_BATCH_SIZE,
+):
+    """
+    删除指定数量的旧 Unknown IPv4 资产。
+
+    删除规则：
+    1. 只删除 country == "Unknown"；
+    2. timestamp 升序，优先删除时间戳最早的数据；
+    3. timestamp 缺失/None 的记录在升序排序中会靠前，因此也会优先删除；
+    4. 每批最多删除 TRIM_DELETE_BATCH_SIZE 条，避免一次加载过多 _id。
+    """
+    if delete_count <= 0:
+        return 0
+
+    deleted_total = 0
+    print(f"🧹 集合超限，需要删除 {delete_count:,} 条旧 Unknown IPv4 资产")
+
+    while deleted_total < delete_count:
+        current_batch_size = min(
+            delete_batch_size,
+            delete_count - deleted_total,
+        )
+
+        old_docs = list(
+            collection.find(
+                {"country": UNKNOWN_COUNTRY},
+                {"_id": 1},
+            )
+            .sort([("timestamp", 1), ("_id", 1)])
+            .limit(current_batch_size)
+        )
+
+        if not old_docs:
+            break
+
+        ids = [doc["_id"] for doc in old_docs]
+        result = collection.delete_many({"_id": {"$in": ids}})
+        deleted_total += result.deleted_count
+
+        print(
+            f"  已删除 {deleted_total:,}/{delete_count:,} 条 "
+            f"country={UNKNOWN_COUNTRY} 的旧 IPv4 资产"
+        )
+
+        if result.deleted_count == 0:
+            break
+
+    if deleted_total < delete_count:
+        print(
+            f"⚠️ Unknown 资产不足：计划删除 {delete_count:,} 条，"
+            f"实际仅删除 {deleted_total:,} 条。"
+            "按照规则不会删除其他 country 的资产。"
+        )
+
+    return deleted_total
+
+
+def enforce_collection_limit(
+    collection,
+    max_documents=MAX_COLLECTION_SIZE,
+):
+    """
+    在所有增量 upsert 完成之后统一检查并执行容量限制。
+    返回最终精确文档数量。
+    """
+    before_cleanup_count = collection.count_documents({})
+    print(f"📊 清洗前集合总文档数: {before_cleanup_count:,}")
+
+    if before_cleanup_count <= max_documents:
+        print(
+            f"✅ 当前集合未超过 {max_documents:,} 条，"
+            "无需执行容量清洗"
+        )
+        return before_cleanup_count
+
+    excess = before_cleanup_count - max_documents
+    print(
+        f"🧹 当前超过上限 {excess:,} 条，"
+        f"开始删除 timestamp 最早的 country={UNKNOWN_COUNTRY} 资产"
+    )
+
+    deleted = trim_old_unknown_assets(collection, excess)
+    final_count = collection.count_documents({})
+
+    print(
+        f"🧹 清洗完成: 计划删除={excess:,}，"
+        f"实际删除={deleted:,}，清洗后={final_count:,}"
+    )
+
+    if final_count > max_documents:
+        remaining = final_count - max_documents
+        raise RuntimeError(
+            f"容量清洗未达到目标：当前仍有 {final_count:,} 条，"
+            f"超过上限 {remaining:,} 条。"
+            f"原因是可删除的 country={UNKNOWN_COUNTRY} 资产不足；"
+            "按照当前规则不会删除其他 country 的资产。"
+        )
+
+    return final_count
+
+
+def process_large_json_file(file_path, db, collection_name, batch_size=BATCH_SIZE):
     """
     增量处理 JSON Lines 文件，并按 ip upsert 到 MongoDB 原集合。
-    不创建临时集合，不 drop 原集合，因此不会导致索引重建。
+
+    流程：
+    1. 完成整个增量文件的全部 upsert；
+    2. 插入过程中不做容量清洗；
+    3. 全部 upsert 完成后精确统计集合数量；
+    4. 若超过 10,000,000，只删除 country=Unknown 且 timestamp 最早的资产；
+    5. 清洗后再次精确统计，确保集合不超过 10,000,000。
     """
     if not file_path or not os.path.exists(file_path):
         raise FileNotFoundError(f"输入文件不存在: {file_path}")
 
     collection = db[collection_name]
     ensure_ip_index(collection)
+    # 这里只检查/创建索引，不在程序启动时执行删除。
+    ensure_retention_index(collection)
 
     total = 0
     skipped = 0
     batch = []
 
     try:
+        # Step 1: 先完成全部增量 upsert
         with open(file_path, "r", encoding="utf-8") as file:
             for i, line in enumerate(file, 1):
                 if not line.strip():
@@ -339,16 +478,29 @@ def process_large_json_file(file_path, db, collection_name, batch_size=1000):
             if batch:
                 batch_upsert_to_mongo(collection, batch)
 
-        print(
-            f"✅ 增量更新完成: 数据库 `{db.name}`，集合 `{collection_name}`，"
-            f"本次有效文档数: {total}，跳过: {skipped}，"
-            f"当前总文档数: {collection.count_documents({})}"
+        print("✅ 本次 IPv4 增量文件全部 upsert 完成，开始统一容量检查")
+
+        # Step 2: 所有插入结束后统一清洗
+        final_count = enforce_collection_limit(
+            collection,
+            max_documents=MAX_COLLECTION_SIZE,
         )
 
-    except Exception as e:
-        print(f"❌ 数据更新失败: {str(e)}")
-        raise
+        print(
+            f"✅ IPv4 MongoDB 增量更新及容量清洗完成: 数据库 `{db.name}`，"
+            f"集合 `{collection_name}`，本次有效文档数: {total}，"
+            f"跳过: {skipped}，最终集合总文档数: {final_count:,}"
+        )
 
+        return {
+            "total": total,
+            "skipped": skipped,
+            "final_count": final_count,
+        }
+
+    except Exception as e:
+        print(f"❌ IPv4 数据更新/容量清洗失败: {str(e)}")
+        raise
 
 def load_country_dict(path=COUNTRY_FILE):
     with open(path, "r", encoding="utf-8") as f:
@@ -482,19 +634,20 @@ def main():
     try:
         db = client[DB_NAME]
 
-        # 1. 先使用 closest_banner_file 增量 upsert 到 MongoDB。
-        #    不再先 merge latest JSON，也不再导入全集，因此避免重复全量更新。
+        # 1. 先完成 closest_banner_file 的全部增量 upsert。
+        #    全部插入完成后，process_large_json_file 内部统一执行 1000 万容量清洗。
         process_large_json_file(
             file_path=closest_banner_file,
             db=db,
             collection_name=COLLECTION_NAME,
+            batch_size=BATCH_SIZE,
         )
 
-        # 2. MongoDB 更新成功后，再更新本地 latest JSON 备份。
+        # 2. MongoDB 更新和容量清洗成功后，再更新本地 latest JSON 备份。
         #    该步骤只维护 data4/Hassets4_latest.json，不再用于数据库导入。
         merge_json_files_to_latest(LATEST_JSON_FILE, closest_banner_file)
 
-        # 3. 基于 MongoDB 当前集合重新生成前端统计 JSON。
+        # 3. 基于 MongoDB 清洗后的集合重新生成前端统计 JSON。
         countries_dict = load_country_dict(COUNTRY_FILE)
         generate_country_jsons(db, COLLECTION_NAME, countries_dict)
 
@@ -503,9 +656,6 @@ def main():
 
     finally:
         client.close()
-
-    # 4. 同步前端数据文件。
-    copy_and_replace_files(JSON_OUTPUT_FOLDER, VUE_DATA_FOLDER)
 
 
 if __name__ == "__main__":

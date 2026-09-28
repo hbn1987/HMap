@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 import psutil
 import math
 import gc
+import random
 sys.path.append(os.getcwd())
 
 from tools.Banner_extract import banner_extract_integrated, ldap_rdp_banner_extract
@@ -30,6 +31,15 @@ from tools.Favicon import fetch_favicons_in_dict
 from tools.PyRecog import Recog_process
 from tools.Org_anotation import annotate_org_and_classify
 from tools.Nuclei_summary import nuclei_summary, nuclei_targets
+
+# ===== PoC 配置参数 =====
+targets_dir = "./data4/targets"
+template_dir = "./Nuclei/nuclei-templates"
+today_str = datetime.now().strftime("%Y-%m-%d")
+summary_output = f"data4/Hhitlist4-nuclei_{today_str}.jsonl"
+max_workers = 10  # 每批最多并发 nuclei 数
+check_interval = 60  # 每60秒检查一次
+total_time_budget = 2 * 24 * 60 * 60  # 2天
 
 def find_latest_file_with_date(prefix, folder="data4/"):
     """
@@ -89,6 +99,9 @@ def scan4_ports_direct():
     now = datetime.now()
     date_string = now.strftime("%Y-%m-%d")
 
+    # 每次随机选择四分之一片中的一片：0, 1, 2, 3
+    shard_id = random.randint(0, 7)
+
     outf = f"data4/Hhitlist4-port_{date_string}"
 
     ports = (
@@ -106,8 +119,15 @@ def scan4_ports_direct():
         f"--ignore-filelist-error "
         f"-M tcp_syn "
         f"-p {ports} "
-        f"-b /etc/hmap/blacklist4.conf"
+        f"-b /etc/hmap/blacklist4.conf "
+        f"--shards=8 "
+        f"--shard={shard_id} "
+        f"--seed=42"
     )
+
+    print(f"[+] Scanning IPv4 shard {shard_id}/4")
+    print(f"[+] Output: {outf}")
+    print(f"[+] Command: {command}")
 
     os.system(command)
 
@@ -977,19 +997,19 @@ if __name__ == "__main__":
     directory = 'data4/'
     if not os.path.exists(directory):
         os.makedirs(directory)
-    # scan4()
+    ### scan4()
     
-    # step 2: port scan
-    # Hhitlist4 = find_latest_file_with_date("Hhitlist4_", directory)    
-    # port_scan(Hhitlist4)
-    scan4_ports_direct()
+    ### step 2: port scan
+    ### Hhitlist4 = find_latest_file_with_date("Hhitlist4_", directory)    
+    ### port_scan(Hhitlist4)
+    # scan4_ports_direct()
 
     # step 3: service detection
-    Hhitlist4_port = find_latest_file_with_date('Hhitlist4-port_', directory)
-    service_detection(Hhitlist4_port)
+    # Hhitlist4_port = find_latest_file_with_date('Hhitlist4-port_', directory)
+    # service_detection(Hhitlist4_port)
     Hhitlist4_service = find_latest_file_with_date('Hhitlist4-service_', directory) 
     banner_data = banner_extract_integrated(Hhitlist4_service)
-    banner_data = fetch_favicons_in_dict(banner_data)
+    ### banner_data = fetch_favicons_in_dict(banner_data)
     today = datetime.now().strftime("%Y-%m-%d")
     banner4_file = os.path.join(directory, f"Hhitlist4-banner_{today}.jsonl")
     write_banner_from_dict(banner4_file, banner_data)    
@@ -999,17 +1019,18 @@ if __name__ == "__main__":
     # step 4: OS detection
     banner4_file = find_latest_file_with_date(prefix="Hhitlist4-banner_")
     unmatched_ips = Recog_process(banner4_file)
-    nmap_os_detection(unmatched_ips)
-    all_data = _load_banner_as_dict(banner4_file)
-    merge_os_to_banner(all_data, directory)
 
-    # step 4.1: windows LDAP & RDP detection
-    # windows_devices = extract_windows_devices(all_data)
-    # print(f"{len(windows_devices)} windows devices for LDAP & RDP detection.")
-    # ldap_rdp_detection(windows_devices, all_data, directory)
-    write_banner_from_dict(banner4_file, all_data)
-    del all_data
-    gc.collect()
+    ### nmap_os_detection(unmatched_ips)
+    ### all_data = _load_banner_as_dict(banner4_file)
+    ### merge_os_to_banner(all_data, directory)
+
+    ### step 4.1: windows LDAP & RDP detection
+    ### windows_devices = extract_windows_devices(all_data)
+    ### print(f"{len(windows_devices)} windows devices for LDAP & RDP detection.")
+    ### ldap_rdp_detection(windows_devices, all_data, directory)
+    ### write_banner_from_dict(banner4_file, all_data)
+    ### del all_data
+    ### gc.collect()
 
     # step 5: infomation anotation    
     Hhitlist4_asset = find_latest_file_with_date('Hhitlist4-asset_', directory)
@@ -1030,16 +1051,6 @@ if __name__ == "__main__":
     Hhitlist4_banner = find_latest_file_with_date('Hhitlist4-banner_', directory)
     nuclei_targets(Hhitlist4_banner, directory)
 
-    # ===== 设置路径 =====
-    targets_dir = "./data4/targets"
-    template_dir = "./Nuclei/nuclei-templates"
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    summary_output = f"data4/Hhitlist4-nuclei_{today_str}.jsonl"
-
-    # ===== 配置参数 =====
-    max_workers = 10  # 每批最多并发 nuclei 数
-    check_interval = 60  # 每60秒检查一次
-    total_time_budget = 2 * 24 * 60 * 60  # 2天
     run_nuclei_batches()
     banner_data = _load_banner_as_dict(banner4_file)
     merge_poc_to_banner(banner_data, data_folder=directory)

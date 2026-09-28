@@ -53,6 +53,8 @@ sudo apt-get install -y mongodb-org
 >G. Lyon, Nmap Network Scanning, 2008.
 
 ### TGA
+>B. Hou, Z. Yang, X. Meng, X. Wang, Y. Yang, L. Hu, X. Li, and Z. Cai, “HMap: Efficient Internet-wide IPv6 Scanning with Dynamic Search,” IEEE Transactions on Network and Service Management, 2026.
+
 >B. Hou, Z. Cai, K. Wu, T. Yang, and T. Zhou, “Search in the Expanse: Towards Active and Global IPv6 Hitlists,” in INFOCOM, 2023.
 
 ### Hitlists

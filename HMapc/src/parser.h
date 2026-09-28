@@ -1,6 +1,3 @@
-#ifndef _yy_defines_h_
-#define _yy_defines_h_
-
 #define T_AND 257
 #define T_OR 258
 #define T_NUMBER 259
@@ -14,12 +11,10 @@
 #endif
 #ifndef YYSTYPE_IS_DECLARED
 #define YYSTYPE_IS_DECLARED 1
-typedef union YYSTYPE {
+typedef union {
 	int int_literal;
 	char *string_literal;
 	struct node_st *expr;
 } YYSTYPE;
 #endif /* !YYSTYPE_IS_DECLARED */
 extern YYSTYPE yylval;
-
-#endif /* _yy_defines_h_ */

@@ -20,9 +20,12 @@ LATEST_JSON_FILE = "data/Hassets_latest.json"
 BANNER_PREFIX = "Hhitlist-banner_"
 COLLECTION_NAME = "Hassets_latest"
 BATCH_SIZE = 1000
+MAX_COLLECTION_SIZE = 10_000_000
+TRIM_DELETE_BATCH_SIZE = 10_000
+UNKNOWN_COUNTRY = "Unknown"
 
 # 建议用环境变量，避免把数据库密码写死到代码里：
-MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://root:M26V2J_Wj4bYjB2WPWgGg@81.68.128.201:30000/admin")
+MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://root:m38SaBVWw9GiaGdDn6_gS@81.68.128.201:30000/admin")
 MONGODB_DB = os.getenv("MONGODB_DB", "Hassets")
 
 
@@ -212,7 +215,7 @@ def create_document(ip, ip_data):
         "ip_index_mid": ipmid,
         "ip_index_low": iplow,
         "services": services_list,
-        "country": ip_data.get("Country", "Unknown"),
+        "country": ip_data.get("Country") if len(str(ip_data.get("Country"))) == 2 else "Unknown",
         "asn": ip_data.get("ASN", "Unknown"),
         "as_name": ip_data.get("AS Name", "Unknown"),
         "timestamp": timestamp,
@@ -278,7 +281,7 @@ def ensure_indexes(collection):
 
 def batch_upsert_to_mongo(collection, data_batch):
     """
-    批量按 ip 更新/插入。
+    批量按 ip 更新/插入，并返回本批次实际新增文档数量。
 
     使用 ReplaceOne 的原因：
     - closest_banner_file 每行仍是完整 IP 记录时，MongoDB 文档应与最新 JSON 记录保持一致；
@@ -286,7 +289,7 @@ def batch_upsert_to_mongo(collection, data_batch):
     - 不 drop collection，因此不会触发索引重建。
     """
     if not data_batch:
-        return
+        return {"matched": 0, "modified": 0, "upserted": 0}
 
     operations = []
     for doc in data_batch:
@@ -303,38 +306,160 @@ def batch_upsert_to_mongo(collection, data_batch):
         )
 
     if not operations:
-        return
+        return {"matched": 0, "modified": 0, "upserted": 0}
 
     try:
         result = collection.bulk_write(operations, ordered=False)
+        upserted_count = len(result.upserted_ids)
         print(
             "批量 upsert 完成: "
             f"matched={result.matched_count}, "
             f"modified={result.modified_count}, "
-            f"upserted={len(result.upserted_ids)}"
+            f"upserted={upserted_count}"
         )
+        return {
+            "matched": result.matched_count,
+            "modified": result.modified_count,
+            "upserted": upserted_count,
+        }
     except BulkWriteError as bwe:
         print(f"❌ 批量 upsert 部分失败: {bwe.details}")
         raise
+
+
+def ensure_retention_index(collection):
+    """
+    为容量裁剪建立复合索引。
+
+    裁剪条件固定为 country=Unknown，并按 timestamp 从早到晚选择，
+    因此 (country, timestamp) 复合索引可以避免在千万级集合上反复全表排序。
+    """
+    try:
+        collection.create_index(
+            [("country", 1), ("timestamp", 1)],
+            name="country_timestamp_retention_idx",
+            background=True,
+        )
+        print("✅ retention index checked: (country, timestamp)")
+    except OperationFailure as e:
+        print(f"⚠️ 创建容量裁剪索引失败: {e}")
+        raise
+
+
+def trim_old_unknown_assets(
+    collection,
+    delete_count,
+    delete_batch_size=TRIM_DELETE_BATCH_SIZE,
+):
+    """
+    删除指定数量的旧 Unknown 资产。
+
+    删除规则：
+    1. 仅删除 country == "Unknown" 的文档；
+    2. timestamp 升序，优先删除时间戳最早的数据；
+    3. timestamp 缺失或为 None 的 Unknown 文档在 MongoDB 升序排序中会排在前面，
+       因而会优先被视作最旧/最缺乏新鲜度证据的数据删除；
+    4. 分批读取 _id + delete_many，避免一次性把大量 _id 放进内存。
+
+    返回实际删除数量。
+    """
+    if delete_count <= 0:
+        return 0
+
+    deleted_total = 0
+    print(f"🧹 集合超限，需要删除 {delete_count:,} 条旧 Unknown 资产")
+
+    while deleted_total < delete_count:
+        current_batch_size = min(delete_batch_size, delete_count - deleted_total)
+
+        old_docs = list(
+            collection.find(
+                {"country": UNKNOWN_COUNTRY},
+                {"_id": 1},
+            )
+            .sort([("timestamp", 1), ("_id", 1)])
+            .limit(current_batch_size)
+        )
+
+        if not old_docs:
+            break
+
+        ids = [doc["_id"] for doc in old_docs]
+        result = collection.delete_many({"_id": {"$in": ids}})
+        deleted_total += result.deleted_count
+
+        print(
+            f"  已删除 {deleted_total:,}/{delete_count:,} 条 "
+            f"country={UNKNOWN_COUNTRY} 的旧资产"
+        )
+
+        if result.deleted_count == 0:
+            break
+
+    if deleted_total < delete_count:
+        print(
+            f"⚠️ Unknown 资产不足：计划删除 {delete_count:,} 条，"
+            f"实际仅删除 {deleted_total:,} 条。"
+            "为遵守删除规则，没有删除其他 country 的资产。"
+        )
+
+    return deleted_total
+
+
+def enforce_collection_limit(
+    collection,
+    current_count=None,
+    max_documents=MAX_COLLECTION_SIZE,
+):
+    """
+    将集合控制在 max_documents 条以内。
+
+    current_count 可由调用方维护，避免每个 upsert 批次都执行千万级 count_documents。
+    若未传入，则执行一次精确计数。
+
+    返回裁剪后的逻辑文档数量。
+    """
+    if current_count is None:
+        current_count = collection.count_documents({})
+
+    if current_count <= max_documents:
+        return current_count
+
+    excess = current_count - max_documents
+    deleted = trim_old_unknown_assets(collection, excess)
+    return current_count - deleted
 
 
 def process_large_json_file(file_path, db, collection_name, batch_size=1000):
     """
     增量处理 JSON Lines 文件，并按 ip upsert 到原 MongoDB 集合。
 
-    不再使用 temp_collection，不再 drop 原集合，不再 rename，避免索引重建。
+    流程：
+    1. 先完成整个增量文件的所有 upsert；
+    2. 插入/更新过程中不进行任何容量清洗；
+    3. 所有 upsert 完成后，再精确统计集合文档数；
+    4. 若超过 1000 万，仅删除 country=Unknown 且 timestamp 最早的资产，
+       直到集合回到 1000 万条。
+
+    不使用 temp_collection，不 drop 原集合，不 rename，避免索引重建。
     """
     if not file_path or not os.path.exists(file_path):
         raise FileNotFoundError(f"待导入文件不存在: {file_path}")
 
     collection = db[collection_name]
-    # ensure_indexes(collection)
+
+    # 清洗阶段需要按 country + timestamp 查找最旧 Unknown 资产。
+    # 这里只检查/创建索引，不进行任何数据删除。
+    ensure_retention_index(collection)
 
     total = 0
     skipped = 0
     batch = []
 
     try:
+        # ---------------------------------------------------------
+        # Step 1: 完成所有增量 upsert，期间不进行容量清洗
+        # ---------------------------------------------------------
         with open(file_path, "r", encoding="utf-8") as file:
             for i, line in enumerate(file, 1):
                 if not line.strip():
@@ -378,16 +503,62 @@ def process_large_json_file(file_path, db, collection_name, batch_size=1000):
             if batch:
                 batch_upsert_to_mongo(collection, batch)
 
+        print("✅ 本次增量文件的所有 MongoDB upsert 已完成，开始统一容量清洗")
+
+        # ---------------------------------------------------------
+        # Step 2: 所有插入操作结束后，再统一清洗
+        # ---------------------------------------------------------
+        before_cleanup_count = collection.count_documents({})
+        print(f"📊 清洗前集合总文档数: {before_cleanup_count:,}")
+
+        if before_cleanup_count > MAX_COLLECTION_SIZE:
+            excess = before_cleanup_count - MAX_COLLECTION_SIZE
+            print(
+                f"🧹 当前超过上限 {excess:,} 条，"
+                f"开始删除 timestamp 最早的 country={UNKNOWN_COUNTRY} 资产"
+            )
+
+            deleted = trim_old_unknown_assets(collection, excess)
+
+            # 清洗完成后必须重新精确统计，不能依赖估算。
+            final_count = collection.count_documents({})
+            print(
+                f"🧹 清洗完成: 计划删除={excess:,}，"
+                f"实际删除={deleted:,}，清洗后={final_count:,}"
+            )
+
+            # 如果 Unknown 数量不足，严格按照用户指定规则无法继续删除其他国家资产。
+            # 此时直接报错，避免程序错误地声称已经保持在 1000 万。
+            if final_count > MAX_COLLECTION_SIZE:
+                remaining = final_count - MAX_COLLECTION_SIZE
+                raise RuntimeError(
+                    f"容量清洗未达到目标：当前仍有 {final_count:,} 条，"
+                    f"超过 1000 万 {remaining:,} 条。"
+                    f"原因是可删除的 country={UNKNOWN_COUNTRY} 资产数量不足；"
+                    "按照当前规则不会删除其他 country 的资产。"
+                )
+        else:
+            final_count = before_cleanup_count
+            print(
+                f"✅ 当前集合未超过 {MAX_COLLECTION_SIZE:,} 条，"
+                "无需执行容量清洗"
+            )
+
         print(
-            f"✅ MongoDB 增量更新成功: 数据库 `{db.name}`，集合 `{collection_name}`，"
-            f"本次有效文档数: {total}，跳过: {skipped}，"
-            f"当前集合总文档数: {collection.count_documents({})}"
+            f"✅ MongoDB 增量更新及容量清洗成功: 数据库 `{db.name}`，"
+            f"集合 `{collection_name}`，本次有效文档数: {total}，"
+            f"跳过: {skipped}，最终集合总文档数: {final_count:,}"
         )
-        return {"total": total, "skipped": skipped}
+        return {
+            "total": total,
+            "skipped": skipped,
+            "final_count": final_count,
+        }
 
     except Exception as e:
-        print(f"❌ MongoDB 增量更新失败: {str(e)}")
+        print(f"❌ MongoDB 增量更新/容量清洗失败: {str(e)}")
         raise
+
 
 
 # =========================
@@ -509,9 +680,9 @@ def export_dashboard_files(db, collection_name):
     export_country_jsons(db, collection_name)
     export_asn_json(db, collection_name)
 
-    src_folder = "data/jsons"
-    dest_folder = "/dabing/vue-ipv6/src/data"
-    copy_and_replace_files(src_folder, dest_folder)
+    # src_folder = "data/jsons"
+    # dest_folder = "/dabing/vue-ipv6/src/data"
+    # copy_and_replace_files(src_folder, dest_folder)
 
 
 # =========================
@@ -521,9 +692,11 @@ def main():
     """
     正确流程：
     1. 找到最近的 Hhitlist-banner_YYYY-MM-DD 文件；
-    2. 直接对 MongoDB 原集合 Hassets_latest 做增量 upsert；
-    3. MongoDB 更新成功后，再把增量文件 merge 到本地 Hassets_latest.json 作为全量备份；
-    4. 基于 MongoDB 最新集合重新导出前端统计 JSON。
+    2. 直接对 MongoDB 原集合 Hassets_latest 完成本次全部增量 upsert；
+    3. 所有插入/更新操作结束后，统一检查集合数量；
+    4. 若超过 1000 万，仅删除 timestamp 最早的 Unknown 资产，直到回到 1000 万；
+    5. MongoDB 更新和清洗成功后，再把增量文件 merge 到本地 Hassets_latest.json；
+    6. 基于 MongoDB 清洗后的最新集合重新导出前端统计 JSON。
     """
     closest_banner_file = find_latest_file_with_date(prefix=BANNER_PREFIX, folder=DATA_DIR)
     if closest_banner_file is None:

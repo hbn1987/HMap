@@ -1,44 +1,44 @@
 {
   "data": [
     {
+      "name": "AS132525-HeiLongJiang Mobile Communication Company Limited",
+      "value": 424.56
+    },
+    {
       "name": "AS16276-OVH SAS",
-      "value": 291.89
+      "value": 330.19
+    },
+    {
+      "name": "AS8708-RCS & RDS",
+      "value": 236.36
     },
     {
       "name": "AS12824-home.pl S.A.",
-      "value": 247.39
+      "value": 230.61
+    },
+    {
+      "name": "AS57269-Digi Spain Telecom S.l.u.",
+      "value": 162.0
     },
     {
       "name": "AS20940-Akamai International B.V.",
-      "value": 155.78
+      "value": 160.11
     },
     {
-      "name": "AS132525-HeiLongJiang Mobile Communication Company Limited",
-      "value": 127.89
+      "name": "AS9808-China Mobile Communications Group Co. Ltd.",
+      "value": 150.11
     },
     {
       "name": "AS18779-EGIHOSTING",
-      "value": 121.52
+      "value": 120.95
     },
     {
       "name": "AS61317-Digital Energy Technologies Ltd.",
-      "value": 117.5
+      "value": 115.83
     },
     {
       "name": "AS14061-DIGITALOCEAN-ASN",
-      "value": 97.9
-    },
-    {
-      "name": "AS60262-Panq B.V.",
-      "value": 96.81
-    },
-    {
-      "name": "AS63949-Linode, LLC",
-      "value": 65.75
-    },
-    {
-      "name": "AS212144-Trafficforce",
-      "value": 65.31
+      "value": 111.76
     }
   ],
   "unit": "K"
