@@ -1,0 +1,115 @@
+framework,target,domain,port,scheme,method,path,source,source_status,priority
+vLLM,168.138.195.227,,8036,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+vLLM,185.136.162.121,,8020,http,POST,/v1/embeddings,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+llama.cpp,49.13.169.209,,8080,http,GET,/health,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+llama.cpp,20.163.232.116,,8080,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+GPT4All,159.223.194.89,,5001,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+GPT4All,50.39.235.57,,5001,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+Llamafile,176.10.127.176,,8080,http,GET,/v1/models,data_collection/test_output/Llamafile_output.txt,200,1
+Llamafile,129.159.132.119,,8080,http,GET,/v1/models,data_collection/test_output/Llamafile_output.txt,200,2
+Ollama,172.104.178.137,,3016,http,GET,/api/tags,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+Ollama,47.128.145.130,,10225,http,GET,/api/tags,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+Ollama,66.175.209.243,,3138,http,GET,/api/version,step3_risk_analysis/step3_2_clean/valid_json_summary.csv,valid_json,3
+Ollama,39.162.11.137,,11434,http,GET,/api/tags,step2_api_responsiveness/step2_4_all/results_all.csv,200,4
+Ollama,45.33.245.225,,11434,http,GET,/api/tags,step2_api_responsiveness/step2_4_all/results_all.csv,200,5
+Ollama,185.175.47.20,,11434,http,GET,/api/tags,step2_api_responsiveness/step2_4_all/results_all.csv,200,6
+Ollama,220.235.65.53,,11434,http,GET,/api/tags,step3_risk_analysis/step3_3_ollama/ollama_urls.txt,url_list,7
+Ollama,52.64.199.33,,11434,http,GET,/api/tags,step3_risk_analysis/step3_3_ollama/ollama_urls.txt,url_list,8
+Ollama,20.5.154.19,,11434,http,GET,/api/tags,step3_risk_analysis/step3_3_ollama/ollama_urls.txt,url_list,9
+Ollama,202.92.214.37,,11434,http,GET,/api/tags,step3_risk_analysis/step3_3_ollama/ollama_urls.txt,url_list,10
+Ollama,110.144.145.197,,11434,http,GET,/api/tags,step3_risk_analysis/step3_3_ollama/ollama_urls.txt,url_list,11
+Ollama,172.235.51.179,,11434,http,GET,/api/tags,step3_risk_analysis/step3_3_ollama/ollama_urls.txt,url_list,12
+AnythingLLM,54.183.143.125,areaten.useanything.com,443,https,GET,/,data_collection/data/AnythingLLM.xlsx,title_fingerprint,1
+AnythingLLM,54.193.62.219,denkedigital.useanything.com,443,https,GET,/,data_collection/data/AnythingLLM.xlsx,title_fingerprint,2
+Ray Serve,49.232.173.211,,8001,http,GET,/api/serve/applications/,step2_api_responsiveness/step2_4_all/results_all.csv,500,1
+Ray Serve,3.128.161.3,,5000,http,GET,/api/serve/applications/,step2_api_responsiveness/step2_4_all/results_all.csv,500,2
+Open WebUI,78.46.41.50,,3000,http,GET,/api/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+Open WebUI,58.39.239.58,,3000,http,GET,/api/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+Jan,109.133.66.104,,8850,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+Jan,164.92.135.37,,8080,http,POST,/v1/chat/completions,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+NextChat,167.71.2.105,,8080,http,GET,/api/models,data_collection/test_output/NextChat_output.txt,200,1
+NextChat,chatgpt.zonglu.top,chatgpt.zonglu.top,443,https,GET,/,data_collection/data/NextChat.xlsx,title_fingerprint,2
+ComfyUI,36.133.228.126,,8188,http,GET,/system_stats,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+ComfyUI,222.128.126.48,,8189,http,GET,/history,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+Gradio,8.154.21.55,,8007,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,1
+Gradio,15.235.47.24,,8088,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,2
+Text Generation Web UI,104.168.122.166,,8080,http,GET,/v1/internal/model/list,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+Jupyter Notebook,101.89.155.234,,8888,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,1
+Jupyter Notebook,182.92.114.78,,8888,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,2
+FastAPI / Swagger UI,47.109.53.77,,8080,http,GET,/items,data_collection/test_output/FastAPI_output.txt,200,1
+FastAPI / Swagger UI,8.155.162.14,,9999,http,GET,/items,data_collection/test_output/FastAPI_output.txt,200,2
+vLLM,144.24.79.10,,3210,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,3
+vLLM,150.158.131.50,,8084,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,4
+vLLM,20.191.144.66,,9001,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,5
+vLLM,139.180.132.63,,9090,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,6
+vLLM,103.72.97.228,,32768,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,7
+vLLM,3.209.67.229,,8080,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,8
+llama.cpp,217.77.6.127,,8090,http,GET,/health,step2_api_responsiveness/step2_4_all/results_all.csv,200,3
+llama.cpp,54.244.40.131,,8201,http,GET,/health,step2_api_responsiveness/step2_4_all/results_all.csv,200,4
+llama.cpp,154.53.56.112,,8090,http,GET,/health,step2_api_responsiveness/step2_4_all/results_all.csv,200,5
+llama.cpp,82.29.162.62,,8090,http,GET,/health,step2_api_responsiveness/step2_4_all/results_all.csv,200,6
+llama.cpp,167.71.198.143,,8090,http,GET,/health,step2_api_responsiveness/step2_4_all/results_all.csv,200,7
+llama.cpp,144.76.56.210,,7777,http,GET,/health,step2_api_responsiveness/step2_4_all/results_all.csv,200,8
+GPT4All,73.73.231.190,,5001,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,3
+GPT4All,47.223.225.187,,5002,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,4
+GPT4All,92.222.135.228,,8000,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,5
+GPT4All,15.206.187.56,,5000,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,6
+GPT4All,73.230.221.193,,5001,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,7
+GPT4All,51.195.42.24,,5001,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,8
+Llamafile,66.94.125.133,,8090,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,3
+Llamafile,2.56.99.109,,8090,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,4
+Llamafile,144.91.105.18,,8090,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,5
+Llamafile,149.102.153.156,,8090,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,6
+Llamafile,85.239.237.152,,8090,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,7
+Llamafile,94.72.117.207,,8090,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,200,8
+Ray Serve,46.101.14.70,,8003,http,GET,/api/serve/applications/,step2_api_responsiveness/step2_4_all/results_all.csv,500,3
+Ray Serve,52.87.50.157,,5002,http,GET,/api/serve/applications/,step2_api_responsiveness/step2_4_all/results_all.csv,500,4
+Ray Serve,15.222.93.18,,80,http,GET,/api/serve/applications/,data_collection/data/Ray serve.xlsx,uvicorn_fingerprint,5
+Ray Serve,15.156.145.28,,80,http,GET,/api/serve/applications/,data_collection/data/Ray serve.xlsx,uvicorn_fingerprint,6
+Open WebUI,223.94.48.100,o.epkp.cn,443,https,GET,/,data_collection/data/Open web UI.xlsx,title_fingerprint,3
+Open WebUI,61.130.103.126,ai.lansen.com.cn,443,https,GET,/,data_collection/data/Open web UI.xlsx,title_fingerprint,4
+Open WebUI,123.249.38.240,chat.grayxu.cn,443,https,GET,/,data_collection/data/Open web UI.xlsx,title_fingerprint,5
+Open WebUI,59.148.141.127,,443,https,GET,/,data_collection/data/Open web UI.xlsx,title_fingerprint,6
+Open WebUI,106.54.44.112,021.supersonic-ai.com,443,https,GET,/,data_collection/data/Open web UI.xlsx,title_fingerprint,7
+ComfyUI,207.246.87.147,,8188,http,GET,/system_stats,step2_api_responsiveness/step2_4_all/results_all.csv,200,3
+ComfyUI,111.12.146.23,,8087,http,GET,/system_stats,step2_api_responsiveness/step2_4_all/results_all.csv,200,4
+ComfyUI,118.193.96.214,,7002,http,GET,/system_stats,step2_api_responsiveness/step2_4_all/results_all.csv,200,5
+ComfyUI,116.177.238.103,,5001,http,GET,/system_stats,step2_api_responsiveness/step2_4_all/results_all.csv,200,6
+ComfyUI,36.103.199.247,,9080,http,GET,/system_stats,step2_api_responsiveness/step2_4_all/results_all.csv,200,7
+ComfyUI,34.70.121.100,,8188,http,GET,/system_stats,step2_api_responsiveness/step2_4_all/results_all.csv,200,8
+Gradio,221.204.53.134,,8300,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,3
+Gradio,47.112.116.201,,8186,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,4
+Gradio,164.125.252.182,,8002,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,5
+Gradio,106.55.219.12,,30000,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,6
+Gradio,103.150.181.23,,81,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,7
+Gradio,222.212.94.19,,8910,http,GET,/config,data_collection/test_output/Gradio_output.txt,200,8
+Jupyter Notebook,54.223.212.188,,8890,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,3
+Jupyter Notebook,101.227.64.243,,8890,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,4
+Jupyter Notebook,121.5.114.4,,8888,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,5
+Jupyter Notebook,220.130.138.253,,7025,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,6
+Jupyter Notebook,62.68.146.157,,8888,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,7
+Jupyter Notebook,188.93.149.175,,80,http,GET,/api,step2_api_responsiveness/step2_4_all/results_all.csv,200,8
+FastAPI / Swagger UI,34.88.213.176,,8000,http,GET,/docs,data_collection/data/FastAPI.xlsx,title_fingerprint,3
+FastAPI / Swagger UI,141.138.138.123,,8000,http,GET,/docs,data_collection/data/FastAPI.xlsx,title_fingerprint,4
+FastAPI / Swagger UI,116.203.30.181,,8000,http,GET,/docs,data_collection/data/FastAPI.xlsx,title_fingerprint,5
+FastAPI / Swagger UI,180.76.118.122,,8000,http,GET,/docs,data_collection/data/FastAPI.xlsx,title_fingerprint,6
+FastAPI / Swagger UI,119.45.26.187,,8000,http,GET,/docs,data_collection/data/FastAPI.xlsx,title_fingerprint,7
+FastAPI / Swagger UI,1.13.128.16,,8000,http,GET,/docs,data_collection/data/FastAPI.xlsx,title_fingerprint,8
+llama.cpp,20.163.236.220,,8080,http,GET,/,data_collection/data/llamacpp.xlsx,title_fingerprint,9
+llama.cpp,52.234.248.170,,8080,http,GET,/,data_collection/data/llamacpp.xlsx,title_fingerprint,10
+llama.cpp,20.163.236.234,,8080,http,GET,/,data_collection/data/llamacpp.xlsx,title_fingerprint,11
+llama.cpp,172.178.15.166,,8080,http,GET,/,data_collection/data/llamacpp.xlsx,title_fingerprint,12
+GPT4All,91.89.196.44,,8080,http,GET,/,data_collection/data/GPT4All.xlsx,title_fingerprint,9
+ComfyUI,222.95.195.12,,8188,http,GET,/,data_collection/data/ComfyUI.xlsx,title_fingerprint,9
+ComfyUI,13.233.68.143,visual-creation.troak.club,443,https,GET,/,data_collection/data/ComfyUI.xlsx,title_fingerprint,10
+ComfyUI,43.155.98.142,efbfbd.top,443,https,GET,/,data_collection/data/ComfyUI.xlsx,title_fingerprint,11
+ComfyUI,81.69.198.88,yuan.o2vr.net,443,https,GET,/,data_collection/data/ComfyUI.xlsx,title_fingerprint,12
+Jan,152.53.49.200,,8000,http,GET,/v1/files,step2_api_responsiveness/step2_4_all/results_all.csv,200,3
+Jan,164.92.135.37,,8080,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,openai_compatible_host,4
+Jan,78.80.146.85,,8008,http,GET,/v1/models,step2_api_responsiveness/step2_4_all/results_all.csv,openai_compatible_host,5
+NextChat,47.115.46.187,,3000,http,GET,/,data_collection/data/NextChat.xlsx,title_fingerprint,3
+NextChat,49.235.190.58,,3000,http,GET,/,data_collection/data/NextChat.xlsx,title_fingerprint,4
+NextChat,117.72.35.73,,80,http,GET,/,data_collection/data/NextChat.xlsx,title_fingerprint,5
+NextChat,59.52.178.118,,3000,http,GET,/,data_collection/data/NextChat.xlsx,title_fingerprint,6
+Text Generation Web UI,88.11.67.118,sriegaservicios.duckdns.org,443,https,GET,/,data_collection/data/Text generation web UI.xlsx,title_fingerprint,2
+Text Generation Web UI,94.41.244.46,apitts.demo-oktema.ru,443,https,GET,/,data_collection/data/Text generation web UI.xlsx,title_fingerprint,3

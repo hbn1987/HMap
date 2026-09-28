@@ -1,0 +1,334 @@
+[
+  {
+    "framework": "AnythingLLM",
+    "attempts": 2,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": true,
+    "scanner_fingerprint_reasons": [
+      "AnythingLLM title/body marker"
+    ],
+    "signature_confirmed": true,
+    "signature_reasons": [
+      "AnythingLLM title/body marker"
+    ],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 54.183.143.125:443: i/o timeout"
+    ]
+  },
+  {
+    "framework": "ComfyUI",
+    "attempts": 12,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 111.12.146.23:8087: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 116.177.238.103:5001: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 118.193.96.214:7002: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 13.233.68.143:443: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 207.246.87.147:8188: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 222.128.126.48:8189: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 222.95.195.12:8188: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 34.70.121.100:8188: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 36.103.199.247:9080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 36.133.228.126:8188: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 43.155.98.142:443: i/o timeout"
+    ]
+  },
+  {
+    "framework": "FastAPI / Swagger UI",
+    "attempts": 6,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": true,
+    "scanner_fingerprint_reasons": [
+      "FastAPI OpenAPI/Swagger marker"
+    ],
+    "signature_confirmed": true,
+    "signature_reasons": [
+      "FastAPI OpenAPI/Swagger marker"
+    ],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200,
+      302
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 141.138.138.123:8000: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 34.88.213.176:8000: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 47.109.53.77:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 8.155.162.14:9999: i/o timeout"
+    ]
+  },
+  {
+    "framework": "GPT4All",
+    "attempts": 9,
+    "current_match": false,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": false,
+    "http_response": false,
+    "statuses": [],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 15.206.187.56:5000: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 159.223.194.89:5001: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 47.223.225.187:5002: connect: no route to host",
+      "no configured LLM ports open: dial context failed: dial tcp 50.39.235.57:5001: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 51.195.42.24:5001: connect: no route to host",
+      "no configured LLM ports open: dial context failed: dial tcp 73.230.221.193:5001: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 73.73.231.190:5001: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 91.89.196.44:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 92.222.135.228:8000: i/o timeout"
+    ]
+  },
+  {
+    "framework": "Gradio",
+    "attempts": 3,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": true,
+    "scanner_fingerprint_reasons": [
+      "Gradio config JSON fields"
+    ],
+    "signature_confirmed": true,
+    "signature_reasons": [
+      "Gradio config JSON fields"
+    ],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 15.235.47.24:8088: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 8.154.21.55:8007: i/o timeout"
+    ]
+  },
+  {
+    "framework": "Jan",
+    "attempts": 5,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 152.53.49.200:8000: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 164.92.135.37:8080: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 78.80.146.85:8008: i/o timeout"
+    ]
+  },
+  {
+    "framework": "Jupyter Notebook",
+    "attempts": 4,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": true,
+    "scanner_fingerprint_reasons": [
+      "Jupyter /api JSON version field"
+    ],
+    "signature_confirmed": true,
+    "signature_reasons": [
+      "Jupyter /api JSON version field"
+    ],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 101.89.155.234:8888: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 182.92.114.78:8888: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 54.223.212.188:8890: i/o timeout"
+    ]
+  },
+  {
+    "framework": "Llamafile",
+    "attempts": 8,
+    "current_match": false,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": false,
+    "http_response": false,
+    "statuses": [],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 129.159.132.119:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 144.91.105.18:8090: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 149.102.153.156:8090: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 176.10.127.176:8080: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 2.56.99.109:8090: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 66.94.125.133:8090: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 85.239.237.152:8090: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 94.72.117.207:8090: i/o timeout"
+    ]
+  },
+  {
+    "framework": "NextChat",
+    "attempts": 6,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 47.115.46.187:3000: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 49.235.190.58:3000: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 59.52.178.118:3000: i/o timeout",
+      "zgrab2 produced no JSON output"
+    ]
+  },
+  {
+    "framework": "Ollama",
+    "attempts": 1,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": true,
+    "scanner_fingerprint_reasons": [
+      "Ollama /api/tags JSON models field"
+    ],
+    "signature_confirmed": true,
+    "signature_reasons": [
+      "Ollama /api/tags JSON models field"
+    ],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": []
+  },
+  {
+    "framework": "Open WebUI",
+    "attempts": 3,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": true,
+    "scanner_fingerprint_reasons": [
+      "Open WebUI title/body marker"
+    ],
+    "signature_confirmed": true,
+    "signature_reasons": [
+      "Open WebUI title/body marker"
+    ],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 58.39.239.58:3000: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 78.46.41.50:3000: i/o timeout"
+    ]
+  },
+  {
+    "framework": "Ray Serve",
+    "attempts": 4,
+    "current_match": false,
+    "scanner_fingerprint_confirmed": true,
+    "scanner_fingerprint_reasons": [
+      "Ray Serve response/trace marker"
+    ],
+    "signature_confirmed": true,
+    "signature_reasons": [
+      "Ray Serve response/trace marker"
+    ],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      500
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 3.128.161.3:5000: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 46.101.14.70:8003: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 49.232.173.211:8001: connect: connection refused"
+    ]
+  },
+  {
+    "framework": "Text Generation Web UI",
+    "attempts": 3,
+    "current_match": true,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": true,
+    "http_response": true,
+    "statuses": [
+      200,
+      401
+    ],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 88.11.67.118:443: i/o timeout"
+    ]
+  },
+  {
+    "framework": "llama.cpp",
+    "attempts": 12,
+    "current_match": false,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": false,
+    "http_response": false,
+    "statuses": [],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 144.76.56.210:7777: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 154.53.56.112:8090: connect: no route to host",
+      "no configured LLM ports open: dial context failed: dial tcp 167.71.198.143:8090: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 172.178.15.166:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 20.163.232.116:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 20.163.236.220:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 20.163.236.234:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 217.77.6.127:8090: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 49.13.169.209:8080: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 52.234.248.170:8080: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 54.244.40.131:8201: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 82.29.162.62:8090: i/o timeout"
+    ]
+  },
+  {
+    "framework": "vLLM",
+    "attempts": 8,
+    "current_match": false,
+    "scanner_fingerprint_confirmed": false,
+    "scanner_fingerprint_reasons": [],
+    "signature_confirmed": false,
+    "signature_reasons": [],
+    "tcp_open": false,
+    "http_response": false,
+    "statuses": [],
+    "errors": [
+      "no configured LLM ports open: dial context failed: dial tcp 103.72.97.228:32768: connect: connection refused",
+      "no configured LLM ports open: dial context failed: dial tcp 139.180.132.63:9090: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 144.24.79.10:3210: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 150.158.131.50:8084: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 168.138.195.227:8036: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 185.136.162.121:8020: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 20.191.144.66:9001: i/o timeout",
+      "no configured LLM ports open: dial context failed: dial tcp 3.209.67.229:8080: i/o timeout"
+    ]
+  }
+]
