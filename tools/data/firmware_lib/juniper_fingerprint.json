@@ -1,0 +1,454 @@
+{
+  "description": "Juniper J-Web fingerprint database — multi-file SHA256 → Junos version mapping",
+  "generated": "2026-05-30",
+  "version_count": 48,
+  "unique_groups": 26,
+  "max_collision": 5,
+  "files": {
+    "login.css": {
+      "path": "/assets/css/login.css",
+      "description": "Primary fingerprint — coarse version grouping, always accessible"
+    },
+    "global_config.js": {
+      "path": "/assets/js/conf/global_config.js",
+      "description": "Secondary — baseUrl contains jweb-srx version string, refines CSS groups"
+    },
+    "jwebschema.js": {
+      "path": "/assets/js/conf/navigation/jwebschema.js",
+      "description": "Tertiary — navigation schema, splits 18.4/19.1 and 23.4R1/23.4R2"
+    },
+    "CacheParserWorker.js": {
+      "path": "/javascript/CacheParserWorker.js",
+      "description": "Quaternary — web worker, splits 23.4R2/24.2 and 22.2/22.3-22.4"
+    }
+  },
+  "identification_tree": {
+    "no_css": {
+      "description": "Pre-J-Web or minimal J-Web",
+      "has_gc_5c15da10": {
+        "jschema_24f68724": "18.4R3.x",
+        "jschema_afd1e2f6": "19.1R3-S1"
+      },
+      "no_gc": "15.1X49 or 20.2R1 (no web assets)"
+    },
+    "css_372c5d66": {
+      "description": "25.2Rx — no global_config.js, simplified J-Web",
+      "versions": "25.2Rx"
+    },
+    "css_3e0b0a40": {
+      "description": "19.4 ~ 20.1 family — no baseUrl",
+      "gc_621bace4": {
+        "cp_75bfaef8": "19.4R1.x",
+        "cp_d351aa7a": "19.4R2.x"
+      },
+      "gc_fbd5e784": "20.1Rx (5 sub-versions indistinguishable)"
+    },
+    "css_60f62d71": {
+      "description": "20.2Rx — no baseUrl",
+      "versions": "20.2Rx"
+    },
+    "css_9a0a1be3": {
+      "description": "20.3Rx — no baseUrl",
+      "versions": "20.3Rx"
+    },
+    "css_d8ce7d14": {
+      "description": "20.4 ~ 21.2 early family",
+      "gc_8d50cbc4": {
+        "cp_90b4878c": "20.4R1.x",
+        "cp_4554dc87": "20.4R2+"
+      },
+      "gc_f3e01b46": "21.1Rx",
+      "gc_6d669343_baseUrl_jweb-srx21.2": "21.2R1.x"
+    },
+    "css_4ead1f6d": {
+      "description": "22.1 ~ 22.4 family — all baseUrl=jweb-srx22.x",
+      "gc_1279b12b": "22.1Rx",
+      "gc_0b00b73b": {
+        "cp_70aa63e6": "22.2Rx",
+        "cp_4b035967": "22.3Rx ~ 22.4Rx"
+      }
+    },
+    "css_c6c71687": {
+      "description": "23.1 ~ 24.2 family — tight coupling",
+      "gc_67339371": "23.1Rx",
+      "gc_1030769e": "23.2Rx",
+      "gc_98415374_baseUrl_jweb-srx23.4": {
+        "jschema_02957db6": "23.4R1.x",
+        "jschema_7d524142": {
+          "cp_e0c49808": "23.4R2.x",
+          "cp_28f4f823": "24.2Rx"
+        }
+      }
+    },
+    "css_5588e8f0": {
+      "description": "24.4Rx family — baseUrl=jweb-srx24.4",
+      "cp_28f4f823": "24.4R1.x (R1.9 ~ S2.9)",
+      "cp_f3aa0f1f": "24.4R1-S3.7+"
+    }
+  },
+  "fingerprints": [
+    {
+      "css": null,
+      "gc": null,
+      "js": null,
+      "cp": null,
+      "baseUrl": null,
+      "versions": [
+        "15.1X49-D172.1",
+        "15.1X49-D220.2",
+        "20.2R1.10"
+      ],
+      "identified_as": "15.1X49 or 20.2R1 (no web assets)"
+    },
+    {
+      "css": null,
+      "gc": "5c15da10ac673ae169d15582dea9ba9ce3763db2318d529c4e2f6b0115b50a8d",
+      "js": "24f6872414a608d202e01b1634fc22646429ecb37e0bb56048525aef9762130a",
+      "cp": null,
+      "baseUrl": null,
+      "versions": [
+        "18.4R3-S1.3",
+        "18.4R3-S2",
+        "18.4R3-S4.2"
+      ],
+      "identified_as": "18.4R3.x"
+    },
+    {
+      "css": null,
+      "gc": "5c15da10ac673ae169d15582dea9ba9ce3763db2318d529c4e2f6b0115b50a8d",
+      "js": "afd1e2f6e7480e2012c7fa0728887a9054a5f34924945057bc4278ccaaef1096",
+      "cp": null,
+      "baseUrl": null,
+      "versions": [
+        "19.1R3-S1"
+      ],
+      "identified_as": "19.1R3-S1"
+    },
+    {
+      "css": "372c5d661720ef975b2db2214ef9944b45d4dc2ed592a4f897533e1db2335100",
+      "gc": null,
+      "js": null,
+      "cp": null,
+      "baseUrl": null,
+      "versions": [
+        "25.2R1.9",
+        "25.2R1-S1.4"
+      ],
+      "identified_as": "25.2Rx"
+    },
+    {
+      "css": "3e0b0a402618be10d66836e4bf174cdcae0a7b37de254d5c52a8df589135b7b8",
+      "gc": "621bace4951b05ce24b1cd2b10cf6f355233118b44bca6d8979013e0b50eab5e",
+      "js": "257e13e479a442f1e4c89330c04c9c77482d564601484eb419957a44a7ff2b20",
+      "cp": "75bfaef8b004fa9b2aaa3413b1ba6437ca6a5d4bb405f4e89ccceaad5f23276e",
+      "baseUrl": null,
+      "versions": [
+        "19.4R1-S1.2"
+      ],
+      "identified_as": "19.4R1.x"
+    },
+    {
+      "css": "3e0b0a402618be10d66836e4bf174cdcae0a7b37de254d5c52a8df589135b7b8",
+      "gc": "621bace4951b05ce24b1cd2b10cf6f355233118b44bca6d8979013e0b50eab5e",
+      "js": "257e13e479a442f1e4c89330c04c9c77482d564601484eb419957a44a7ff2b20",
+      "cp": "d351aa7a9b0c6f4245566f6ae500ed1db5492543edb2c01e5ae0acd90cdee124",
+      "baseUrl": null,
+      "versions": [
+        "19.4R2.6",
+        "19.4R2-S1.2"
+      ],
+      "identified_as": "19.4R2.x"
+    },
+    {
+      "css": "3e0b0a402618be10d66836e4bf174cdcae0a7b37de254d5c52a8df589135b7b8",
+      "gc": "fbd5e784bc61cc572016b4f298b6ea758ee6c55bbdb92ddaaa3ffc959753822d",
+      "js": "257e13e479a442f1e4c89330c04c9c77482d564601484eb419957a44a7ff2b20",
+      "cp": "20c21e99351457fcb1e2327f113fd21d3280b23a84aa2468c3679fde931e2f79",
+      "baseUrl": null,
+      "versions": [
+        "20.1R1.11",
+        "20.1R1-S1.2",
+        "20.1R1-S2",
+        "20.1R1-S3.3",
+        "20.1R1-S4.1"
+      ],
+      "identified_as": "20.1Rx (5 sub-versions indistinguishable)"
+    },
+    {
+      "css": "60f62d716b80970091012d97aba9e3dc3f3e4498b4c70e9099218d764003d0aa",
+      "gc": "6c70b57c6803fd19424aa6a2d5b26c6abad59525f7b0bf4b14a3f34ed5b15447",
+      "js": "257e13e479a442f1e4c89330c04c9c77482d564601484eb419957a44a7ff2b20",
+      "cp": "bd8ef04834473618d45f9c423403afc2d6d2df108e479356ec51ca4f6a1c4f4b",
+      "baseUrl": null,
+      "versions": [
+        "20.2R1-S1.5",
+        "20.2R1-S2.1"
+      ],
+      "identified_as": "20.2Rx"
+    },
+    {
+      "css": "9a0a1be370f72a264eaff09ef3c2e7f285f79cd45ce02aaf6d70e15e48812cf7",
+      "gc": "baf716be9c7ec24b6d75698e5eca0bc37a8c26e54fea990245a0ed6ad5d78641",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "592182e24f9dc4a92e2b223fb35525736425a35d0fc4026d44f95c1b64efdfb9",
+      "baseUrl": null,
+      "versions": [
+        "20.3R1.8"
+      ],
+      "identified_as": "20.3Rx"
+    },
+    {
+      "css": "d8ce7d14c0d2dea38e8bc4c3f5351042b9003dbdb2b4c15e12fc7496cd6944e9",
+      "gc": "8d50cbc482f54c364b0cde190bee4548a5c28914ba43e3a5852a8f0c905ba8c8",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "90b4878c3c837a0704f23b9cafd2cad24e6766d1db2ded77e8bdbfac20b3e5a7",
+      "baseUrl": null,
+      "versions": [
+        "20.4R1.12",
+        "20.4R1-S1.2"
+      ],
+      "identified_as": "20.4R1.x"
+    },
+    {
+      "css": "d8ce7d14c0d2dea38e8bc4c3f5351042b9003dbdb2b4c15e12fc7496cd6944e9",
+      "gc": "8d50cbc482f54c364b0cde190bee4548a5c28914ba43e3a5852a8f0c905ba8c8",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "4554dc87c578bd07e41187384ca7353c0a49ff24321ced88013436880c456cfa",
+      "baseUrl": null,
+      "versions": [
+        "20.4R2.7",
+        "20.4R3-S1.3",
+        "20.4R3-S2.6"
+      ],
+      "identified_as": "20.4R2+ (3 sub-versions indistinguishable)"
+    },
+    {
+      "css": "d8ce7d14c0d2dea38e8bc4c3f5351042b9003dbdb2b4c15e12fc7496cd6944e9",
+      "gc": "f3e01b4603888ff43845b79e78da25e4e7ec71b2d32fcc24bcac02abe06cd81c",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "4554dc87c578bd07e41187384ca7353c0a49ff24321ced88013436880c456cfa",
+      "baseUrl": null,
+      "versions": [
+        "21.1R1.11",
+        "21.1R1-S1.1"
+      ],
+      "identified_as": "21.1Rx"
+    },
+    {
+      "css": "d8ce7d14c0d2dea38e8bc4c3f5351042b9003dbdb2b4c15e12fc7496cd6944e9",
+      "gc": "6d669343b0f498826e7825a1bb6bbc525bc377e00d487cabc362957c4aac55f0",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "4554dc87c578bd07e41187384ca7353c0a49ff24321ced88013436880c456cfa",
+      "baseUrl": "jweb-srx21.2",
+      "versions": [
+        "21.2R1.10"
+      ],
+      "identified_as": "21.2R1.x"
+    },
+    {
+      "css": "4ead1f6d59a5e66f987f6ae15499c2be8d93fbe41daae2c80ebccc2bcaa7a312",
+      "gc": "1279b12b046e83291fe7ed246dc03ba407c81e4bb3dd2f423bc3566a06013b5e",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "739755df335bc6e526058ff97e85c5ceea6819a3a3098a6079a3959c98c4cb75",
+      "baseUrl": "jweb-srx22.1",
+      "versions": [
+        "22.1R1.10"
+      ],
+      "identified_as": "22.1Rx"
+    },
+    {
+      "css": "4ead1f6d59a5e66f987f6ae15499c2be8d93fbe41daae2c80ebccc2bcaa7a312",
+      "gc": null,
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "70aa63e63bd8d8aa126aae1d1da9ed460990cdc3d89e6047e8faaaaf30de0dac",
+      "baseUrl": "jweb-srx22.2",
+      "versions": [
+        "22.2R1.9"
+      ],
+      "identified_as": "22.2Rx",
+      "gc_prefix": "0b00b73bf6be4004",
+      "gc_invalid_original": "0b00b73bf6be4004e78b3b8853dd0ab3bb46d2339b3a2b0d6a99f39d56255c6a0"
+    },
+    {
+      "css": "4ead1f6d59a5e66f987f6ae15499c2be8d93fbe41daae2c80ebccc2bcaa7a312",
+      "gc": null,
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "4b035967ced48ce3e435a00465c3875ccd7e4c7e6b2e5707f58612c161e7a2d1",
+      "baseUrl": "jweb-srx22.2",
+      "versions": [
+        "22.3R1.11",
+        "22.4R1.10",
+        "22.4R1-S1.1"
+      ],
+      "identified_as": "22.3Rx ~ 22.4Rx (3 sub-versions indistinguishable)",
+      "gc_prefix": "0b00b73bf6be4004",
+      "gc_invalid_original": "0b00b73bf6be4004e78b3b8853dd0ab3bb46d2339b3a2b0d6a99f39d56255c6a0"
+    },
+    {
+      "css": "b4a85275320a3c073903acf28f3d12a0a564efd3202bd2913c9fdb58ea9722da",
+      "gc": "6d669343b0f498826e7825a1bb6bbc525bc377e00d487cabc362957c4aac55f0",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "0a5df00eefe5472cdaf3ed211f2ab38cad7e4e7968fae2f66d6c4388b81c74b2",
+      "baseUrl": "jweb-srx21.2",
+      "versions": [
+        "21.2R3-S3.5"
+      ],
+      "identified_as": "21.2R3.x"
+    },
+    {
+      "css": "00f2cd363938f4cf974dee8c8e8fbb372be38064138a332beae8abf6518ec82d",
+      "gc": "a0e1f921f439cd2053b20c34b14bf7d018b0ce8eaf935d0cadec4f5489b6ea9b",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "1f6a4d239b3230c06791c4df7f551f639ecd9e1b5ff5e59a2e84dbda26f75dd0",
+      "baseUrl": "jweb-srx21.4",
+      "versions": [
+        "21.4R1.12"
+      ],
+      "identified_as": "21.4Rx"
+    },
+    {
+      "css": "d72142560c2bba2976940d7f75aba039d4bcf29e4ddf351d997de48c98878ced",
+      "gc": "b6b16c05767f0faae1f85864a48aed3edb0ae97e8b3e9173d4cb91a05e4845e7",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "4554dc87c578bd07e41187384ca7353c0a49ff24321ced88013436880c456cfa",
+      "baseUrl": "jweb-srx21.3",
+      "versions": [
+        "21.3R1.9"
+      ],
+      "identified_as": "21.3Rx"
+    },
+    {
+      "css": "c6c716875c7290b6d42252f0cb48a90cd95ebe412c9fc3db35d24dc629e8685b",
+      "gc": "67339371347f39f9a1a217da4dd28d092b7e8b5e79e2dda799068f1050bcc829",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "4b035967ced48ce3e435a00465c3875ccd7e4c7e6b2e5707f58612c161e7a2d1",
+      "baseUrl": "jweb-srx23.1",
+      "versions": [
+        "23.1R1.8"
+      ],
+      "identified_as": "23.1Rx"
+    },
+    {
+      "css": "c6c716875c7290b6d42252f0cb48a90cd95ebe412c9fc3db35d24dc629e8685b",
+      "gc": "1030769e6c28729519d28dfe8f15dd7c3e7885c2ce95c345b5b577f10224b2f2",
+      "js": "1979dcf9bba1cc11fb59c047d2ac0be88bd9f6e0daddd2d6e3a1cdd4589b1eb9",
+      "cp": "d386cc684a70dfe6df2e143e51c27f2b7fac9a2e077ab2e68e1e6d53d9df2ed9",
+      "baseUrl": "jweb-srx23.2",
+      "versions": [
+        "23.2R1.13"
+      ],
+      "identified_as": "23.2Rx"
+    },
+    {
+      "css": "c6c716875c7290b6d42252f0cb48a90cd95ebe412c9fc3db35d24dc629e8685b",
+      "gc": "98415374b5c44c139c537e1af92aa000ab080a84619ec5a86df71d8114623b46",
+      "js": "02957db617413978dd472a2ce861b49b72af0a99a21a7122e41532bcb2e46ef9",
+      "cp": "e0c49808906316c9b73be793dae3640afe1cd480ad473e1caac2bf2a61b0e8ae",
+      "baseUrl": "jweb-srx23.4",
+      "versions": [
+        "23.4R1.9",
+        "23.4R1-S1.5",
+        "23.4R1-S2.4"
+      ],
+      "identified_as": "23.4R1.x (3 sub-versions indistinguishable)"
+    },
+    {
+      "css": "c6c716875c7290b6d42252f0cb48a90cd95ebe412c9fc3db35d24dc629e8685b",
+      "gc": "98415374b5c44c139c537e1af92aa000ab080a84619ec5a86df71d8114623b46",
+      "js": "7d524142a9826e32f23dcaa39322ff43c0b89ab55e80c82e30a28e7e66fac61a",
+      "cp": "e0c49808906316c9b73be793dae3640afe1cd480ad473e1caac2bf2a61b0e8ae",
+      "baseUrl": "jweb-srx23.4",
+      "versions": [
+        "23.4R2-S3.9",
+        "23.4R2-S5.5"
+      ],
+      "identified_as": "23.4R2.x"
+    },
+    {
+      "css": "c6c716875c7290b6d42252f0cb48a90cd95ebe412c9fc3db35d24dc629e8685b",
+      "gc": "98415374b5c44c139c537e1af92aa000ab080a84619ec5a86df71d8114623b46",
+      "js": "7d524142a9826e32f23dcaa39322ff43c0b89ab55e80c82e30a28e7e66fac61a",
+      "cp": null,
+      "baseUrl": "jweb-srx23.4",
+      "versions": [
+        "24.2R1.17",
+        "24.2R1-S1.10"
+      ],
+      "identified_as": "24.2Rx",
+      "cp_prefix": "28f4f8230f335f0f",
+      "cp_invalid_original": "28f4f8230f335f0fd4b95e5434f991df21e3bd5a9bc9d7f1d5bdb4f9a3e2c0e"
+    },
+    {
+      "css": "5588e8f08586e75f52f652cbd058240e4ebc31e17ddb96de0f74379d5105f977",
+      "gc": null,
+      "js": "7d524142a9826e32f23dcaa39322ff43c0b89ab55e80c82e30a28e7e66fac61a",
+      "cp": null,
+      "baseUrl": "jweb-srx24.4",
+      "versions": [
+        "24.4R1.9",
+        "24.4R1-S2.9"
+      ],
+      "identified_as": "24.4R1.x",
+      "gc_prefix": "533e8d36a1aa4b79",
+      "gc_invalid_original": "533e8d36a1aa4b79d7c1b21b3a1b3de13f5dca3e5d52e4abb0aa2282c77a768085",
+      "cp_prefix": "28f4f8230f335f0f",
+      "cp_invalid_original": "28f4f8230f335f0fd4b95e5434f991df21e3bd5a9bc9d7f1d5bdb4f9a3e2c0e"
+    },
+    {
+      "css": "5588e8f08586e75f52f652cbd058240e4ebc31e17ddb96de0f74379d5105f977",
+      "gc": null,
+      "js": "7d524142a9826e32f23dcaa39322ff43c0b89ab55e80c82e30a28e7e66fac61a",
+      "cp": "f3aa0f1faca652f5178ccfd989e3e6ef00719971bcd72d60af3af8bdfb8be2ff",
+      "baseUrl": "jweb-srx24.4",
+      "versions": [
+        "24.4R1-S3.7"
+      ],
+      "identified_as": "24.4R1-S3.7+",
+      "gc_prefix": "533e8d36a1aa4b79",
+      "gc_invalid_original": "533e8d36a1aa4b79d7c1b21b3a1b3de13f5dca3e5d52e4abb0aa2282c77a768085"
+    }
+  ],
+  "schema_version": 1,
+  "kind": "multi-resource-fingerprint",
+  "vendor": "Juniper",
+  "validation_notes": {
+    "invalid_exact_hashes_converted_to_prefixes": [
+      {
+        "index": 14,
+        "field": "gc",
+        "original_length": 65,
+        "fallback_prefix": "0b00b73bf6be4004"
+      },
+      {
+        "index": 15,
+        "field": "gc",
+        "original_length": 65,
+        "fallback_prefix": "0b00b73bf6be4004"
+      },
+      {
+        "index": 23,
+        "field": "cp",
+        "original_length": 63,
+        "fallback_prefix": "28f4f8230f335f0f"
+      },
+      {
+        "index": 24,
+        "field": "gc",
+        "original_length": 66,
+        "fallback_prefix": "533e8d36a1aa4b79"
+      },
+      {
+        "index": 24,
+        "field": "cp",
+        "original_length": 63,
+        "fallback_prefix": "28f4f8230f335f0f"
+      },
+      {
+        "index": 25,
+        "field": "gc",
+        "original_length": 66,
+        "fallback_prefix": "533e8d36a1aa4b79"
+      }
+    ]
+  }
+}

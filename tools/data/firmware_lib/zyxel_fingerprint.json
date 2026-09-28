@@ -1,0 +1,690 @@
+{
+  "meta": {
+    "description": "Zyxel ZLD firmware build timeline mapping static-resource ?v= timestamps to firmware versions",
+    "last_updated": "2026-07-06 16:11:13",
+    "total_entries": 55,
+    "coverage": "2017-11 to 2026-02",
+    "fields": {
+      "build_ts": "Build timestamp extracted from the ?v= query parameter in static-resource URLs (YYMMDD)",
+      "build_date": "Calendar date represented by build_ts (YYYY-MM-DD)",
+      "official_version": "Official or best-known Zyxel firmware version label",
+      "js_version": "Version read from ZLDCONFIG_CLOUD_HELP_VERSION in zld_product_spec.js when observed",
+      "release_date": "Official release date from release notes or security advisories",
+      "source": "Evidence source: cve_advisory | release_notes | js_verified | estimated | observed",
+      "branch": "Firmware branch: main | nebula",
+      "notes": "English evidence and interpretation notes",
+      "cve": "Associated CVE identifiers"
+    },
+    "version_lineage": "Official upgrade lineage: 4.33 -> 4.50 -> 4.55 -> 4.60 -> 4.62 -> 5.10 -> 5.20 -> 5.21 -> 5.30 -> 5.31 -> 5.32 -> 5.35 -> 5.36 -> 5.37 -> 5.38 -> 5.39 -> 5.40 -> 5.41 -> 5.42",
+    "nebula_branch": "5.00 -> 5.01 -> 5.02 is the parallel Nebula Cloud branch for USG FLEX 100/200/500/700; it later merged into the 5.30 main line.",
+    "auto_updated_from_log": true
+  },
+  "entries": [
+    {
+      "build_ts": "171123",
+      "build_date": "2017-11-23",
+      "official_version": "ZLD 4.x (pre-4.33)",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Development build predating ZLD 4.33. The js_version field is absent or formatted differently in ZLD 4.x and cannot be verified through zld_product_spec.js. The same limitation applies to the following 4.x records.",
+      "cve": []
+    },
+    {
+      "build_ts": "180319",
+      "build_date": "2018-03-19",
+      "official_version": "ZLD 4.33",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Initial factory firmware for the USG FLEX product line.",
+      "cve": []
+    },
+    {
+      "build_ts": "180320",
+      "build_date": "2018-03-20",
+      "official_version": "ZLD 4.33",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Build produced one day after 180319 and discovered through active scanning.",
+      "cve": []
+    },
+    {
+      "build_ts": "180328",
+      "build_date": "2018-03-28",
+      "official_version": "ZLD 4.33",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. The zld_product_spec.js format differs and the version could not be extracted.",
+      "cve": []
+    },
+    {
+      "build_ts": "180411",
+      "build_date": "2018-04-11",
+      "official_version": "ZLD 4.33",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. The zld_product_spec.js format differs and the version could not be extracted.",
+      "cve": []
+    },
+    {
+      "build_ts": "180710",
+      "build_date": "2018-07-10",
+      "official_version": "ZLD 4.33+",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. The zld_product_spec.js format differs and the version could not be extracted.",
+      "cve": []
+    },
+    {
+      "build_ts": "180711",
+      "build_date": "2018-07-11",
+      "official_version": "ZLD 4.33+",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Estimated to be a late ZLD 4.33 build.",
+      "cve": []
+    },
+    {
+      "build_ts": "181225",
+      "build_date": "2018-12-25",
+      "official_version": "ZLD 4.33+ (2018Q4)",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "ZLD 4.33 build from 2018 Q4.",
+      "cve": []
+    },
+    {
+      "build_ts": "190924",
+      "build_date": "2019-09-24",
+      "official_version": "ZLD 4.50",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "The official upgrade path lists 4.33 -> 4.50 -> 4.55 -> 4.60; this build date is estimated.",
+      "cve": []
+    },
+    {
+      "build_ts": "191124",
+      "build_date": "2019-11-24",
+      "official_version": "ZLD 4.60",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. This is near the affected-version starting point for CVE-2023-28771 and CVE-2022-30525.",
+      "cve": [
+        "CVE-2023-28771",
+        "CVE-2022-30525"
+      ]
+    },
+    {
+      "build_ts": "200226",
+      "build_date": "2020-02-26",
+      "official_version": "ZLD 5.10",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "First ZLD 5.x firmware for USG FLEX 100/200/500/700. The date is derived from the ?v= timestamp rather than an official release date.",
+      "cve": []
+    },
+    {
+      "build_ts": "200514",
+      "build_date": "2020-05-14",
+      "official_version": "ZLD 5.20",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Added USG FLEX 50 support and WPA3.",
+      "cve": []
+    },
+    {
+      "build_ts": "200724",
+      "build_date": "2020-07-24",
+      "official_version": "ZLD 5.20",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. Late ZLD 5.20 maintenance build.",
+      "cve": []
+    },
+    {
+      "build_ts": "210118",
+      "build_date": "2021-01-18",
+      "official_version": "ZLD 5.20",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. Late ZLD 5.20 maintenance build.",
+      "cve": []
+    },
+    {
+      "build_ts": "210119",
+      "build_date": "2021-01-19",
+      "official_version": "ZLD 5.20",
+      "js_version": null,
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. Late ZLD 5.20 maintenance build.",
+      "cve": []
+    },
+    {
+      "build_ts": "210401",
+      "build_date": "2021-04-12",
+      "official_version": "ZLD 5.00 (Nebula)",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "nebula",
+      "notes": "Parallel Nebula Cloud-managed branch for USG FLEX 100/200/500/700. It ran alongside the 5.10/5.20 main line and merged into 5.30.",
+      "cve": []
+    },
+    {
+      "build_ts": "210703",
+      "build_date": "2021-07-03",
+      "official_version": "ZLD 5.01 (Nebula)",
+      "release_date": null,
+      "source": "estimated",
+      "branch": "nebula",
+      "notes": "First update of the Nebula branch.",
+      "cve": [],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "210809",
+      "build_date": "2021-08-09",
+      "official_version": "ZLD 5.02 (Nebula)",
+      "release_date": null,
+      "source": "estimated",
+      "branch": "nebula",
+      "notes": "Final standalone Nebula release before merging into the 5.30 main line.",
+      "cve": [],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "211001",
+      "build_date": "2021-10-01",
+      "official_version": "ZLD 5.21",
+      "js_version": null,
+      "release_date": "2022-03-29",
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Merged Nebula features. release_date is derived from the CVE-2022-0342 advisory. build_ts predates release_date by about five months, indicating that the timestamp reflects a development-branch build rather than the final publication build.",
+      "cve": [
+        "CVE-2022-0342"
+      ]
+    },
+    {
+      "build_ts": "220222",
+      "build_date": "2022-02-22",
+      "official_version": "ZLD 5.21 P1",
+      "release_date": "2022-03-29",
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Fixes CVE-2022-0342, a CVSS 9.8 authentication-bypass vulnerability. Released on the same day as ZLD 5.21.",
+      "cve": [
+        "CVE-2022-0342"
+      ],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "220315",
+      "build_date": "2022-03-15",
+      "official_version": "ZLD 5.21 P1+",
+      "js_version": "5.20",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "Last observed build before publication of the CVE-2022-0342 advisory.",
+      "cve": [
+        "CVE-2022-0342"
+      ],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "220420",
+      "build_date": "2022-04-20",
+      "official_version": "ZLD 5.30 RC",
+      "js_version": "5.30",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "ZLD 5.30 release-candidate build that merged the 5.00 Nebula and 5.20 main branches.",
+      "cve": []
+    },
+    {
+      "build_ts": "220428",
+      "build_date": "2022-04-28",
+      "official_version": "ZLD 5.30",
+      "release_date": "2022-04-28",
+      "source": "cve_advisory",
+      "branch": "main",
+      "notes": "Fixes CVE-2022-30525, a CVSS 9.8 unauthenticated RCE. Zyxel silently released firmware on this date and published the advisory on May 12. build_ts equals release_date, indicating immediate publication after build.",
+      "cve": [
+        "CVE-2022-30525"
+      ],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "220601",
+      "build_date": "2022-06-01",
+      "official_version": "ZLD 5.31",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Security hardening and IPsec improvements.",
+      "cve": []
+    },
+    {
+      "build_ts": "220630",
+      "build_date": "2022-06-30",
+      "official_version": "ZLD 5.31",
+      "js_version": "5.31",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on one device.",
+      "cve": []
+    },
+    {
+      "build_ts": "221001",
+      "build_date": "2022-10-01",
+      "official_version": "ZLD 5.32",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "DNS Threat Filter、IP Reputation、Sandboxing。",
+      "cve": []
+    },
+    {
+      "build_ts": "221004",
+      "build_date": "2022-10-04",
+      "official_version": "ZLD 5.32",
+      "js_version": "5.32",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "Observed on one Internet-facing device. Late ZLD 5.32 build.",
+      "cve": []
+    },
+    {
+      "build_ts": "221223",
+      "build_date": "2022-12-23",
+      "official_version": "ZLD 5.35",
+      "js_version": "5.35",
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Automatically discovered from device logs.",
+      "cve": []
+    },
+    {
+      "build_ts": "221227",
+      "build_date": "2022-12-27",
+      "official_version": "ZLD 5.35",
+      "js_version": "5.35",
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Automatically discovered from device logs.",
+      "cve": []
+    },
+    {
+      "build_ts": "230100",
+      "build_date": "2023-01-01",
+      "official_version": "ZLD 5.35",
+      "js_version": null,
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "The build date is inferred. January 1 is likely a placeholder caused by insufficient timestamp precision. Associated with platform changes for USG FLEX 100AX/200AX/500AX/700AX.",
+      "cve": [
+        "CVE-2023-28771"
+      ]
+    },
+    {
+      "build_ts": "230328",
+      "build_date": "2023-03-28",
+      "official_version": "ZLD 5.35",
+      "js_version": "5.35",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "Follow-up build for the AX platform.",
+      "cve": [
+        "CVE-2023-28771"
+      ]
+    },
+    {
+      "build_ts": "230329",
+      "build_date": "2023-03-29",
+      "official_version": "ZLD 5.35 (Observed in Device Logs)",
+      "js_version": "5.35",
+      "release_date": null,
+      "confidence": "observed",
+      "source": "observed",
+      "branch": "main",
+      "notes": "Automatically discovered from device logs.",
+      "cve": []
+    },
+    {
+      "build_ts": "230415",
+      "build_date": "2023-04-15",
+      "official_version": "ZLD 5.36 RC",
+      "release_date": null,
+      "source": "estimated",
+      "branch": "main",
+      "notes": "Automatically discovered from device logs.",
+      "cve": []
+    },
+    {
+      "build_ts": "230425",
+      "build_date": "2023-04-25",
+      "official_version": "ZLD 5.36",
+      "js_version": null,
+      "release_date": "2023-04-25",
+      "source": "cve_advisory",
+      "branch": "main",
+      "notes": "Fixes CVE-2023-28771 (CVSS 9.8 pre-authentication RCE) and CVE-2023-27991 (CVSS 8.8). No Internet-facing device running this build was observed, possibly because it was rapidly superseded by 5.37 or skipped by users.",
+      "cve": [
+        "CVE-2023-28771",
+        "CVE-2023-27991"
+      ]
+    },
+    {
+      "build_ts": "230509",
+      "build_date": "2023-05-09",
+      "official_version": "ZLD 5.35",
+      "js_version": "5.35",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on one device. ZLD 5.36 had been released, but some devices remained on the 5.35 maintenance line.",
+      "cve": [
+        "CVE-2023-28771",
+        "CVE-2023-33009",
+        "CVE-2023-33010"
+      ]
+    },
+    {
+      "build_ts": "230513",
+      "build_date": "2023-05-13",
+      "official_version": "ZLD 5.35",
+      "js_version": "5.35",
+      "release_date": null,
+      "source": "observed",
+      "branch": "main",
+      "notes": "Automatically discovered from device logs.",
+      "cve": []
+    },
+    {
+      "build_ts": "230515",
+      "build_date": "2023-05-15",
+      "official_version": "Legacy ZyWALL/USG ZLD 4.70 (Non-USG FLEX)",
+      "js_version": "4.70",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "zywall",
+      "notes": "js_version=4.70 identifies the legacy ZyWALL/USG product line, not USG FLEX. USG FLEX devices run ZLD 5.x.",
+      "cve": []
+    },
+    {
+      "build_ts": "230524",
+      "build_date": "2023-05-24",
+      "official_version": "ZLD 5.35",
+      "js_version": "5.35",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on 10 devices across four build variants. ZLD 5.36 P2 was released the same day to fix CVE-2023-33009 and CVE-2023-33010. The 5.35 maintenance line may have received equivalent fixes without an internal version change.",
+      "cve": [
+        "CVE-2023-28771",
+        "CVE-2023-33009",
+        "CVE-2023-33010"
+      ]
+    },
+    {
+      "build_ts": "230630",
+      "build_date": "2023-06-30",
+      "official_version": "ZLD 5.37",
+      "js_version": "5.37",
+      "release_date": "2023-09-19",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on one device. Pre-release ZLD 5.37 build between the 230524 5.35 maintenance build and the 230704 formal 5.37 build.",
+      "cve": [
+        "CVE-2023-6397",
+        "CVE-2023-6401"
+      ]
+    },
+    {
+      "build_ts": "230704",
+      "build_date": "2023-07-04",
+      "official_version": "ZLD 5.37",
+      "js_version": "5.37",
+      "release_date": "2023-09-19",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on 11 devices across two build variants. Official release date: 2023-09-19. build_ts predates release by about 2.5 months, consistent with a build-test-release cycle. CVE-2023-6397 and CVE-2023-6401 affect this release.",
+      "cve": [
+        "CVE-2023-6397",
+        "CVE-2023-6401"
+      ]
+    },
+    {
+      "build_ts": "230727",
+      "build_date": "2023-07-27",
+      "official_version": "ZLD 5.37",
+      "js_version": "5.37",
+      "release_date": "2023-09-19",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on one device. Another ZLD 5.37 pre-release build from the same development period as 230704.",
+      "cve": [
+        "CVE-2023-6397",
+        "CVE-2023-6401"
+      ]
+    },
+    {
+      "build_ts": "231108",
+      "build_date": "2023-11-08",
+      "official_version": "ZLD 5.37 P1",
+      "js_version": "5.37",
+      "release_date": "2023-11-13",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on five devices. Fixes CVE-2023-37923 and CVE-2023-37924. js_version does not distinguish patch levels.",
+      "cve": [
+        "CVE-2023-37923",
+        "CVE-2023-37924"
+      ]
+    },
+    {
+      "build_ts": "240120",
+      "build_date": "2024-01-20",
+      "official_version": "ZLD 5.37 P2",
+      "js_version": "5.37",
+      "release_date": "2024-01-22",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on three devices. Fixes CVE-2024-11667, a VPN denial-of-service vulnerability.",
+      "cve": [
+        "CVE-2024-11667"
+      ]
+    },
+    {
+      "build_ts": "240328",
+      "build_date": "2024-03-28",
+      "official_version": "ZLD 5.38",
+      "js_version": "5.38",
+      "release_date": "2024-03-29",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on six devices across two build variants. Adds ADP protocol anomaly detection and DNS Content Filter improvements. js_version matches the official version.",
+      "cve": []
+    },
+    {
+      "build_ts": "240517",
+      "build_date": "2024-05-17",
+      "official_version": "ZLD 5.38",
+      "js_version": "5.38",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "Estimated late ZLD 5.38 maintenance build.",
+      "cve": []
+    },
+    {
+      "build_ts": "240822",
+      "build_date": "2024-08-22",
+      "official_version": "ZLD 5.39",
+      "js_version": "5.38",
+      "release_date": "2024-08-22",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "Version conflict: js_version reports 5.38 while the official release is 5.39. Includes a new UI framework, Sencha Cmd upgrade, and HTML5 changes, and fixes seven CVEs. ZLDCONFIG_CLOUD_HELP_VERSION appears to lag behind the published firmware version.",
+      "cve": [
+        "CVE-2024-3596",
+        "CVE-2024-6343",
+        "CVE-2024-6387",
+        "CVE-2024-7203",
+        "CVE-2024-42057",
+        "CVE-2024-11667"
+      ],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "240831",
+      "build_date": "2024-08-31",
+      "official_version": "ZLD 5.39",
+      "js_version": "5.38",
+      "release_date": null,
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "Estimated late ZLD 5.39 maintenance build.",
+      "cve": [],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "241116",
+      "build_date": "2024-11-16",
+      "official_version": "ZLD 5.39 P1",
+      "js_version": "5.38",
+      "release_date": "2024-11-16",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "Version conflict: js_version reports 5.38 while the official release is 5.39 P1. Fixes CVE-2024-40890 and CVE-2024-40891 command-injection vulnerabilities. Observed on 14 devices across three build variants.",
+      "cve": [
+        "CVE-2024-40890",
+        "CVE-2024-40891"
+      ],
+      "_conflict_flagged": true
+    },
+    {
+      "build_ts": "241118",
+      "build_date": "2024-11-18",
+      "official_version": "ZLD 5.38 (Observed in Device Logs)",
+      "js_version": "5.38",
+      "release_date": null,
+      "confidence": "observed",
+      "source": "observed",
+      "branch": "main",
+      "notes": "Automatically discovered from device logs.",
+      "cve": []
+    },
+    {
+      "build_ts": "241119",
+      "build_date": "2024-11-19",
+      "official_version": "ZLD 5.38 (Observed in Device Logs)",
+      "js_version": "5.38",
+      "release_date": null,
+      "confidence": "observed",
+      "source": "observed",
+      "branch": "main",
+      "notes": "Automatically discovered from device logs.",
+      "cve": []
+    },
+    {
+      "build_ts": "250507",
+      "build_date": "2025-05-07",
+      "official_version": "ZLD 5.40",
+      "js_version": null,
+      "release_date": "2025-05-07",
+      "source": "release_notes",
+      "branch": "main",
+      "notes": "Adds Security Best Practices GUI features, Wi-Fi 7 AP support, and IKEv2 support for iOS 18.1, and fixes CVE-2024-38476. No Internet-facing device running this build was observed.",
+      "cve": [
+        "CVE-2024-38476"
+      ]
+    },
+    {
+      "build_ts": "250926",
+      "build_date": "2025-09-26",
+      "official_version": "ZLD 5.41",
+      "js_version": "5.41",
+      "release_date": "2025-10-01",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on one device. Includes Security Best Practices UX updates and VLAN isolation fixes. build_ts predates release_date by five days, consistent with build-to-release pipeline delay.",
+      "cve": []
+    },
+    {
+      "build_ts": "260201",
+      "build_date": "2026-02-01",
+      "official_version": "ZLD 5.42",
+      "js_version": null,
+      "release_date": "2026-02-03",
+      "source": "release_notes",
+      "branch": "main",
+      "notes": "Adds Secure SD-WAN and enhanced multi-WAN capabilities.",
+      "cve": []
+    },
+    {
+      "build_ts": "260207",
+      "build_date": "2026-02-07",
+      "official_version": "ZLD 5.42",
+      "js_version": "5.42",
+      "release_date": "2026-02-03",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on one device. build_ts is later than release_date, indicating continued post-release builds.",
+      "cve": []
+    },
+    {
+      "build_ts": "260208",
+      "build_date": "2026-02-08",
+      "official_version": "ZLD 5.42",
+      "js_version": "5.42",
+      "release_date": "2026-02-03",
+      "source": "js_verified",
+      "branch": "main",
+      "notes": "js_version verified on 14 devices across five build variants. Multiple ZLD 5.42 builds were produced on the same day, likely for different hardware models.",
+      "cve": []
+    }
+  ],
+  "schema_version": "1.1",
+  "vendor": "Zyxel",
+  "kind": "firmware_timeline_fingerprint"
+}
