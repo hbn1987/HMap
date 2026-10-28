@@ -14,7 +14,7 @@ Towards Comprehensive and Efficient Internet-wide Scan in IPv6 & IPv4 Networks.
 
 *Nuclei* is a fast, template-driven vulnerability scanner that executes reusable YAML templates to detect exposures and misconfigurations across protocols (HTTP, DNS, TLS, TCP, etc.). 
 
-Access the IPv6 assets gathered by PiXiu by visiting [PiXiu](http://175.6.54.250:8066/)
+Access the IPv6 assets gathered by PiXiu by visiting [PiXiu](https://pxmapping.cn/)
 
 ## Installation
 
@@ -34,8 +34,22 @@ sudo apt-get install -y mongodb-org
 ## Usage
 
 ```shell
-./runner.sh
+bash runner_all.sh -s hmap6
 ```
+
+## LLM Scanning
+
+LLM 扫描、资产识别和PoC检测可通过统一入口执行，并串联数据库导入：
+
+    bash runner_all.sh -s llm6 
+    bash runner_all.sh -s llm4 --part 1
+
+## Embodied Intelligence Scanning
+
+机器人扫描已接入现有HMap调度和资产入库流程：
+
+    bash runner_all.sh -s robot6 
+    bash runner_all.sh -s robot4 --part 1 
 
 ## Reference
 
@@ -72,3 +86,7 @@ Unless required by applicable law or agreed to in writing, software distributed
 under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND, either express or implied. See LICENSE for the specific
 language governing permissions and limitations under the License.
+
+## 钓鱼资产识别
+
+相关代码与数据集中在 `phishing/`，使用方法见 [本地钓鱼识别流程](phishing/phishing_pipeline.md)。

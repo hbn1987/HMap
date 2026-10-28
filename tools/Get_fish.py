@@ -4,6 +4,7 @@
 import os
 import json
 import csv
+from pathlib import Path
 from datetime import datetime
 from pymongo import MongoClient, DESCENDING
 from pymongo.errors import (
@@ -20,7 +21,7 @@ MONGODB_URI = os.getenv(
 DB_NAME = "Hassets"
 COLLECTION_NAME = "Hassets_latest"
 
-OUTPUT_DIR = "fish"
+OUTPUT_DIR = str(Path(__file__).resolve().parent / "data" / "fish")
 TODAY = datetime.now().strftime("%Y-%m-%d")
 
 os.makedirs(
@@ -34,14 +35,20 @@ OUTPUT_CSV = os.path.join(
 )
 
 TARGET_COUNTRIES = [
-    "US",
-    "CA",
-    "TW",
-    "RU",
-    "UA"
-]
+    # 北美洲
+    "US", "CA", "MX",
 
-# TARGET_COUNTRIES = ["BN", "KH", "ID", "LA", "MY", "MM", "PH", "SG", "TH", "TL", "VN"]
+    # 中美洲
+    "BZ", "CR", "SV", "GT", "HN", "NI", "PA",
+
+    # 加勒比地区
+    "AG", "BS", "BB", "CU", "DM", "DO", "GD",
+    "HT", "JM", "KN", "LC", "VC", "TT",
+
+    # 南美洲
+    "AR", "BO", "BR", "CL", "CO", "EC",
+    "GY", "PY", "PE", "SR", "UY", "VE"
+]
 
 OUTPUT_FIELDS = [
     "ip",

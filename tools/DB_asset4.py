@@ -85,7 +85,13 @@ def merge_json_files_to_latest(file1, file2):
         print(f"✅ {file1} 不存在，已直接从 {file2} 初始化备份")
         return
 
-    temp_output = tempfile.NamedTemporaryFile("w", delete=False, encoding="utf-8")
+    # 大型备份必须在目标目录生成，避免耗尽 /tmp 所在的系统盘。
+    # 同一文件系统内使用 os.replace，失败时保留原备份。
+    temp_output = tempfile.NamedTemporaryFile(
+        "w", dir=os.path.dirname(os.path.abspath(file1)),
+        prefix=f".{os.path.basename(file1)}.",
+        suffix=".tmp", delete=False, encoding="utf-8",
+    )
     temp_path = temp_output.name
     merged = {}
 
@@ -131,8 +137,10 @@ def merge_json_files_to_latest(file1, file2):
             if i % 100_000 == 0:
                 print(f"  ... wrote {i} lines")
 
+        temp_output.flush()
+        os.fsync(temp_output.fileno())
         temp_output.close()
-        shutil.move(temp_path, file1)
+        os.replace(temp_path, file1)
         print(f"✅ Done. Final merged file: {file1}")
 
     except Exception as e:
@@ -169,6 +177,10 @@ def process_service_data(service_name, service_data):
             "html_body": service_data.get("Html Body"),
             "favicon_hash": service_data.get("Favicon Hash", ""),
         })
+
+    # 保留机器人服务的协议、厂商、ROS 2 置信度和原始识别证据。
+    if "Embodied" in service_data:
+        service_info["embodied"] = service_data["Embodied"]
 
     return service_info
 
@@ -221,6 +233,9 @@ def create_document(ip, ip_data):
             "poc_map": {k: v for k, v in poc_info.items() if k != "Severity"},
             "poc_severity": poc_info.get("Severity", 0),
         })
+
+    if "PoC Findings" in ip_data:
+        document["poc_findings"] = ip_data["PoC Findings"]
 
     return document
 

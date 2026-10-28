@@ -125,7 +125,7 @@ def scan4_ports_direct():
         f"--seed=42"
     )
 
-    print(f"[+] Scanning IPv4 shard {shard_id}/4")
+    print(f"[+] Scanning IPv4 shard {shard_id + 1}/8")
     print(f"[+] Output: {outf}")
     print(f"[+] Command: {command}")
 

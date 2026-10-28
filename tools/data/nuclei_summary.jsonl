@@ -72,6 +72,7 @@
 {"id": "salesforce-credentials", "name": "Salesforce Credentials - Detect", "severity": "high", "protocol": "http", "tags": "exposure,files,salesforce,vuln"}
 {"id": "auth-json", "name": "Auth.json File - Disclosure", "severity": "high", "protocol": "http", "tags": "auth,config,devops,exposure,files,vuln", "pixiu-query": ["Html Body:auth.json"]}
 {"id": "ruby-secrets-file", "name": "Ruby on Rails secrets.yml File Exposure", "severity": "high", "protocol": "http", "tags": "cloud,devops,exposure,files,misconfig,vuln"}
+{"id": "terraform-tfstate-exposure", "name": "Terraform State - File Exposure", "severity": "high", "protocol": "http", "tags": "config,exposure,files,iac,terraform"}
 {"id": "wp-w3-total-cache-exposure", "name": "WordPress W3 Total Cache - Cache Files Exposure", "severity": "high", "protocol": "http", "tags": "cache,exposure,misconfig,vuln,w3-total-cache,wordpress,wp-plugin", "pixiu-query": ["Html Body:/wp-content/w3tc/dbcache/"]}
 {"id": "bitbucket-oauth-exposure", "name": "Bitbucket OAuth Credentials Exposure", "severity": "high", "protocol": "http", "tags": "bitbucket,credentials,exposure,misconfig,oauth,vuln"}
 {"id": "django-secret-key", "name": "Django Secret Key Exposure", "severity": "high", "protocol": "http", "tags": "django,exposure,files,vuln", "pixiu-query": ["Html Body:settings.py"]}
@@ -87,6 +88,7 @@
 {"id": "phalcon-framework-source", "name": "Phalcon Framework - Source Code Leakage", "severity": "high", "protocol": "http", "tags": "debug,exposure,phalcon,vuln"}
 {"id": "filestash-admin-config", "name": "Filestash Admin Password Configuration", "severity": "high", "protocol": "http", "tags": "config,exposure,filestash,vuln", "pixiu-query": ["Html Body:<title>admin console</title>"]}
 {"id": "zend-config-file", "name": "Zend Configuration File", "severity": "high", "protocol": "http", "tags": "config,exposure,php,vuln,zend"}
+{"id": "terraformrc-credentials-exposure", "name": "Terraform CLI Configuration - Credentials Exposure", "severity": "high", "protocol": "http", "tags": "config,exposure,iac,terraform,token"}
 {"id": "websheets-config", "name": "Websheets Configuration File - Detect", "severity": "high", "protocol": "http", "tags": "config,exposure,files,vuln,websheets"}
 {"id": "ftp-credentials-exposure", "name": "FTP Credentials Exposure", "severity": "high", "protocol": "http", "tags": "config,exposure,ftp,vuln"}
 {"id": "ventrilo-config", "name": "Ventrilo Configuration File - Detect", "severity": "high", "protocol": "http", "tags": "config,exposure,ventrilo,vuln"}
@@ -655,6 +657,7 @@
 {"id": "wp-vr-view-xss", "name": "WP VR-View Plugin - Cross-Site Scripting", "severity": "high", "protocol": "http", "tags": "vuln,wordpress,wp,wp-plugin,wp-vr-view,xss", "pixiu-query": ["Html Body:/wp-content/plugins/wp-vr-view/"]}
 {"id": "wp-autosuggest-sql-injection", "name": "WP AutoSuggest 0.24 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "sqli,time-based-sqli,vuln,wordpress,wp,wp-autosuggest,wp-plugin,wpscan"}
 {"id": "wp-knews-xss", "name": "WordPress Knews Multilingual Newsletters 1.1.0 - Cross-Site Scripting", "severity": "high", "protocol": "http", "tags": "vuln,wordpress,wp-plugin,xss"}
+{"id": "wordpress-click2shell", "name": "WordPress Click2Shell Theme Preview Selector Injection", "severity": "high", "protocol": "http", "tags": "click2shell,selector-injection,vuln,wordpress,wp", "pixiu-query": ["Html Body:wordpress"]}
 {"id": "advanced-booking-calendar-sqli", "name": "Advanced Booking Calendar < 1.6.2 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "advanced-booking-calendar,sqli,time-based-sqli,unauthenticated,vuln,wordpress,wp,wp-plugin,wpscan"}
 {"id": "wp-woocommerce-email-verification", "name": "Email Verification for WooCommerce < 1.8.2 - Loose Comparison to Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "vuln,woocommerce,wordpress,wp,wp-plugin,wpscan"}
 {"id": "wp-woocommerce-file-download", "name": "Product Input Fields for WooCommerce < 1.2.7 - Unauthenticated File Download", "severity": "high", "protocol": "http", "tags": "lfi,vuln,woocommerce,wordpress,wp,wp-plugin"}
@@ -1015,6 +1018,7 @@
 {"id": "unauth-celery-flower", "name": "Celery Flower - Unauthenticated Access", "severity": "high", "protocol": "http", "tags": "celery,flower,misconfig,unauth,vuln", "pixiu-query": ["Favicon Hash:-374133142"]}
 {"id": "smtp4dev-interface-exposed", "name": "SMTP4Dev Interface - Exposed", "severity": "high", "protocol": "http", "tags": "exposure,interface,mail,misconfig,smtp4dev,vuln", "pixiu-query": ["Body Title:smtp4dev"]}
 {"id": "unauth-jupyter-lab", "name": "Jupyter Lab - Unauthenticated Access", "severity": "critical", "protocol": "http", "tags": "jupyter,jupyterlab,misconfig,unauth,vuln", "pixiu-query": ["Favicon Hash:450899026"]}
+{"id": "http-etcd-unauthenticated-raft", "name": "etcd RAFT Unauthenticated API", "severity": "high", "protocol": "http", "tags": "etcd,exposure,misconfig,unauth", "pixiu-query": ["Banner:etcd"]}
 {"id": "node-red-unauth", "name": "Node-RED - Unauthenticated Access", "severity": "high", "protocol": "http", "tags": "misconfig,nodered,unauth", "pixiu-query": ["Body Title:node-red"]}
 {"id": "administrate-dashboard", "name": "Administrate Dashboard Exposure", "severity": "high", "protocol": "http", "tags": "administrate,exposure,misconfig,vuln", "pixiu-query": ["Html Body:administrate"]}
 {"id": "service-pwd", "name": "service.pwd - Sensitive Information Disclosure", "severity": "high", "protocol": "http", "tags": "edb,exposure,listing,misconfig,service,vuln"}
@@ -1110,6 +1114,7 @@
 {"id": "mlflow-unauth", "name": "Mlflow - Unauthenticated Access", "severity": "high", "protocol": "http", "tags": "misconfig,mlflow,oss,unauth,vuln", "pixiu-query": ["Body Title:mlflow", "Html Body:mlflow"]}
 {"id": "dlink-dsl2600u-rom0-disclosure", "name": "D-Link DSL2600U - Unauthenticated rom-0 Configuration Disclosure", "severity": "high", "protocol": "http", "tags": ""}
 {"id": "default-spx-key", "name": "SPX PHP Profiler - Default Key", "severity": "high", "protocol": "http", "tags": "debug,misconfig,spx,spx-php,vuln"}
+{"id": "http-etcd-unauthenticated-api-v3", "name": "etcd v3 Unauthenticated API", "severity": "high", "protocol": "http", "tags": "etcd,exposure,misconfig,unauth", "pixiu-query": ["Banner:etcd"]}
 {"id": "feiyuxing-info-leak", "name": "Feiyuxing Information - Exposure", "severity": "high", "protocol": "http", "tags": "exposure,iot,misconfig,vuln,wpa,wpa2", "pixiu-query": ["Body Title:飞鱼星企业级智能上网行为管理系统"]}
 {"id": "jackett-unauth", "name": "Jackett UI - Unauthenticated", "severity": "high", "protocol": "http", "tags": "exposure,jackett-ui,misconfig,unauth,vuln", "pixiu-query": ["Body Title:jackett"]}
 {"id": "seq-dashboard-unauth", "name": "Seq Dashboard - Unauthenticated", "severity": "high", "protocol": "http", "tags": "dashboard,exposure,misconfig,seq,vuln", "pixiu-query": ["Body Title:seq"]}
@@ -1423,7 +1428,6 @@
 {"id": "CNVD-2022-03672", "name": "Sunflower Simple and Personal - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "sunflower"}
 {"id": "CNVD-2022-43245", "name": "Weaver OA XmlRpcServlet - Arbitary File Read", "severity": "high", "protocol": "http", "tags": "e-office,lfi,oa,vuln,weaver", "pixiu-query": ["Html Body:泛微-协同办公oa"]}
 {"id": "CNVD-2022-86535", "name": "ThinkPHP Multi Languag - File Inc & Remote Code Execution (RCE)", "severity": "high", "protocol": "http", "tags": "thinkphp,vuln"}
-{"id": "elfinder-version", "name": "elFinder 2.1.58 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "discovery,elfinder,oss,tech"}
 {"id": "CVE-2019-1003000", "name": "Jenkins Script Security Plugin <=1.49 - Sandbox Bypass", "severity": "high", "protocol": "http", "tags": "authenticated,bypass,jenkins,oast,sandbox-bypass,vkev,vuln"}
 {"id": "CVE-2019-9621", "name": "Zimbra Collaboration Suite - SSRF", "severity": "high", "protocol": "http", "tags": "collaboration-server,kev,oast,oob,vkev,vuln,xxe,zimbra", "pixiu-query": ["Html Body:zimbra collaboration suite web client"]}
 {"id": "CVE-2019-16057", "name": "D-Link DNS-320 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "dlink,kev,lfi,sharecenter,vkev,vuln", "pixiu-query": ["Html Body:sharecenter"]}
@@ -1533,8 +1537,8 @@
 {"id": "CVE-2019-14793", "name": "Meta Box <= 4.16.2 - Arbitrary File Deletion", "severity": "high", "protocol": "http", "tags": "file-deletion,meta-box,passive,wordpress,wp,wp-plugin"}
 {"id": "CVE-2019-7256", "name": "eMerge E3 1.00-06 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "edb,emerge,kev,nortekcontrol,vkev,vuln", "pixiu-query": ["Body Title:emerge"]}
 {"id": "CVE-2019-16997", "name": "Metinfo 7.0.0 beta - SQL Injection", "severity": "high", "protocol": "http", "tags": "metinfo,sqli,vuln"}
-{"id": "CVE-2019-0230", "name": "Apache Struts <=2.5.20 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "apache,packetstorm,struts,tenable,vuln", "pixiu-query": ["Body Title:struts2 showcase", "Html Body:apache struts", "Html Body:struts problem report"]}
-{"id": "CVE-2019-17662", "name": "ThinVNC 1.0b1 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,cybelsoft,intrusive,packetstorm,thinvnc,vuln", "pixiu-query": ["Favicon Hash:-1414548363"]}
+{"id": "CVE-2019-0230", "name": "Apache Struts <=2.5.20 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "apache,packetstorm,struts,tenable,vkev,vuln", "pixiu-query": ["Body Title:struts2 showcase", "Html Body:apache struts", "Html Body:struts problem report"]}
+{"id": "CVE-2019-17662", "name": "ThinVNC 1.0b1 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,cybelsoft,intrusive,packetstorm,thinvnc,vkev,vuln", "pixiu-query": ["Favicon Hash:-1414548363"]}
 {"id": "CVE-2019-14205", "name": "WordPress Nevma Adaptive Images <0.6.67 - Local File Inclusion", "severity": "high", "protocol": "http", "tags": "lfi,nevma,vkev,vuln,wordpress,wp,wp-plugin"}
 {"id": "CVE-2019-0193", "name": "Apache Solr DataImportHandler <8.2.0 - Remote Code Execution", "severity": "high", "protocol": "http", "tags": "apache,kev,oast,solr,vkev,vulhub,vuln", "pixiu-query": ["Body Title:apache solr", "Body Title:solr admin"]}
 {"id": "CVE-2019-15858", "name": "WordPress Woody Ad Snippets <2.2.5 - Cross-Site Scripting/Remote Code Execution", "severity": "high", "protocol": "http", "tags": "vuln,webcraftic,wordpress,wp,wp-plugin,xss"}
@@ -1603,7 +1607,7 @@
 {"id": "CVE-2020-7136", "name": "HPE Smart Update Manager < 8.5.6 - Remote Unauthorized Access", "severity": "critical", "protocol": "http", "tags": "auth-bypass,hp,hpe,tenable,vkev,vuln"}
 {"id": "CVE-2020-9047", "name": "exacqVision Web Service - Remote Code Execution", "severity": "high", "protocol": "http", "tags": "exacqvision,johnsoncontrols,vuln"}
 {"id": "CVE-2020-5776", "name": "MAGMI - Cross-Site Request Forgery", "severity": "high", "protocol": "http", "tags": "magento,magmi,magmi_project,tenable,vkev,vuln", "pixiu-query": ["Html Body:magento"]}
-{"id": "CVE-2020-22209", "name": "74cms - ajax_common.php SQL Injection", "severity": "critical", "protocol": "http", "tags": "74cms,sqli,vuln", "pixiu-query": ["Html Body:74cms"]}
+{"id": "CVE-2020-22209", "name": "74cms - ajax_common.php SQL Injection", "severity": "critical", "protocol": "http", "tags": "74cms,sqli,vkev,vuln", "pixiu-query": ["Html Body:74cms"]}
 {"id": "CVE-2020-29597", "name": "IncomCMS 2.0 - Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "fileupload,incomcms,incomcms_project,intrusive,vkev,vuln"}
 {"id": "CVE-2020-11854", "name": "Micro Focus UCMDB - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "microfocus,packetstorm,ucmdb,vkev,vuln"}
 {"id": "CVE-2020-35476", "name": "OpenTSDB <=2.4.0 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "opentsdb,packetstorm,vkev,vuln", "pixiu-query": ["Html Body:opentsdb"]}
@@ -1917,6 +1921,7 @@
 {"id": "CVE-2021-24278", "name": "WordPress Contact Form 7 <2.3.4 - Arbitrary Nonce Generation", "severity": "high", "protocol": "http", "tags": "querysol,vkev,vuln,wordpress,wp-plugin,wpscan"}
 {"id": "CVE-2021-27320", "name": "Doctor Appointment System 1.0 - SQL Injection", "severity": "high", "protocol": "http", "tags": "doctor-appointment-system,doctor_appointment_system_project,packetstorm,sqli,time-based-sqli,vuln"}
 {"id": "CVE-2021-42627", "name": "D-Link DIR-615 - Unauthorized Access", "severity": "critical", "protocol": "http", "tags": "d-link,dir-615,dlink,roteador,router,unauth,vuln", "pixiu-query": ["Body Title:roteador wireless"]}
+{"id": "CVE-2021-42392", "name": "H2 Database Console - JNDI Injection RCE", "severity": "critical", "protocol": "http", "tags": "h2database,java,jndi,oast,vuln"}
 {"id": "CVE-2021-25003", "name": "WordPress WPCargo Track & Trace <6.9.0 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "intrusive,unauth,vkev,vuln,wordpress,wp,wp-plugin,wpcargo,wpscan,wptaskforce"}
 {"id": "CVE-2021-44152", "name": "Reprise License Manager 14.2 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,packetstorm,reprisesoftware,rlm,vuln", "pixiu-query": ["Html Body:reprise license", "Html Body:reprise license manager"]}
 {"id": "CVE-2021-43778", "name": "GLPI plugin Barcode < 2.6.1 - Path Traversal Vulnerability.", "severity": "high", "protocol": "http", "tags": "glpi,glpi-project,lfi,plugin,traversal,vkev,vuln"}
@@ -2160,7 +2165,7 @@
 {"id": "CVE-2018-19127", "name": "PHPCMS 2008 - Remote Code Execution via Template Injection", "severity": "critical", "protocol": "http", "tags": "phpcms,ssti,vkev,vuln", "pixiu-query": ["Html Body:powered by phpcms"]}
 {"id": "CVE-2018-18323", "name": "Centos Web Panel 0.9.8.480 - Local File Inclusion", "severity": "high", "protocol": "http", "tags": "centos,control-webpanel,lfi,packetstorm,vuln,xss", "pixiu-query": ["Body Title:login | control webpanel"]}
 {"id": "CVE-2018-10735", "name": "NagiosXI <= 5.4.12 `commandline.php` SQL injection", "severity": "high", "protocol": "http", "tags": "nagios,sqli,vkev,vuln", "pixiu-query": ["Body Title:nagios xi", "Html Body:nagios-xi"]}
-{"id": "CVE-2018-7600", "name": "Drupal - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "drupal,intrusive,kev,vkev,vulhub,vuln", "pixiu-query": ["Html Body:drupal"]}
+{"id": "CVE-2018-7600", "name": "Drupal - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "drupal,kev,vkev,vulhub,vuln", "pixiu-query": ["Html Body:drupal"]}
 {"id": "CVE-2018-8715", "name": "AppWeb - Authentication Bypass", "severity": "high", "protocol": "http", "tags": "appweb,auth-bypass,embedthis,vuln"}
 {"id": "CVE-2018-19753", "name": "Tarantella Enterprise <3.11 - Local File Inclusion", "severity": "high", "protocol": "http", "tags": "lfi,oracle,packetstorm,seclists,tarantella,vuln"}
 {"id": "CVE-2018-7422", "name": "WordPress Site Editor <=1.1.1 - Local File Inclusion", "severity": "high", "protocol": "http", "tags": "edb,lfi,seclists,siteeditor,vkev,vuln,wordpress,wp-plugin"}
@@ -2264,7 +2269,7 @@
 {"id": "CVE-2018-1207", "name": "Dell iDRAC7/8 Devices - Remote Code Injection", "severity": "critical", "protocol": "http", "tags": "dell,injection,vkev,vuln"}
 {"id": "CVE-2018-2791", "name": "Oracle Fusion Middleware WebCenter Sites - Cross-Site Scripting", "severity": "high", "protocol": "http", "tags": "edb,oracle,vuln,wcs,xss"}
 {"id": "CVE-2018-16716", "name": "NCBI ToolBox - Directory Traversal", "severity": "critical", "protocol": "http", "tags": "lfi,ncbi,nih,vuln"}
-{"id": "CVE-2018-8033", "name": "Apache OFBiz - XML External Entity Injection", "severity": "high", "protocol": "http", "tags": "apache,ofbiz,vuln,xxe", "pixiu-query": ["Html Body:apache_ofbiz", "Html Body:ofbiz"]}
+{"id": "CVE-2018-8033", "name": "Apache OFBiz - XML External Entity Injection", "severity": "high", "protocol": "http", "tags": "apache,ofbiz,vkev,vuln,xxe", "pixiu-query": ["Html Body:apache_ofbiz", "Html Body:ofbiz"]}
 {"id": "CVE-2018-17283", "name": "Zoho ManageEngine OpManager - SQL Injection", "severity": "high", "protocol": "http", "tags": "opmanager,oputils,sqli,time-based-sqli,vkev,vuln,zoho", "pixiu-query": ["Body Title:opmanager"]}
 {"id": "CVE-2018-6961", "name": "VMware NSX SD-WAN Edge - Command Injection", "severity": "critical", "protocol": "http", "tags": "kev,nsx,sd-wan,velocloud,vkev,vmware,vuln", "pixiu-query": ["Body Title:velocloud"]}
 {"id": "CVE-2018-16299", "name": "WordPress Localize My Post 1.0 - Local File Inclusion", "severity": "high", "protocol": "http", "tags": "edb,lfi,localize_my_post_project,packetstorm,plugin,vuln,wordpress,wp"}
@@ -2399,7 +2404,7 @@
 {"id": "CVE-2023-32117", "name": "Integrate Google Drive <= 1.1.99 - Missing Authorization via REST API Endpoints", "severity": "high", "protocol": "http", "tags": "integrate-google-drive,vkev,vuln,wordpress,wp,wp-plugin,wpscan"}
 {"id": "CVE-2023-34362", "name": "MOVEit Transfer - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "intrusive,kev,moveit,packetstorm,progress,sqli,vkev,vuln", "pixiu-query": ["Favicon Hash:989289239"]}
 {"id": "CVE-2023-38203", "name": "Adobe ColdFusion - Deserialization of Untrusted Data", "severity": "critical", "protocol": "http", "tags": "adobe,coldfusion,deserialization,kev,vkev,vuln", "pixiu-query": ["Body Title:coldfusion administrator login", "Html Body:adobe coldfusion", "Html Body:adobe-coldfusion"]}
-{"id": "CVE-2023-29827", "name": "Embedded JavaScript(EJS) 3.1.6 - Template Injection", "severity": "critical", "protocol": "http", "tags": "ejs,node.js,oast,ssti,vuln"}
+{"id": "CVE-2023-29827", "name": "Embedded JavaScript(EJS) 3.1.6 - Template Injection", "severity": "critical", "protocol": "http", "tags": "ejs,node.js,oast,ssti,vkev,vuln"}
 {"id": "CVE-2023-32077", "name": "Netmaker - Hardcoded DNS Secret Key", "severity": "high", "protocol": "http", "tags": "exposure,gravitl,info-key,netmaker,vuln", "pixiu-query": ["Html Body:netmaker"]}
 {"id": "CVE-2023-47248", "name": "PyArrow Flight RPC - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "apache,arrow,pyarrow,vkev,vuln"}
 {"id": "CVE-2023-36347", "name": "POS Codekop v2.0 - Broken Authentication", "severity": "high", "protocol": "http", "tags": "auth-bypass,pos,vuln"}
@@ -2523,7 +2528,7 @@
 {"id": "CVE-2023-50094", "name": "reNgine 2.2.0 - Command Injection", "severity": "high", "protocol": "http", "tags": "authenticated,injection,rengine,vuln", "pixiu-query": ["Body Title:rengine"]}
 {"id": "CVE-2023-3388", "name": "Beautiful Cookie Consent Banner < 2.10.2 - Cross-Site Scripting", "severity": "high", "protocol": "http", "tags": "beautiful-cookie-banner,vkev,vuln,wordpress,wp,wp-plugin,xss"}
 {"id": "CVE-2023-6360", "name": "WordPress My Calendar <3.4.22 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "joedolson,my-calendar,sqli,vkev,vuln,wordpress,wp,wp-plugin,wpscan", "pixiu-query": ["Html Body:wp-content/plugins/my-calendar"]}
-{"id": "CVE-2023-46359", "name": "cPH2 Charging Station v1.87.0 - OS Command Injection", "severity": "critical", "protocol": "http", "tags": "cph2,hardy-barth,salia-plcc,vuln", "pixiu-query": ["Html Body:salia plcc"]}
+{"id": "CVE-2023-46359", "name": "cPH2 Charging Station v1.87.0 - OS Command Injection", "severity": "critical", "protocol": "http", "tags": "cph2,hardy-barth,salia-plcc,vkev,vuln", "pixiu-query": ["Html Body:salia plcc"]}
 {"id": "CVE-2023-6020", "name": "Ray Static File - Local File Inclusion", "severity": "high", "protocol": "http", "tags": "lfi,oos,ray,ray_project,vuln", "pixiu-query": ["Favicon Hash:463802404", "Html Body:ray dashboard"]}
 {"id": "CVE-2023-7337", "name": "JS Help Desk <= 2.8.2 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "sqli,wordpress,wp,wp-plugin"}
 {"id": "CVE-2023-39560", "name": "ECTouch v2 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "ectouch,sqli,vuln", "pixiu-query": ["Favicon Hash:127711143"]}
@@ -2556,7 +2561,7 @@
 {"id": "CVE-2023-34598", "name": "Gibbon v25.0.0 - Local File Inclusion", "severity": "critical", "protocol": "http", "tags": "gibbon,gibbonedu,lfi,vkev,vuln", "pixiu-query": ["Favicon Hash:-165631681"]}
 {"id": "CVE-2023-39110", "name": "rConfig 3.9.4 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "authenticated,lfr,rconfig,ssrf,vuln", "pixiu-query": ["Body Title:rconfig"]}
 {"id": "CVE-2023-2130", "name": "Purchase Order Management v1.0 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "purchase-order-management-system,purchase_order_management_system_project,sqli,time-based-sqli,vuln"}
-{"id": "CVE-2023-37474", "name": "Copyparty <= 1.8.2 - Directory Traversal", "severity": "high", "protocol": "http", "tags": "copyparty,copyparty_project,packetstorm,traversal,vuln", "pixiu-query": ["Body Title:copyparty"]}
+{"id": "CVE-2023-37474", "name": "Copyparty <= 1.8.2 - Directory Traversal", "severity": "high", "protocol": "http", "tags": "copyparty,copyparty_project,packetstorm,traversal,vkev,vuln", "pixiu-query": ["Body Title:copyparty"]}
 {"id": "CVE-2023-46747", "name": "F5 BIG-IP - Unauthenticated RCE via AJP Smuggling", "severity": "critical", "protocol": "http", "tags": "ajp,bigip,f5,intrusive,kev,packetstorm,smuggling,unauth,vkev,vuln", "pixiu-query": ["Body Title:big-ip&reg;-+redirect"]}
 {"id": "CVE-2023-52251", "name": "Kafka UI 0.7.1 Command Injection", "severity": "high", "protocol": "http", "tags": "kafka,kafka-ui,packetstorm,vkev,vuln", "pixiu-query": ["Favicon Hash:-1477045616"]}
 {"id": "CVE-2023-3077", "name": "MStore API < 3.9.8 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "inspireui,mstore-api,sqli,time-based-sqli,vuln,wordpress,wp,wp-plugin,wpscan", "pixiu-query": ["Html Body:/wp-content/plugins/mstore-api/"]}
@@ -2678,10 +2683,11 @@
 {"id": "CVE-2026-47668", "name": "DbGate - Remote Code Execution via Anonymous JWT", "severity": "critical", "protocol": "http", "tags": "dbgate,oast,unauth", "pixiu-query": ["Body Title:dbgate"]}
 {"id": "CVE-2026-35273", "name": "Oracle PeopleSoft PeopleTools PSEMHUB - Pre-Auth Java Deserialization RCE", "severity": "critical", "protocol": "http", "tags": "deserialization,kev,oast,oracle,peoplesoft,vkev", "pixiu-query": ["Html Body:peoplesoft", "Html Body:peoplesoft environment management hub"]}
 {"id": "CVE-2026-3396", "name": "WCAPF WooCommerce Ajax Product Filter - SQL Injection", "severity": "high", "protocol": "http", "tags": "sqli,wc-ajax-product-filter,woocommerce,wordpress,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/wc-ajax-product-filter/"]}
+{"id": "CVE-2026-84434", "name": "WordPress Gravity Forms Plugin <=3.1.0.4 - Unauthenticated Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "file-upload,gravityforms,plugin,unauth,vkev,wordpress", "pixiu-query": ["Html Body:gform_wrapper", "Html Body:gravityforms"]}
 {"id": "CVE-2026-42461", "name": "Arcane < 1.18.0 - Unauthenticated Template and Env Disclosure", "severity": "high", "protocol": "http", "tags": "arcane,exposure", "pixiu-query": ["Html Body:/api/app-images"]}
 {"id": "CVE-2026-61736", "name": "LightRAG <= 1.5.3 - Credentialed CORS Wildcard", "severity": "high", "protocol": "http", "tags": "cors,lightrag,misconfig", "pixiu-query": ["Html Body:lightrag"]}
 {"id": "CVE-2026-35616", "name": "FortiClient EMS - Authentication Bypass", "severity": "high", "protocol": "http", "tags": "auth-bypass,ems,forticlient,fortinet,kev,vkev", "pixiu-query": ["Favicon Hash:-800551065"]}
-{"id": "CVE-2026-88062", "name": "OmniRoute < 3.8.49 - Unauthenticated RCE", "severity": "critical", "protocol": "http", "tags": "ai,omniroute,unauth", "pixiu-query": ["Body Title:omniroute"]}
+{"id": "CVE-2026-88062", "name": "OmniRoute < 3.8.49 - Unauthenticated RCE", "severity": "critical", "protocol": "http", "tags": "ai,omniroute,unauth,vkev", "pixiu-query": ["Body Title:omniroute"]}
 {"id": "CVE-2026-2413", "name": "Ally – Web Accessibility & Usability <= 4.0.3 - SQL Injection", "severity": "high", "protocol": "http", "tags": "pojo-accessibility,sqli,unauth,wordpress,wp,wp-plugin"}
 {"id": "CVE-2026-25892", "name": "Adminer 4.6.2 - 5.4.1 Unauthenticated Persistent DoS", "severity": "high", "protocol": "http", "tags": "adminer,passive", "pixiu-query": ["Body Title:adminer", "Html Body:adminer"]}
 {"id": "CVE-2026-69251", "name": "Flowise < 3.1.3 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "authenticated,flowise,intrusive,typeorm", "pixiu-query": ["Body Title:flowise"]}
@@ -2695,6 +2701,8 @@
 {"id": "CVE-2026-85706", "name": "GitLab CE/EE <=19.1.7/19.2.5/19.3.1 - Arbitrary File Read", "severity": "critical", "protocol": "http", "tags": "gitlab,kev,lfi,unauth,vkev,vuln", "pixiu-query": ["Body Title:gitlab"]}
 {"id": "CVE-2026-50160", "name": "Hoppscotch <= 2026.4.1 - Mass Assignment JWT_SECRET Overwrite", "severity": "critical", "protocol": "http", "tags": "hoppscotch,jwt,mass-assignment", "pixiu-query": ["Body Title:hoppscotch"]}
 {"id": "CVE-2026-21875", "name": "ClipBucket v5 <= 5.5.2 - Unauthenticated Blind SQL Injection", "severity": "critical", "protocol": "http", "tags": "blind-sqli,clipbucket,sqli,time-based,unauth", "pixiu-query": ["Html Body:clipbucket"]}
+{"id": "CVE-2026-58467", "name": "Cockpit CMS <= 2.14.0 - Path Traversal / Local File Inclusion", "severity": "high", "protocol": "http", "tags": "cms,cockpit,lfi,traversal", "pixiu-query": ["Favicon Hash:688609340"]}
+{"id": "CVE-2026-29058", "name": "WWBN AVideo Encoder < 7.0 - Unauthenticated OS Command Injection", "severity": "critical", "protocol": "http", "tags": "avideo,encoder,intrusive,oast,unauth", "pixiu-query": ["Html Body:avideo"]}
 {"id": "CVE-2026-46372", "name": "SillyTavern - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "nodejs,sillytavern,ssrf,unauthenticated", "pixiu-query": ["Body Title:sillytavern"]}
 {"id": "CVE-2026-20079", "name": "Cisco Secure Firewall Management Center - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,cisco,fmc,kev,unauth,vkev", "pixiu-query": ["Html Body:backdraftsyncintegration"]}
 {"id": "CVE-2026-5562", "name": "Provectus kafka-ui <=0.7.2 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "groovy,injection,intrusive,kafka-ui,provectus", "pixiu-query": ["Body Title:ui for apache kafka"]}
@@ -2707,7 +2715,9 @@
 {"id": "CVE-2026-1830", "name": "Quick Playground <= 1.3.1 - Missing Authorization to Unauthenticated Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "file-upload,intrusive,quick-playground,unauth,wordpress,wp,wp-plugin"}
 {"id": "CVE-2026-22739", "name": "Spring Cloud Config Server - Path Traversal", "severity": "high", "protocol": "http", "tags": "config-server,lfi,spring,spring-cloud,traversal", "pixiu-query": ["Html Body:label", "Html Body:profiles", "Html Body:propertysources"]}
 {"id": "CVE-2026-40308", "name": "My Calendar WordPress Plugin - Information Disclosure", "severity": "high", "protocol": "http", "tags": "idor,information-disclosure,my-calendar,wordpress,wp-plugin", "pixiu-query": ["Body Title:wordpress", "Html Body:/wp-content/plugins/my-calendar/"]}
+{"id": "CVE-2026-0692", "name": "BlueSnap Payment Gateway for WooCommerce <=3.4.0 - IPN Authorization Bypass", "severity": "high", "protocol": "http", "tags": "auth-bypass,bluesnap,woocommerce,wordpress,wp,wp-plugin"}
 {"id": "CVE-2026-27944", "name": "Nginx UI < 2.3.3 - Information Disclosure", "severity": "critical", "protocol": "http", "tags": "exposure,nginx-ui,unauth,vkev", "pixiu-query": ["Body Title:nginx ui"]}
+{"id": "CVE-2026-42018", "name": "JFrog Artifactory - Anonymous Token Disclosure via Trailing Slash Auth Bypass", "severity": "high", "protocol": "http", "tags": "artifactory,auth-bypass,disclosure,jfrog,kev,vkev", "pixiu-query": ["Body Title:jfrog"]}
 {"id": "CVE-2026-23696", "name": "Windmill < 1.603.3 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "authenticated,sqli,windmill"}
 {"id": "CVE-2026-6118", "name": "AstrBot <= 4.22.1 - Command Injection", "severity": "high", "protocol": "http", "tags": "astrbot,authenticated,oast", "pixiu-query": ["Body Title:astrbot"]}
 {"id": "CVE-2026-44262", "name": "Scramble Laravel - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "laravel,php,scramble"}
@@ -2732,15 +2742,20 @@
 {"id": "CVE-2026-40887", "name": "Vendure Core - SQL Injection", "severity": "critical", "protocol": "http", "tags": "sqli,unauthenticated,vendure", "pixiu-query": ["Banner:vendure-auth-token"]}
 {"id": "CVE-2026-41679", "name": "Paperclip - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "intrusive,oast,paperclip,paperclipai,unauth,vkev,vuln", "pixiu-query": ["Body Title:paperclip", "Service Name:3100"]}
 {"id": "CVE-2026-52806", "name": "Gogs <= 0.14.2 - Authenticated RCE via git rebase Argument Injection", "severity": "critical", "protocol": "http", "tags": "argument-injection,authenticated,git,gogs,passive,vkev", "pixiu-query": ["Body Title:sign in - gogs"]}
-{"id": "CVE-2026-65761", "name": "Joomla Easy Store - SQL Injection", "severity": "critical", "protocol": "http", "tags": "easystore,joomla,sql-injection,unauthenticated", "pixiu-query": ["Html Body:easy store", "Html Body:joomla"]}
+{"id": "CVE-2026-65761", "name": "Joomla Easy Store - SQL Injection", "severity": "critical", "protocol": "http", "tags": "easystore,joomla,sql-injection,unauthenticated,vkev", "pixiu-query": ["Html Body:easy store", "Html Body:joomla"]}
+{"id": "CVE-2026-55552", "name": "Yamcs <=5.11.12 - Arbitrary File Read", "severity": "high", "protocol": "http", "tags": "lfi,traversal,unauth,yamcs", "pixiu-query": ["Html Body:yamcs mission control"]}
+{"id": "CVE-2026-61560", "name": "GitLab MCP Server < 2.1.27 - Unauthenticated SSE Transport Access", "severity": "critical", "protocol": "http", "tags": "auth-bypass,exposure,gitlab,mcp", "pixiu-query": ["Html Body:\\"]}
 {"id": "CVE-2026-9282", "name": "W3 Total Cache <= 2.9.4 - Unauthenticated Arbitrary File Read", "severity": "high", "protocol": "http", "tags": "", "pixiu-query": ["Html Body:/wp-content/plugins/w3-total-cache/", "Html Body:w3-total-cache"]}
 {"id": "CVE-2026-32475", "name": "Elementor Pro <=4.2.1 - Unauthenticated Arbitrary File Upload via Form Handler", "severity": "critical", "protocol": "http", "tags": "elementor,elementor-pro,file-upload,intrusive,unauth,vkev,vuln,wordpress,wp-plugin", "pixiu-query": ["Html Body:/plugins/elementor-pro/"]}
 {"id": "CVE-2026-47670", "name": "DbGate - Remote Code Execution via Dynamic Import Bypass", "severity": "critical", "protocol": "http", "tags": "auth,dbgate,vuln", "pixiu-query": ["Body Title:dbgate"]}
 {"id": "CVE-2026-14483", "name": "Realtyna Organic IDX/WPL <= 5.2.0 - Unauthenticated Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "file-upload,intrusive,realtyna,unauth,wordpress,wp-plugin,wpl", "pixiu-query": ["Html Body:real-estate-listing-realtyna-wpl"]}
 {"id": "CVE-2026-34976", "name": "Dgraph <=v25.3.0 - Admin Mutation Missing Authorization", "severity": "critical", "protocol": "http", "tags": "auth-bypass,dgraph,ssrf", "pixiu-query": ["Body Title:dgraph", "Html Body:dgraph"]}
+{"id": "CVE-2026-9103", "name": "Langflow OSS - Superuser Token Issuance", "severity": "critical", "protocol": "http", "tags": "auth-bypass,langflow,langflow-ai", "pixiu-query": ["Body Title:langflow"]}
 {"id": "CVE-2026-49049", "name": "JoomShaper Helix3 <=3.1.0 - Unauthenticated Arbitrary JSON File Write", "severity": "high", "protocol": "http", "tags": "filewrite,helix3,intrusive,joomla,missing-authorization,unauth,vkev", "pixiu-query": ["Html Body:shaper_helix3"]}
 {"id": "CVE-2026-44177", "name": "Kirby CMS 5.3.0-5.4.0 - Path Traversal", "severity": "high", "protocol": "http", "tags": "cms,kirby,lfi,traversal", "pixiu-query": ["Favicon Hash:987600836"]}
+{"id": "CVE-2026-82456", "name": "argocd-mcp 0.8.0 - Unauthenticated MCP Session and Tool Access", "severity": "critical", "protocol": "http", "tags": "argocd,argoproj,auth-bypass,exposure,mcp"}
 {"id": "CVE-2026-56292", "name": "AcyMailing < 10.11.1 - Unauthenticated SQL Injection", "severity": "critical", "protocol": "http", "tags": "acymailing,joomla,sqli,unauth,wordpress", "pixiu-query": ["Html Body:acymailing", "Html Body:com_acym"]}
+{"id": "CVE-2026-1340", "name": "Ivanti EPMM < 12.8.0.0 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "epmm,ivanti,kev,mobileiron,passive,vkev", "pixiu-query": ["Body Title:ivanti user portal", "Html Body:ui.login.css"]}
 {"id": "CVE-2026-46364", "name": "phpMyFAQ <= 4.1.1 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "phpmyfaq,sqli", "pixiu-query": ["Favicon Hash:-1194891278", "Html Body:phpmyfaq"]}
 {"id": "CVE-2026-42596", "name": "Gotenberg < 8.31.0 - Server-Side Request Forgery", "severity": "critical", "protocol": "http", "tags": "gotenberg,ssrf"}
 {"id": "CVE-2026-22812", "name": "OpenCode < 1.0.216 - Unauthenticated Remote Code Execution", "severity": "high", "protocol": "http", "tags": "opencode,unauth", "pixiu-query": ["Html Body:opencode"]}
@@ -2763,6 +2778,7 @@
 {"id": "CVE-2026-20896", "name": "Gitea Docker Image <= 1.26.2 - Reverse Proxy Header Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,docker,gitea,unauth,vkev", "pixiu-query": ["Body Title:gitea", "Html Body:gitea"]}
 {"id": "CVE-2026-19092", "name": "Tutor LMS < 4.0.6 - Unauthenticated Arbitrary PHP Function Invocation", "severity": "critical", "protocol": "http", "tags": "tutor-lms,unauth,wordpress,wp,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/tutor/"]}
 {"id": "CVE-2026-41452", "name": "Krayin CRM < 2.2.1 - Installer Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,installer,krayin,laravel,php", "pixiu-query": ["Banner:krayin_crm_session", "Body Title:krayin"]}
+{"id": "CVE-2026-26216", "name": "Crawl4AI < 0.8.0 - Unauthenticated Remote Code Execution via Hooks Parameter", "severity": "critical", "protocol": "http", "tags": "crawl4ai,python", "pixiu-query": ["Html Body:crawl4ai"]}
 {"id": "CVE-2026-3576", "name": "Planyo Online Reservation System <= 3.0 - Arbitrary File Read", "severity": "high", "protocol": "http", "tags": "lfi,planyo-online-reservation-system,ssrf,wordpress,wp,wp-plugin", "pixiu-query": ["Html Body:/plugins/planyo-online-reservation-system/"]}
 {"id": "CVE-2026-25231", "name": "FileRise <= 3.3.0 - Unauthenticated File Read", "severity": "high", "protocol": "http", "tags": "exposure,file-read,filerise", "pixiu-query": ["Body Title:filerise"]}
 {"id": "CVE-2026-8713", "name": "Avada (Fusion) Builder <= 3.15.3 - Unauthenticated Arbitrary File Deletion", "severity": "critical", "protocol": "http", "tags": "avada,file-deletion,fusion-builder,passive,vkev,wordpress,wp-plugin", "pixiu-query": ["Html Body:avada", "Html Body:fusion-builder", "Html Body:wordpress"]}
@@ -2811,10 +2827,12 @@
 {"id": "CVE-2026-3844", "name": "Breeze <= 2.4.4 - Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "breeze,file-upload,vkev,wordpress,wp,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/breeze/"]}
 {"id": "CVE-2026-34197", "name": "Apache ActiveMQ - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "activemq,java,jolokia,kev,oast,oob,vkev", "pixiu-query": ["Body Title:activemq", "Service Name:8161"]}
 {"id": "CVE-2026-21643", "name": "Fortinet FortiClientEMS 7.4.4 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "ems,forticlient,fortinet,kev,sqli,vkev", "pixiu-query": ["Favicon Hash:-800551065"]}
-{"id": "CVE-2026-40242", "name": "Arcane <= 1.17.2 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "arcane,oast,ssrf,unauth", "pixiu-query": ["Html Body:arcane"]}
+{"id": "CVE-2026-40242", "name": "Arcane <= 1.17.2 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "arcane,oast,ssrf,unauth,vkev", "pixiu-query": ["Html Body:arcane"]}
+{"id": "CVE-2026-18072", "name": "Advanced Responsive Video Embedder 10.8.7/10.8.8 - Hardcoded Backdoor Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "arve,authbypass,backdoor,unauth,wordpress,wp,wp-plugin", "pixiu-query": ["Html Body:advanced-responsive-video-embedder"]}
 {"id": "CVE-2026-19900", "name": "LB-LINK Routers - Unauthenticated Command Injection", "severity": "critical", "protocol": "http", "tags": "cmdi,iot,lb-link,router,unauth", "pixiu-query": ["Html Body:goform", "Html Body:lb-link"]}
 {"id": "CVE-2026-48939", "name": "Joomla iCagenda < 3.9.10 - Unauthenticated Arbitrary File Upload RCE", "severity": "critical", "protocol": "http", "tags": "file-upload,icagenda,intrusive,joomla,kev,vkev", "pixiu-query": ["Html Body:com_icagenda"]}
 {"id": "CVE-2026-42031", "name": "CKAN DataStore SQL Search - SQL Injection", "severity": "high", "protocol": "http", "tags": "ckan,datastore,sqli,unauth,vkev", "pixiu-query": ["Body Title:ckan"]}
+{"id": "CVE-2026-87902", "name": "WordPress Core - PHP Template Path Traversal", "severity": "critical", "protocol": "http", "tags": "kev,lfi,unauth,vkev,wordpress,wp-core", "pixiu-query": ["Html Body:wordpress"]}
 {"id": "CVE-2026-1115", "name": "parisneo/lollms < 2.2.0 - Authenticated Stored XSS", "severity": "high", "protocol": "http", "tags": "ai,authenticated,intrusive,lollms,stored,xss", "pixiu-query": ["Body Title:lollms"]}
 {"id": "CVE-2026-2614", "name": "MLflow <= 3.9.0 - Arbitrary File Read", "severity": "high", "protocol": "http", "tags": "lfi,mlflow,traversal,vkev", "pixiu-query": ["Body Title:mlflow"]}
 {"id": "CVE-2026-56270", "name": "Flowise <= 3.0.13 - Unauthenticated OAuth Configuration Disclosure", "severity": "high", "protocol": "http", "tags": "disclosure,flowise,unauth,vkev", "pixiu-query": ["Body Title:flowise"]}
@@ -2823,6 +2841,7 @@
 {"id": "CVE-2026-48313", "name": "ColdFusion - Path Traversal", "severity": "high", "protocol": "http", "tags": "adobe,coldfusion,lfi,vkev", "pixiu-query": ["Html Body:adobe-coldfusion"]}
 {"id": "CVE-2026-30849", "name": "MantisBT < 2.28.1 - SOAP API Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,mantisbt,mysql,soap,type-confusion,unauth", "pixiu-query": ["Body Title:mantisbt"]}
 {"id": "CVE-2026-27826", "name": "mcp-atlassian < 0.17.0 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "atlassian,mcp,oast,ssrf", "pixiu-query": ["Banner:mcp-session-id", "Html Body:atlassian mcp"]}
+{"id": "CVE-2026-6639", "name": "AI Copilot Content Generator <=1.4.6 - Unauthenticated Task Data Exposure", "severity": "high", "protocol": "http", "tags": "ai-copilot,aiwu,exposure,unauth,wordpress,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/ai-copilot-content-generator/"]}
 {"id": "CVE-2026-60105", "name": "Monsta FTP <= 2.14.4 - Unauthenticated SSRF via IPv6 Blocklist Bypass", "severity": "high", "protocol": "http", "tags": "ftp,monsta,oob,ssrf,unauth,vkev", "pixiu-query": ["Html Body:monsta ftp"]}
 {"id": "CVE-2026-44825", "name": "Apache Solr 9.4.0-9.10.1 / 10.0.0 - Hardcoded Default Credentials", "severity": "high", "protocol": "http", "tags": "apache,default-login,solr,vkev", "pixiu-query": ["Banner:apache solr", "Banner:apache solr\" port:8983", "Body Title:solr admin", "Html Body:apache-solr", "Service Name:8983"]}
 {"id": "CVE-2026-39808", "name": "Fortinet FortiSandbox - Command Injection", "severity": "critical", "protocol": "http", "tags": "file-upload,fortinet,fortisandbox,intrusive,kev,vkev", "pixiu-query": ["Body Title:fortisandbox"]}
@@ -2870,10 +2889,12 @@
 {"id": "CVE-2026-3891", "name": "Pix for WooCommerce <= 1.5.0 - Unauthenticated Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "file-upload,intrusive,unauth,woocommerce,wordpress,wp,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/payment-gateway-pix-for-woocommerce"]}
 {"id": "CVE-2026-11801", "name": "WPAdverts <= 2.3.2 - Information Disclosure", "severity": "high", "protocol": "http", "tags": "exposure,wordpress,wp,wp-plugin,wpadverts", "pixiu-query": ["Html Body:wp-content/plugins/wpadverts"]}
 {"id": "CVE-2026-39364", "name": "Vite Dev Server - Directory Traversal", "severity": "high", "protocol": "http", "tags": "bypass,exposure,vite,vkev", "pixiu-query": ["Html Body:/@vite/client"]}
+{"id": "CVE-2026-56681", "name": "9router <=0.5.4 - Authentication Bypass", "severity": "high", "protocol": "http", "tags": "9router,auth-bypass,llm,unauth", "pixiu-query": ["Html Body:9router"]}
+{"id": "CVE-2026-12227", "name": "Visual Composer <= 45.16.0 - Unauthenticated LFI", "severity": "critical", "protocol": "http", "tags": "lfi,unauth,visualcomposer,wordpress,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/visualcomposer/"]}
 {"id": "CVE-2026-5718", "name": "Drag and Drop Multiple File Upload - CF7 <= 1.3.9.6 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "file-upload,intrusive,unauth,vkev,wordpress,wp-plugin"}
 {"id": "CVE-2026-30965", "name": "Parse Server < 8.6.21 / 9.x < 9.5.2 - Session Token Exfiltration", "severity": "critical", "protocol": "http", "tags": "auth-bypass,parse,parse-server,session-hijack", "pixiu-query": ["Banner:x-parse-application-id", "Html Body:parseserverversion"]}
 {"id": "CVE-2026-33476", "name": "SiYuan <= v3.6.1 - Path Traversal", "severity": "high", "protocol": "http", "tags": "exposure,lfi,siyuan,traversal", "pixiu-query": ["Favicon Hash:-1450125239"]}
-{"id": "CVE-2026-71362", "name": "Adobe Commerce/Magento - Customer Session Identity Switch", "severity": "critical", "protocol": "http", "tags": "account-takeover,adobe-commerce,ato,intrusive,magento,vkev", "pixiu-query": ["Html Body:magento"]}
+{"id": "CVE-2026-71362", "name": "Adobe Commerce/Magento - Customer Session Identity Switch", "severity": "critical", "protocol": "http", "tags": "account-takeover,adobe-commerce,ato,intrusive,kev,magento,vkev", "pixiu-query": ["Html Body:magento"]}
 {"id": "CVE-2026-1557", "name": "WP Responsive Images <= 1.0 - Arbitrary File Read", "severity": "high", "protocol": "http", "tags": "lfi,vkev,wordpress,wp,wp-plugin,wp-responsive-images"}
 {"id": "CVE-2026-28409", "name": "WeGIA <= 3.6.4 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "vkev,wegia", "pixiu-query": ["Html Body:wegia"]}
 {"id": "CVE-2026-11387", "name": "SMS Alert – SMS & OTP for WooCommerce - Privilege Escalation", "severity": "critical", "protocol": "http", "tags": "account-takeover,auth-bypass,sms-alert,wordpress,wp-plugin"}
@@ -2889,14 +2910,17 @@
 {"id": "CVE-2026-61808", "name": "LightRAG <= 1.5.4 - Missing Authentication", "severity": "high", "protocol": "http", "tags": "ai,lfi,lightrag,traversal", "pixiu-query": ["Html Body:lightrag"]}
 {"id": "CVE-2026-27483", "name": "MindsDB - Remote Code Execution", "severity": "high", "protocol": "http", "tags": "intrusive,mindsdb,oast,path-traversal,unauth", "pixiu-query": ["Body Title:mindsdb"]}
 {"id": "CVE-2026-9198", "name": "IBM Langflow - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "auth-bypass,ibm,kev,langflow,vkev,vuln", "pixiu-query": ["Body Title:langflow", "Html Body:langflow"]}
+{"id": "CVE-2026-69085", "name": "SiYuan <=3.7.2 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "siyuan,sqli,sqlite,unauth", "pixiu-query": ["Favicon Hash:-1450125239"]}
 {"id": "CVE-2026-8679", "name": "WordPress AudioIgniter <= 2.0.2 - Unauthenticated IDOR", "severity": "high", "protocol": "http", "tags": "audioigniter,exposure,idor,wordpress,wp,wp-plugin", "pixiu-query": ["Html Body:audioigniter_playlist_id"]}
+{"id": "CVE-2026-40281", "name": "Gotenberg <= 8.30.1 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "exiftool,gotenberg,unauth"}
 {"id": "CVE-2026-6433", "name": "FlipperCode Custom CSS, JS & PHP <= 2.0.7 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "custom-css-js-php,intrusive,sqli,unauth,vkev,wordpress,wp-plugin", "pixiu-query": ["Html Body:wordpress"]}
 {"id": "CVE-2026-49069", "name": "WPZOOM Portfolio <= 1.4.21 - Reflected Cross-Site Scripting", "severity": "high", "protocol": "http", "tags": "unauth,wordpress,wp,wp-plugin,wpzoom,xss", "pixiu-query": ["Html Body:/wp-content/plugins/wpzoom-portfolio"]}
 {"id": "CVE-2026-28141", "name": "NextGEN Gallery <= 4.2.3 - Reflected Cross-Site Scripting", "severity": "high", "protocol": "http", "tags": "imagely,nextgen-gallery,wordpress,wp,wp-plugin,xss", "pixiu-query": ["Html Body:nextgen gallery"]}
 {"id": "CVE-2026-48282", "name": "Adobe ColdFusion - RDS Arbitrary File Write", "severity": "critical", "protocol": "http", "tags": "adobe,coldfusion,file-upload,intrusive,kev,rds,vkev"}
+{"id": "CVE-2026-49060", "name": "Hippoo Mobile App for WooCommerce - Broken Access Control", "severity": "critical", "protocol": "http", "tags": "broken-access-control,hippoo,privilege-escalation,unauth,vkev,vuln,woocommerce,wordpress", "pixiu-query": ["Html Body:/wp-content/plugins/hippoo/"]}
 {"id": "CVE-2026-60004", "name": "Gitea <= 1.27.0 - Pre-Auth Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "gitea,intrusive,kev,vkev", "pixiu-query": ["Html Body:gitea"]}
 {"id": "CVE-2026-33497", "name": "Langflow < 1.7.0 - Path Traversal", "severity": "high", "protocol": "http", "tags": "langflow,traversal,vkev", "pixiu-query": ["Html Body:langflow"]}
-{"id": "CVE-2026-27960", "name": "OpenCTI < 6.9.13 - Authentication Bypass via User Impersonation", "severity": "critical", "protocol": "http", "tags": "auth-bypass,opencti,unauth"}
+{"id": "CVE-2026-27960", "name": "OpenCTI < 6.9.13 - Authentication Bypass via User Impersonation", "severity": "critical", "protocol": "http", "tags": "auth-bypass,opencti,unauth,vkev"}
 {"id": "CVE-2026-0768", "name": "Langflow <=1.2.x - Unauthenticated Remote Code Execution via validate_code", "severity": "critical", "protocol": "http", "tags": "langflow,unauth,vkev"}
 {"id": "CVE-2026-33032", "name": "Nginx UI - Broken Access Control", "severity": "critical", "protocol": "http", "tags": "mcp,misconfig,nginx-ui,unauth,vkev", "pixiu-query": ["Body Title:nginx ui"]}
 {"id": "CVE-2026-40466", "name": "Apache ActiveMQ - Remote Code Execution via HTTP Discovery Transport Bypass", "severity": "high", "protocol": "http", "tags": "activemq,apache,http,jolokia,oob,unauth,vkev,vuln", "pixiu-query": ["Banner:activemq"]}
@@ -2906,6 +2930,8 @@
 {"id": "CVE-2026-2652", "name": "MLflow < 3.10.0 - Authentication Bypass on FastAPI Routes", "severity": "high", "protocol": "http", "tags": "auth-bypass,lfprojects,mlflow,vkev,vuln", "pixiu-query": ["Body Title:mlflow", "Html Body:mlflow"]}
 {"id": "CVE-2026-31816", "name": "Budibase - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,budibase,unauthenticated,vkev,vuln"}
 {"id": "CVE-2026-82222", "name": "GiveWP <= 4.16.7.1 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "deserialization,givewp,intrusive,vkev,wordpress,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/give/"]}
+{"id": "CVE-2026-49468", "name": "LiteLLM Proxy < 1.84.0 - Host Header Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,litellm,llm", "pixiu-query": ["Favicon Hash:539724359"]}
+{"id": "CVE-2026-80099", "name": "Newfold WordPress Plugins - Unauthenticated Admin Bypass via Empty HMAC Secret", "severity": "high", "protocol": "http", "tags": "auth-bypass,bluehost,hostgator,newfold,vkev,wordpress,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/wp-plugin-crazy-domains"]}
 {"id": "CVE-2026-63030", "name": "WordPress Core 6.9-7.0.1 - Pre-Auth Batch-Route Confusion", "severity": "critical", "protocol": "http", "tags": "batch-api,kev,preauth,route-confusion,vkev,wordpress,wp-core", "pixiu-query": ["Html Body:wordpress"]}
 {"id": "CVE-2026-25895", "name": "FUXA <= 1.2.9 - Unauthenticated Path Traversal to Arbitrary File Write", "severity": "critical", "protocol": "http", "tags": "file-upload,fuxa,path-traversal,scada,unauth,vkev", "pixiu-query": ["Body Title:fuxa"]}
 {"id": "CVE-2026-59801", "name": "9Router - Unauthenticated LLM Provider API Exposure", "severity": "critical", "protocol": "http", "tags": "9router,api-exposure,api-key-leak,misconfig,unauth", "pixiu-query": ["Body Title:9router", "Html Body:9router", "Service Name:20128"]}
@@ -2914,6 +2940,7 @@
 {"id": "CVE-2026-28411", "name": "WeGIA < 3.6.5 - Unauthenticated Authentication Bypass via extract()", "severity": "critical", "protocol": "http", "tags": "auth-bypass,extract,unauth,wegia", "pixiu-query": ["Html Body:wegia"]}
 {"id": "CVE-2026-0560", "name": "LolLMS < 2.2.0 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "lollms,oast,ssrf", "pixiu-query": ["Body Title:lollms"]}
 {"id": "CVE-2026-7467", "name": "Read More & Accordion <= 3.5.7 - Authenticated Privilege Escalation", "severity": "high", "protocol": "http", "tags": "authenticated,privilege-escalation,ssrf,wordpress,wp,wp-plugin"}
+{"id": "CVE-2026-89063", "name": "Bookly <=28.1 - IDOR Unauthenticated Sensitive Data Access", "severity": "high", "protocol": "http", "tags": "bookly,idor,unauth,wordpress,wp-plugin", "pixiu-query": ["Html Body:booklyl10nglobal"]}
 {"id": "CVE-2026-9082", "name": "Drupal Core - Anonymous SQL Injection via PostgreSQL Entity Query", "severity": "critical", "protocol": "http", "tags": "drupal,kev,postgresql,sqli,vkev", "pixiu-query": ["Html Body:drupal"]}
 {"id": "CVE-2026-24207", "name": "NVIDIA Triton Inference Server <= 26.02 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "ai,auth-bypass,ml,nvidia,triton", "pixiu-query": ["Body Title:triton", "Service Name:8080"]}
 {"id": "CVE-2026-55450", "name": "Langflow < 1.9.1 - Unauthenticated File Upload", "severity": "critical", "protocol": "http", "tags": "intrusive,langflow,unauth,vkev"}
@@ -2922,7 +2949,7 @@
 {"id": "CVE-2026-38361", "name": "dash-uploader 0.1.0 - 0.7.0a2 - Denial-of-Service via flowTotalChunks", "severity": "high", "protocol": "http", "tags": "dash-uploader,passive,python,unauth", "pixiu-query": ["Html Body:_dash-undo-redo"]}
 {"id": "CVE-2026-81578", "name": "PaperCut NG/MF <=26.0.4 - Unauthenticated ConfigEditor Access via Tapestry Complex-Direct", "severity": "critical", "protocol": "http", "tags": "auth-bypass,kev,papercut,tapestry,unauth,vkev", "pixiu-query": ["Body Title:papercut"]}
 {"id": "CVE-2026-42281", "name": "MagicMirror <= 2.35.0 - Server-Side Request Forgery", "severity": "critical", "protocol": "http", "tags": "magicmirror,oast,oob,ssrf,unauth", "pixiu-query": ["Body Title:magicmirror"]}
-{"id": "CVE-2026-63077", "name": "JetBrains TeamCity < 2026.1.3, 2025.11.7 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "deserialization,intrusive,jetbrains,kev,oast,teamcity,vkev", "pixiu-query": ["Body Title:teamcity"]}
+{"id": "CVE-2026-63077", "name": "JetBrains TeamCity < 2026.1.3, 2025.11.7 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "deserialization,intrusive,jetbrains,kev,teamcity,vkev", "pixiu-query": ["Body Title:teamcity"]}
 {"id": "CVE-2026-26190", "name": "Milvus - Unauthenticated Metrics API Access", "severity": "critical", "protocol": "http", "tags": "auth-bypass,milvus,unauth,vkev", "pixiu-query": ["Html Body:404 page not found", "Service Name:9091"]}
 {"id": "CVE-2026-0545", "name": "MLflow Job API - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,mlflow", "pixiu-query": ["Body Title:mlflow"]}
 {"id": "CVE-2026-44338", "name": "PraisonAI - Authentication Bypass", "severity": "high", "protocol": "http", "tags": "auth-bypass,praisonai,vkev", "pixiu-query": ["Html Body:praisonai"]}
@@ -2932,10 +2959,12 @@
 {"id": "CVE-2026-56291", "name": "Balbooa Forms < 2.4.1 - Unauthenticated Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "baforms,balbooa,file-upload,joomla,kev,vkev,vuln", "pixiu-query": ["Html Body:com_baforms"]}
 {"id": "CVE-2026-82329", "name": "JFrog Artifactory Access Blank Join Key Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,jfrog,kev,vkev", "pixiu-query": ["Body Title:jfrog"]}
 {"id": "CVE-2026-10768", "name": "Drupal LocalGov Workflows < 1.6.0 - Information Disclosure", "severity": "high", "protocol": "http", "tags": "drupal,exposure,localgov", "pixiu-query": ["Html Body:/modules/contrib/localgov"]}
-{"id": "CVE-2026-33057", "name": "Mesop AI Sandbox <= 1.2.2 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "mesop,oss", "pixiu-query": ["Html Body:mesop"]}
+{"id": "CVE-2026-33057", "name": "Mesop AI Sandbox <= 1.2.2 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "mesop,oss,vkev", "pixiu-query": ["Html Body:mesop"]}
 {"id": "CVE-2026-0702", "name": "VidShop for WooCommerce <= 1.1.4 - SQL Injection", "severity": "high", "protocol": "http", "tags": "sqli,unauth,vidshop,woocommerce,wordpress"}
 {"id": "CVE-2026-24477", "name": "AnythingLLM - Information Disclosure", "severity": "high", "protocol": "http", "tags": "anything-llm,api,info-leak,vkev"}
 {"id": "CVE-2026-23482", "name": "Blinko < 1.8.4 - Path Traversal", "severity": "high", "protocol": "http", "tags": "blinko,blinko-space,lfi,traversal", "pixiu-query": ["Favicon Hash:-1446811182", "Favicon Hash:-717082057"]}
+{"id": "CVE-2026-86218", "name": "N-able N-central <2026.3.1.14 - Pre-Authentication Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "kev,n-able,n-central,passive,static-code-injection,unauth,vkev", "pixiu-query": ["Body Title:n-central", "Body Title:n-central login redirect"]}
+{"id": "CVE-2026-89013", "name": "Dolibarr < 24.0.0 - Authorization Bypass via hashp Parameter", "severity": "high", "protocol": "http", "tags": "auth-bypass,dolibarr,file-read,vkev", "pixiu-query": ["Body Title:dolibarr", "Html Body:dolibarr"]}
 {"id": "CVE-2026-5027", "name": "Langflow <= 1.8.4 - Path Traversal to RCE via File Upload", "severity": "high", "protocol": "http", "tags": "intrusive,langflow,lfi,vkev", "pixiu-query": ["Body Title:langflow"]}
 {"id": "CVE-2026-17594", "name": "Sonatype Nexus Repository < 3.95.0 - Privilege Escalation via Repository Format Mismatch", "severity": "high", "protocol": "http", "tags": "authenticated,intrusive,nexus,pri-esc,sonatype", "pixiu-query": ["Body Title:sonatype nexus repository"]}
 {"id": "CVE-2026-38360", "name": "dash-uploader 0.1.0 - 0.7.0a2 - Unauthenticated Arbitrary File Write via Path Traversal", "severity": "critical", "protocol": "http", "tags": "dash-uploader,file-write,path-traversal,python,unauth", "pixiu-query": ["Html Body:_dash-undo-redo"]}
@@ -2945,7 +2974,7 @@
 {"id": "CVE-2026-39468", "name": "Meta Box <= 5.11.1 - Arbitrary File Deletion", "severity": "high", "protocol": "http", "tags": "file-deletion,meta-box,passive,wordpress,wp,wp-plugin"}
 {"id": "CVE-2026-34234", "name": "CtrlPanel <= 1.1.1 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "ctrlpanel,oast,vkev", "pixiu-query": ["Body Title:ctrlpanel", "Html Body:ctrlpanel"]}
 {"id": "CVE-2026-21858", "name": "n8n Webhooks - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "n8n,vkev,vuln,workflow", "pixiu-query": ["Favicon Hash:-831756631"]}
-{"id": "CVE-2026-32255", "name": "Kan <= 0.5.4 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "kan,oast,ssrf,unauth", "pixiu-query": ["Body Title:kan", "Html Body:_next"]}
+{"id": "CVE-2026-32255", "name": "Kan <= 0.5.4 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "kan,oast,ssrf,unauth,vkev", "pixiu-query": ["Body Title:kan", "Html Body:_next"]}
 {"id": "CVE-2026-29059", "name": "Windmill/Nextcloud Flow < 1.603.3 - Unauthenticated Path Traversal", "severity": "critical", "protocol": "http", "tags": "lfi,nextcloud,unauth,vkev,windmill", "pixiu-query": ["Html Body:svelte-global-loader", "Html Body:windmill"]}
 {"id": "CVE-2026-58138", "name": "Orkes Conductor 3.21.21-3.30.1 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "conductor,graalvm,intrusive,vkev", "pixiu-query": ["Body Title:conductor ui"]}
 {"id": "CVE-2026-4257", "name": "WordPress Contact Form by Supsystic - Server-Side Template Injection", "severity": "critical", "protocol": "http", "tags": "contact-form-by-supsystic,ssti,twig,unauth,wordpress,wp-plugin", "pixiu-query": ["Html Body:wordpress"]}
@@ -2964,6 +2993,7 @@
 {"id": "CVE-2026-18963", "name": "Keycloak < 26.7.2 - Unauthenticated Account Takeover via Reset-Credentials Bypass", "severity": "critical", "protocol": "http", "tags": "account-takeover,auth-bypass,critical,keycloak,vkev", "pixiu-query": ["Body Title:log in to keycloak", "Body Title:sign in to keycloak"]}
 {"id": "CVE-2026-64849", "name": "MLflow Webhook SSRF - Unauthenticated Full-Read via Redirect Bypass", "severity": "critical", "protocol": "http", "tags": "kev,mlflow,oast,oss,ssrf,vkev,webhook", "pixiu-query": ["Body Title:mlflow"]}
 {"id": "CVE-2026-41640", "name": "NocoBase - SQL Injection", "severity": "high", "protocol": "http", "tags": "authenticated,nocobase,sqli"}
+{"id": "CVE-2026-25703", "name": "NeuVector - Information Disclosure", "severity": "high", "protocol": "http", "tags": "auth-bypass,disclosure,manager,neuvector,suse"}
 {"id": "CVE-2026-55224", "name": "MineAdmin < 3.2.0-alpha.2 - Plugin Path Traversal to RCE", "severity": "high", "protocol": "http", "tags": "default-login,mineadmin,path-traversal", "pixiu-query": ["Html Body:mineadmin"]}
 {"id": "CVE-2026-48558", "name": "SimpleHelp <=5.5.15 - OIDC JWT Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,intrusive,jwt,kev,oidc,simplehelp,vkev,vuln", "pixiu-query": ["Html Body:simplehelp"]}
 {"id": "CVE-2026-42271", "name": "LiteLLM - Command Injection", "severity": "critical", "protocol": "http", "tags": "command-injection,kev,litellm,mcp,starlette,vkev"}
@@ -2975,9 +3005,10 @@
 {"id": "CVE-2026-30958", "name": "OneUptime < 10.0.21 - Path Traversal", "severity": "high", "protocol": "http", "tags": "lfi,oneuptime,path-traversal,unauth,vuln", "pixiu-query": ["Body Title:oneuptime"]}
 {"id": "CVE-2026-19598", "name": "Pods <= 3.3.9 - Unauthenticated Privilege Escalation via pods_admin AJAX Router", "severity": "critical", "protocol": "http", "tags": "intrusive,pods,privesc,unauth,vkev,wordpress,wp-plugin"}
 {"id": "CVE-2026-40280", "name": "Gotenberg <= 8.30.1 - Server Side Request Forgery", "severity": "critical", "protocol": "http", "tags": "downloadfrom,gotenberg,oast,ssrf", "pixiu-query": ["Html Body:gotenberg"]}
+{"id": "CVE-2026-85688", "name": "TEN Framework - Arbitrary File Read & Write", "severity": "critical", "protocol": "http", "tags": "ai,lfi,ten-framework,tman,unauth", "pixiu-query": ["Body Title:ten manager"]}
 {"id": "CVE-2026-3395", "name": "MaxSite CMS <=109.1 - Remote Code Execution", "severity": "high", "protocol": "http", "tags": "cms,eval,maxsite,vkev"}
 {"id": "CVE-2026-33626", "name": "LMDeploy - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "llm,lmdeploy,oast,ssrf,unauth,vkev"}
-{"id": "CVE-2026-42796", "name": "Arelle < 2.39.10 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "arelle,oast,unauth", "pixiu-query": ["Html Body:arelle web services"]}
+{"id": "CVE-2026-42796", "name": "Arelle < 2.39.10 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "arelle,oast,unauth,vkev", "pixiu-query": ["Html Body:arelle web services"]}
 {"id": "CVE-2026-27971", "name": "Qwik - Unauthenticated RCE via server$ Deserialization", "severity": "critical", "protocol": "http", "tags": "deserialization,qwik,vkev", "pixiu-query": ["Html Body:q:version"]}
 {"id": "CVE-2026-26265", "name": "Discourse - Private User Field Disclosure via Directory Items IDOR", "severity": "high", "protocol": "http", "tags": "discourse,exposure,idor,unauth", "pixiu-query": ["Html Body:discourse"]}
 {"id": "CVE-2026-8857", "name": "MediaWiki EasyTimeline - Code Injection RCE", "severity": "high", "protocol": "http", "tags": "authenticated,easytimeline,intrusive,mediawiki,timeline,vuln", "pixiu-query": ["Html Body:mediawiki"]}
@@ -3054,7 +3085,7 @@
 {"id": "CVE-2025-20188", "name": "Cisco IOS XE WLC - Arbitrary File Upload", "severity": "critical", "protocol": "http", "tags": "cisco,file-upload,intrusive,vkev,vuln", "pixiu-query": ["Service Name:8443"]}
 {"id": "CVE-2025-3102", "name": "SureTriggers – All-in-One Automation Platform ≤ 1.0.78 - Authentication Bypass", "severity": "high", "protocol": "http", "tags": "intrusive,ottokit,priv,suretriggers,vkev,vuln,wordpress,wp,wp-plugin"}
 {"id": "CVE-2025-71243", "name": "SPIP Saisies - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "oast,spip,vkev", "pixiu-query": ["Html Body:spip"]}
-{"id": "CVE-2025-1974", "name": "Ingress-Nginx Controller - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "cloud,devops,ingress,k8s,kubernetes,nginx,vuln", "pixiu-query": ["Service Name:8443"]}
+{"id": "CVE-2025-1974", "name": "Ingress-Nginx Controller - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "cloud,devops,ingress,k8s,kubernetes,nginx,vkev,vuln", "pixiu-query": ["Service Name:8443"]}
 {"id": "CVE-2025-48954", "name": "Discourse OAuth Social Login - Cross-site Scripting", "severity": "high", "protocol": "http", "tags": "discourse,oauth,vuln,xss", "pixiu-query": ["Html Body:discourse"]}
 {"id": "CVE-2025-34028", "name": "Commvault - SSRF via /commandcenter/deployWebpackage.do", "severity": "critical", "protocol": "http", "tags": "commvault,kev,oast,ssrf,vkev,vuln", "pixiu-query": ["Favicon Hash:1209838013"]}
 {"id": "CVE-2025-32969", "name": "XWiki REST API Query - SQL Injection", "severity": "critical", "protocol": "http", "tags": "rest-api,sqli,vkev,vuln,xwiki", "pixiu-query": ["Html Body:data-xwiki-reference"]}
@@ -3181,7 +3212,7 @@
 {"id": "CVE-2025-52488", "name": "DNN (DotNetNuke) - Unicode Path Normalization NTLM Hash Disclosure", "severity": "high", "protocol": "http", "tags": "dnnsoftware,dotnetnuke,file-upload,ntlm,oast,oob,oss,vkev,vuln", "pixiu-query": ["Favicon Hash:-1465479343", "Html Body:dotnetnuke"]}
 {"id": "CVE-2025-67303", "name": "ComfyUI-Manager < 3.38 - Configuration Overwrite", "severity": "critical", "protocol": "http", "tags": "comfyui,comfyui-manager,intrusive,vkev,vuln", "pixiu-query": ["Body Title:comfyui"]}
 {"id": "CVE-2025-45854", "name": "JEHC-BPM - Remote Code Execute", "severity": "critical", "protocol": "http", "tags": "jehc-bpm,vuln", "pixiu-query": ["Html Body:jehc"]}
-{"id": "CVE-2025-55184", "name": "React Server Components - Denial of Service", "severity": "high", "protocol": "http", "tags": "nextjs,react,vkev,vuln", "pixiu-query": ["Html Body:next.js"]}
+{"id": "CVE-2025-55184", "name": "React Server Components - Denial of Service", "severity": "high", "protocol": "http", "tags": "dos,nextjs,react,vkev", "pixiu-query": ["Html Body:next.js"]}
 {"id": "CVE-2025-3515", "name": "Contact Form 7 Drag and Drop Multiple File Upload - Arbitrary File Upload", "severity": "high", "protocol": "http", "tags": "contact-form-7,file-upload,intrusive,vkev,vuln,wordpress,wp"}
 {"id": "CVE-2025-26399", "name": "SolarWinds Web Help Desk < 12.8.7 - AjaxProxy Deserialization RCE", "severity": "critical", "protocol": "http", "tags": "deserialization,kev,passive,solarwinds,vkev,webhelpdesk", "pixiu-query": ["Favicon Hash:1895809524"]}
 {"id": "CVE-2025-58443", "name": "FOGProject <= 1.5.10.1673 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,fogproject,vkev,vuln", "pixiu-query": ["Favicon Hash:-1952619005"]}
@@ -3193,6 +3224,7 @@
 {"id": "CVE-2025-27134", "name": "Joplin 3.3.3 Server - Privilege Escalation", "severity": "high", "protocol": "http", "tags": "auth,default-login,joplin,oss,vuln", "pixiu-query": ["Body Title:joplin server"]}
 {"id": "CVE-2025-2746", "name": "Kentico Xperience 13 CMS - Staging Service Authentication Bypass (WT-2025-0011)", "severity": "critical", "protocol": "http", "tags": "auth-bypass,kentico,kev,stag,vkev,vuln,xperience13", "pixiu-query": ["Html Body:kentico-cms"]}
 {"id": "CVE-2025-8085", "name": "Ditty < 3.1.58 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "ditty-news-ticker,metaphorcreations,vkev,vuln,wordpress,wp,wp-plugin,wpscan", "pixiu-query": ["Html Body:/wp-content/plugins/ditty-news-ticker/"]}
+{"id": "CVE-2025-34033", "name": "Blue Angel Software Suite (5V Technologies) - OS Command Injection", "severity": "high", "protocol": "http", "tags": "authenticated,blueangel,cmdi,iot,vkev,voip", "pixiu-query": ["Body Title:analog telephone adapter"]}
 {"id": "CVE-2025-58179", "name": "Astro Cloudflare Adapter - Server Side Request Forgery", "severity": "high", "protocol": "http", "tags": "astro,cloudflare,ssrf,vkev,vuln,xss"}
 {"id": "CVE-2025-55190", "name": "ArgoCD Project API Token Repository Credentials Exposure", "severity": "critical", "protocol": "http", "tags": "argocd,credentials,exposure,gitops,kubernetes,vkev,vuln", "pixiu-query": ["Body Title:argo cd"]}
 {"id": "CVE-2025-1361", "name": "IP2Location Country Blocker < 2.38.9 - Unauthenticated Information Disclosure", "severity": "high", "protocol": "http", "tags": "ip2location-country-blocker,unauth,wordpress,wp-plugin,wp-scan", "pixiu-query": ["Html Body:/wp-content/plugins/ip2location-country-blocker/"]}
@@ -3237,6 +3269,7 @@
 {"id": "CVE-2025-34152", "name": "Shenzhen Aitemi M300 Wi-Fi Repeater – Unauthenticated Remote Command Execution via `time` Parameter", "severity": "critical", "protocol": "http", "tags": "aitemi,m300,unauth,vkev,vuln,wifi", "pixiu-query": ["Favicon Hash:-741058468"]}
 {"id": "CVE-2025-20281", "name": "Cisco ISE - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "cisco,cisco-ise,kev,oast,oob,vkev,vuln", "pixiu-query": ["Body Title:identity services engine"]}
 {"id": "CVE-2025-4009", "name": "Evertz SDVN 3080ipx-10G - Unauthenticated Arbitrary Command Injection", "severity": "critical", "protocol": "http", "tags": "evertz,unauth,vkev,vuln", "pixiu-query": ["Html Body:evertz.min.css"]}
+{"id": "CVE-2025-62593", "name": "Ray < 2.52.0 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "kev,ray,vkev", "pixiu-query": ["Favicon Hash:463802404", "Html Body:ray dashboard"]}
 {"id": "CVE-2025-14124", "name": "Team WordPress Plugin (TLP Team) <= 5.0.9 - SQL Injection", "severity": "high", "protocol": "http", "tags": "sqli,tlp-team,wordpress,wp,wp-plugin", "pixiu-query": ["Html Body:rt-team-container", "Html Body:tlp-team"]}
 {"id": "CVE-2025-55182", "name": "React Server Components - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "kev,nextjs,oast,react,vkev,vuln", "pixiu-query": ["Html Body:next.js"]}
 {"id": "CVE-2025-46822", "name": "Java-springboot-codebase 1.1 - Arbitrary File Read", "severity": "high", "protocol": "http", "tags": "java,lfi,springboot,vuln"}
@@ -3266,6 +3299,7 @@
 {"id": "CVE-2025-28228", "name": "Electrolink FM/DAB/TV Transmitter - Credentials Disclosure", "severity": "high", "protocol": "http", "tags": "electrolink,info-leak,vuln", "pixiu-query": ["Body Title:electrolink"]}
 {"id": "CVE-2025-2609", "name": "MagnusBilling Login Logs - Cross-Site Scripting", "severity": "high", "protocol": "http", "tags": "authenticated,mbilling,stored,vkev,vuln,xss", "pixiu-query": ["Html Body:magnusbilling"]}
 {"id": "CVE-2025-1023", "name": "ChurchCRM - SQL Injection", "severity": "critical", "protocol": "http", "tags": "authenticated,churchcrm,sqli,vkev,vuln", "pixiu-query": ["Body Title:churchcrm", "Html Body:churchcrm"]}
+{"id": "CVE-2025-11452", "name": "Asgaros Forum < 3.2.0 - SQL Injection", "severity": "high", "protocol": "http", "tags": "asgaros-forum,sqli,wordpress,wp-plugin", "pixiu-query": ["Html Body:/wp-content/plugins/asgaros-forum"]}
 {"id": "CVE-2025-12841", "name": "WordPress Bookit < 2.5.1 - Unauthenticated Stripe Settings Update", "severity": "high", "protocol": "http", "tags": "bookit,intrusive,stripe,unauth,wordpress,wp,wp-plugin"}
 {"id": "CVE-2025-64500", "name": "Symfony HttpFoundation - Access Control Bypass via PATH_INFO", "severity": "high", "protocol": "http", "tags": "auth-bypass,symfony"}
 {"id": "CVE-2025-2221", "name": "WordPress WPCOM Member <= 1.7.6 - SQL Injection", "severity": "high", "protocol": "http", "tags": "sqli,unauthenticated,wordpress,wp-plugin,wpcom-member", "pixiu-query": ["Html Body:wordpress", "Html Body:wpcom-member"]}
@@ -3491,7 +3525,7 @@
 {"id": "CVE-2024-31982", "name": "XWiki < 4.10.20 - Remote code execution", "severity": "critical", "protocol": "http", "tags": "vkev,vuln,xwiki", "pixiu-query": ["Html Body:data-xwiki-reference"]}
 {"id": "CVE-2024-46507", "name": "Yeti Platform < 2.1.12 - Server-Side Template Injection to RCE", "severity": "high", "protocol": "http", "tags": "intrusive,platform,ssti,vkev,vuln,yeti", "pixiu-query": ["Html Body:yeti</title>"]}
 {"id": "CVE-2024-8943", "name": "LatePoint <= 5.0.12 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,latepoint,vkev,wordpress,wp,wp-plugin"}
-{"id": "CVE-2024-5522", "name": "WordPress HTML5 Video Player < 2.5.27 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "html5-video-player,sqli,vuln,wordpress,wp,wp-plugin,wpscan"}
+{"id": "CVE-2024-5522", "name": "WordPress HTML5 Video Player < 2.5.27 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "html5-video-player,sqli,vkev,vuln,wordpress,wp,wp-plugin,wpscan"}
 {"id": "CVE-2024-27199", "name": "TeamCity < 2023.11.4 - Authentication Bypass", "severity": "high", "protocol": "http", "tags": "auth-bypass,jetbrains,kev,teamcity,vkev,vuln", "pixiu-query": ["Html Body:teamcity"]}
 {"id": "CVE-2024-13159", "name": "Ivanti EPM - Credential Coercion Vulnerability in GetHashForWildcardRecursive", "severity": "critical", "protocol": "http", "tags": "epm,ivanti,kev,ntlm,traversal,vkev,vuln", "pixiu-query": ["Favicon Hash:362091310"]}
 {"id": "CVE-2024-5932", "name": "GiveWP - PHP Object Injection", "severity": "critical", "protocol": "http", "tags": "givewp,oast,vkev,vuln,wordpress,wp,wp-plugin"}
@@ -3577,6 +3611,7 @@
 {"id": "CVE-2024-23692", "name": "Rejetto HTTP File Server - Template injection", "severity": "critical", "protocol": "http", "tags": "hfs,kev,rejetto,vkev,vuln", "pixiu-query": ["Banner:httpfileserver httpd"]}
 {"id": "CVE-2024-6205", "name": "PayPlus Payment Gateway < 6.6.9 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "payplus-payment,sqli,time-based-sqli,vkev,vuln,wordpress,wp,wp-plugin,wpscan"}
 {"id": "CVE-2024-47062", "name": "Navidrome < 0.53.0 - Authenticated SQL Injection", "severity": "critical", "protocol": "http", "tags": "authenticated,navidrome,orm-leak,sqli,vuln", "pixiu-query": ["Html Body:content="]}
+{"id": "CVE-2024-57728", "name": "SimpleHelp <= 5.5.7 - Arbitrary File Upload", "severity": "high", "protocol": "http", "tags": "kev,passive,simple-help,simplehelp,vkev", "pixiu-query": ["Body Title:simplehelp", "Html Body:simplehelp"]}
 {"id": "CVE-2024-57049", "name": "TP-Link Archer C20 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "archer-c20,auth-bypass,tp-link,vkev,vuln", "pixiu-query": ["Html Body:archer c20"]}
 {"id": "CVE-2024-9264", "name": "Grafana Post-Auth DuckDB - SQL Injection To File Read", "severity": "critical", "protocol": "http", "tags": "authenticated,grafana,lfr,sqli,vuln", "pixiu-query": ["Body Title:grafana", "Html Body:grafana"]}
 {"id": "CVE-2024-1709", "name": "ConnectWise ScreenConnect 23.9.7 - Authentication Bypass", "severity": "critical", "protocol": "http", "tags": "auth-bypass,connectwise,kev,screenconnect,vkev,vuln", "pixiu-query": ["Favicon Hash:-82958153", "Html Body:screenconnect-remote-support-software"]}
@@ -4024,7 +4059,7 @@
 {"id": "CVE-2022-32026", "name": "Car Rental Management System 1.0 - SQL Injection", "severity": "high", "protocol": "http", "tags": "authenticated,car_rental_management_system_project,carrental,cms,sqli,vkev,vuln", "pixiu-query": ["Html Body:car rental management system"]}
 {"id": "CVE-2022-46071", "name": "Helmet Store Showroom v1.0 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "admin-bypass,helmet,helmet_store_showroom_site_project,sqli,vuln"}
 {"id": "CVE-2022-2488", "name": "Wavlink WN535K2/WN535K3 - OS Command Injection", "severity": "critical", "protocol": "http", "tags": "iot,oast,router,vkev,vuln,wavlink", "pixiu-query": ["Body Title:wi-fi app login"]}
-{"id": "CVE-2022-0412", "name": "WordPress TI WooCommerce Wishlist <1.40.1 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "sqli,templateinvaders,ti-woocommerce-wishlist,time-based-sqli,vuln,woocommerce,wordpress,wp,wp-plugin,wpscan"}
+{"id": "CVE-2022-0412", "name": "WordPress TI WooCommerce Wishlist <1.40.1 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "sqli,templateinvaders,ti-woocommerce-wishlist,time-based-sqli,vkev,vuln,woocommerce,wordpress,wp,wp-plugin,wpscan"}
 {"id": "CVE-2022-0827", "name": "WordPress Best Books <=2.6.3 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "bestbooks,presspage,sqli,time-based-sqli,unauthenticated,vkev,vuln,wordpress,wp,wp-plugin,wpscan"}
 {"id": "CVE-2022-43140", "name": "kkFileView 4.1.0 - Server-Side Request Forgery", "severity": "high", "protocol": "http", "tags": "keking,kkFileview,ssrf,vuln", "pixiu-query": ["Html Body:kkfileview"]}
 {"id": "CVE-2022-0949", "name": "WordPress Stop Bad Bots <6.930 - SQL Injection", "severity": "critical", "protocol": "http", "tags": "sqli,stopbadbots,time-based-sqli,unauth,vuln,wordpress,wp,wp-plugin,wpscan"}
@@ -4433,6 +4468,7 @@
 {"id": "CVE-2023-46604", "name": "Apache ActiveMQ - Remote Code Execution", "severity": "critical", "protocol": "javascript", "tags": "activemq,apache,deserialization,kev,vkev,vuln", "pixiu-query": ["Banner:activemq openwire transport"]}
 {"id": "CVE-2023-45249", "name": "Acronis Cyber Infrastructure - Default Password", "severity": "critical", "protocol": "javascript", "tags": "acronis,default-login,kev,postgresql,vkev,vuln", "pixiu-query": ["Body Title:acronis cyber infrastructure", "Service Name:6432"]}
 {"id": "CVE-2023-34039", "name": "VMWare Aria Operations - Remote Code Execution", "severity": "critical", "protocol": "javascript", "tags": "aria,fuzz,packetstorm,ssh,vmware,vrealize,vuln"}
+{"id": "CVE-2026-27886", "name": "Strapi <=5.36.x - Admin Credential Enumeration", "severity": "critical", "protocol": "http,javascript", "tags": "idor,intrusive,strapi,unauth", "pixiu-query": ["Body Title:strapi", "Html Body:strapi-headless-cms"]}
 {"id": "CVE-2026-0257", "name": "Palo Alto Networks PAN-OS - Authentication Bypass", "severity": "critical", "protocol": "http,javascript", "tags": "auth-bypass,critical,globalprotect,kev,paloalto,pan-os,vkev,vpn", "pixiu-query": ["Body Title:globalprotect", "Service Name:443"]}
 {"id": "CVE-2026-44578", "name": "Next.js WebSocket Upgrade Handler - SSRF", "severity": "high", "protocol": "javascript", "tags": "cloud,nextjs,ssrf,websocket", "pixiu-query": ["Html Body:next.js"]}
 {"id": "CVE-2026-48909", "name": "Joomla SP LMS <= 4.1.3 - Remote Code Execution", "severity": "critical", "protocol": "http", "tags": "deserialization,joomla,splms,unauth,vuln", "pixiu-query": ["Html Body:com_splms", "Html Body:joomla"]}
@@ -4446,7 +4482,6 @@
 {"id": "CVE-2026-55040", "name": "Microsoft SharePoint Server - JWT Authentication Bypass", "severity": "critical", "protocol": "javascript", "tags": "auth-bypass,jwt,kev,microsoft,sharepoint,vkev", "pixiu-query": ["Html Body:/_layouts/"]}
 {"id": "CVE-2026-83548", "name": "SonicWall SMA1000 WorkPlace - Unauthenticated SSRF to CouchDB", "severity": "critical", "protocol": "javascript", "tags": "couchdb,kev,sma,sma1000,sonicwall,ssrf,vkev,workplace", "pixiu-query": ["Html Body:sonicwall", "Html Body:workplace"]}
 {"id": "CVE-2026-16232", "name": "Check Point Security Management Server - SmartConsole Authentication Bypass", "severity": "critical", "protocol": "javascript", "tags": "auth-bypass,checkpoint,kev,smartconsole,vkev", "pixiu-query": ["Service Name:18190"]}
-{"id": "CVE-2025-14847", "name": "MongoDB Server - Information Disclosure (MongoBleed)", "severity": "high", "protocol": "javascript,tcp", "tags": "kev,memory-leak,mongobleed,mongodb,vkev,vuln", "pixiu-query": ["Banner:mongodb"]}
 {"id": "CVE-2025-46819", "name": "Redis  < 8.2.1 Lua Long-String Delimiter - Out-of-Bounds Read", "severity": "high", "protocol": "javascript", "tags": "authenticated,passive,redis,vuln", "pixiu-query": ["Banner:redis"]}
 {"id": "CVE-2025-46817", "name": "Redis < 8.2.1 lua script - Integer Overflow", "severity": "critical", "protocol": "javascript", "tags": "authenticated,passive,redis,vuln", "pixiu-query": ["Banner:redis"]}
 {"id": "CVE-2025-49844", "name": "Redis Lua Parser < 8.2.2 - Use After Free", "severity": "critical", "protocol": "javascript", "tags": "authenticated,passive,redis,vkev,vuln", "pixiu-query": ["Banner:redis"]}
@@ -4571,6 +4606,7 @@
 {"id": "CVE-2026-42167", "name": "ProFTPD mod_sql - Preauth User Backdoor", "severity": "high", "protocol": "tcp", "tags": "ftp,proftpd,sqli,vkev"}
 {"id": "CVE-2026-73570", "name": "Zimbra Collaboration Suite < 10.1.20 - OS Command Injection", "severity": "high", "protocol": "http,tcp", "tags": "kev,oast,smtp,snmp,vkev,zimbra", "pixiu-query": ["Body Title:zimbra collaboration suite", "Body Title:zimbra web client sign in", "Html Body:zimbra collaboration suite web client", "Html Body:zimbra-collaboration-suite"]}
 {"id": "CVE-2015-3306", "name": "ProFTPd - Remote Code Execution", "severity": "critical", "protocol": "tcp", "tags": "edb,ftp,proftpd,vuln"}
+{"id": "CVE-2025-14847", "name": "MongoDB Server - Information Disclosure (MongoBleed)", "severity": "high", "protocol": "tcp", "tags": "kev,memory-leak,mongobleed,mongodb,vkev,vuln", "pixiu-query": ["Banner:mongodb"]}
 {"id": "CVE-2025-25256", "name": "Fortinet FortiSIEM - OS Command Injection", "severity": "critical", "protocol": "tcp", "tags": "fortinet,vkev,vuln", "pixiu-query": ["Favicon Hash:-1341442175", "Html Body:var hst = location.hostname"]}
 {"id": "CVE-2025-8286", "name": "Güralp Systems FMUS Series - Unauthenticated Access", "severity": "critical", "protocol": "tcp", "tags": "guralp,ics,telnet,vuln", "pixiu-query": ["Service Name:4244"]}
 {"id": "CVE-2016-3510", "name": "Oracle WebLogic Server Java Object Deserialization - Remote Code Execution", "severity": "critical", "protocol": "tcp", "tags": "deserialization,oast,oracle,packetstorm,t3,vuln,weblogic", "pixiu-query": ["Banner:oracle weblogic", "Body Title:oracle peoplesoft sign-in"]}

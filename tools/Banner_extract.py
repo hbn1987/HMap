@@ -83,7 +83,16 @@ def extract_http_like_banner(service_data):
     response = result.get("response", {})
 
     # ------------- HTTP-like banner -------------
-    http_version = (response.get("protocol", {}) or {}).get("name", "HTTP/Unknown")
+    protocol = response.get("protocol")
+
+    http_version = (
+        protocol.get("name", "HTTP/Unknown")
+        if isinstance(protocol, dict)
+        else protocol
+        if isinstance(protocol, str) and protocol
+        else "HTTP/Unknown"
+        )
+    
     status_line = response.get("status_line", "No status line")
     headers = response.get("headers", {}) or {}
 

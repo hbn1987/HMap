@@ -2,43 +2,43 @@
   "data": [
     {
       "name": "CN-中国",
-      "value": 1180.72
+      "value": 1490.67
     },
     {
       "name": "US-美国",
-      "value": 813.79
+      "value": 925.65
     },
     {
       "name": "BR-巴西",
-      "value": 719.11
+      "value": 869.46
     },
     {
       "name": "NL-荷兰",
-      "value": 499.62
+      "value": 816.29
     },
     {
       "name": "DE-德国",
-      "value": 389.7
+      "value": 457.37
     },
     {
       "name": "RU-俄罗斯",
-      "value": 358.12
-    },
-    {
-      "name": "FR-法国",
-      "value": 277.84
+      "value": 427.66
     },
     {
       "name": "RO-罗马尼亚",
-      "value": 275.92
+      "value": 354.02
+    },
+    {
+      "name": "FR-法国",
+      "value": 317.84
     },
     {
       "name": "PL-波兰",
-      "value": 241.65
+      "value": 257.3
     },
     {
       "name": "TR-土耳其",
-      "value": 240.22
+      "value": 257.0
     }
   ],
   "unit": "K"
