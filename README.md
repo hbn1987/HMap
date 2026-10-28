@@ -44,13 +44,6 @@ LLM 扫描、资产识别和PoC检测可通过统一入口执行，并串联数�
     bash runner_all.sh -s llm6 
     bash runner_all.sh -s llm4 --part 1
 
-## Embodied Intelligence Scanning
-
-机器人扫描已接入现有HMap调度和资产入库流程：
-
-    bash runner_all.sh -s robot6 
-    bash runner_all.sh -s robot4 --part 1 
-
 ## Reference
 
 ### Scanner
