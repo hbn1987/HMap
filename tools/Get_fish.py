@@ -147,7 +147,11 @@ def read_csv_rows(path, retain_rows=False):
 
 
 def main():
-    uri = resolve_mongodb_uri()
+    # 本地 mongo_env 支持只读账号内置默认串；旧版本没有该参数时回退到通用解析
+    try:
+        uri = resolve_mongodb_uri(readonly=True)
+    except TypeError:
+        uri = resolve_mongodb_uri()
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     historical_ips = set()

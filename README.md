@@ -31,27 +31,6 @@ sudo apt-get update
 
 sudo apt-get install -y mongodb-org
 ```
-
-## Configuration
-
-数据库连接地址与凭据不随代码分发，运行时由 `tools/mongo_env.py` 解析，按以下优先级：
-
-1. 环境变量 `MONGODB_URI`（推荐）
-2. 环境变量 `HMAP_MONGO_URI_FILE` 指向的文件，默认 `~/.hmap/mongodb_uri`
-3. 当前目录下的 `.env` 中的 `MONGODB_URI=...` 行
-
-```shell
-export MONGODB_URI="mongodb://<user>:<password>@<host>:<port>/admin"
-export MONGODB_DB="Hassets"   # 可选，默认 Hassets
-
-# 或者写入本机配置文件（权限 600，不在仓库内）
-mkdir -p ~/.hmap
-printf '%s\n' "mongodb://<user>:<password>@<host>:<port>/admin" > ~/.hmap/mongodb_uri
-chmod 600 ~/.hmap/mongodb_uri
-```
-
-> 请不要把连接串、`.env`、扫描结果等提交到仓库，`.gitignore` 已屏蔽这些路径。
-
 ## Usage
 
 ```shell
@@ -85,6 +64,9 @@ IoT 扫描、资产识别和 PoC 检测由 `runner_iot.py` 统一执行，并可
 | `Hhitlist-service_<date>` | ZGrab + UDP 服务探测结果（LLM + IoT） |
 | `Hhitlist-banner_<date>.jsonl` | LLM 与 IoT 统一 Banner（含 `IoT` 识别字段与 PoC） |
 | `Hhitlist-asset_/dns_/geo_<date>` | 资产、rDNS、GeoIP/ASN |
+| `Hhitlist-verify_<date>.jsonl` | 高优先级验证清单 |
+
+`Hhitlist-verify_<date>.jsonl` 是面向人工/自动化验证的任务清单：按设备类型优先级排序（摄像头、门禁、工控设备、个人机优先），记录 IP、设备类型、厂商、型号、固件、置信度、命中服务与 Banner、`First Seen` / `Last Seen`。
 
 常用参数：
 
