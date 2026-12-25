@@ -1,618 +1,242 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+"""Incrementally export new vulnerability assets from MongoDB, deduplicated by IP.
 
-import os
-import json
+Requires: pip install pymongo
+Set MONGODB_URI in the environment before running.
+"""
+
 import csv
-from pathlib import Path
+import json
+import os
+import sys
+import tempfile
 from datetime import datetime
-from pymongo import MongoClient, DESCENDING
-from pymongo.errors import (
-    ServerSelectionTimeoutError,
-    OperationFailure
-)
+from collections import Counter
+from pathlib import Path
 
+from pymongo import DESCENDING, MongoClient
+from pymongo.errors import PyMongoError
 
-MONGODB_URI = os.getenv(
-    "MONGODB_URI",
-    "mongodb://hassets_ro:4eMeo38k5LQvXJoOvRs@81.68.128.201:30000/admin"
-)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mongo_env import resolve_mongodb_uri
 
 DB_NAME = "Hassets"
 COLLECTION_NAME = "Hassets_latest"
-
-OUTPUT_DIR = str(Path(__file__).resolve().parent / "data" / "fish")
+OUTPUT_DIR = Path(__file__).resolve().parent.parent / "fish"
 TODAY = datetime.now().strftime("%Y-%m-%d")
-
-os.makedirs(
-    OUTPUT_DIR,
-    exist_ok=True
-)
-
-OUTPUT_CSV = os.path.join(
-    OUTPUT_DIR,
-    f"PX-fish_{TODAY}.csv"
-)
+OUTPUT_CSV = OUTPUT_DIR / f"PX-fish_{TODAY}.csv"
+FILE_PATTERN = "PX-fish_*.csv"
 
 TARGET_COUNTRIES = [
-    # 北美洲
     "US", "CA", "MX",
-
-    # 中美洲
     "BZ", "CR", "SV", "GT", "HN", "NI", "PA",
-
-    # 加勒比地区
     "AG", "BS", "BB", "CU", "DM", "DO", "GD",
     "HT", "JM", "KN", "LC", "VC", "TT",
-
-    # 南美洲
     "AR", "BO", "BR", "CL", "CO", "EC",
-    "GY", "PY", "PE", "SR", "UY", "VE"
+    "GY", "PY", "PE", "SR", "UY", "VE",
 ]
 
 OUTPUT_FIELDS = [
-    "ip",
-    "domain_name",
-    "country",
-    "asn",
-    "as_name",
-    "service_name",
-    "poc_severity",
-    "os_device_type",
-    "os_name",
-    "org_name",
-    "org_category",
-    "poc_map",
-    "timestamp"
+    "ip", "domain_name", "country", "asn", "as_name", "service_name",
+    "poc_severity", "os_device_type", "os_name", "org_name",
+    "org_category", "poc_map", "timestamp",
 ]
 
+QUERY = {
+    "country": {"$in": TARGET_COUNTRIES},
+    "poc_map": {"$exists": True, "$nin": [None, "", [], {}]},
+}
+PROJECTION = {
+    "_id": 0, "ip": 1, "domain_name": 1, "country": 1,
+    "asn": 1, "as_name": 1, "services.service_name": 1,
+    "poc_severity": 1, "os_device_type": 1, "os_name": 1,
+    "org_name": 1, "org_category": 1, "poc_map": 1, "timestamp": 1,
+}
 
-def is_non_empty_poc_map(value):
-    """
-    判断 poc_map 是否非空。
-    """
 
+def nonempty_poc(value):
     if value is None:
         return False
-
     if isinstance(value, str):
-        return value.strip() != ""
-
+        return bool(value.strip())
     if isinstance(value, (list, dict)):
-        return len(value) > 0
-
+        return bool(value)
     return True
 
 
-def extract_service_name(services):
-    """
-    从 services 数组中提取所有 service_name。
+def normalize_ip(value):
+    """Use a consistent textual IP representation for CSV comparisons."""
+    return str(value).strip() if value is not None else ""
 
-    MongoDB 示例结构：
 
-    "services": [
-        {
-            "service_name": "FTP-21",
-            "banner": "...",
-            "banner_hash": 123456
-        },
-        {
-            "service_name": "HTTP-80",
-            "banner": "...",
-            "banner_hash": 789012
-        }
-    ]
-
-    输出：
-
-    FTP-21;HTTP-80
-    """
-
-    if not services:
+def service_names(services):
+    if isinstance(services, dict):
+        services = [services]
+    if not isinstance(services, list):
         return ""
-
-    service_names = []
-
-    # services 是 list
-    if isinstance(services, list):
-
-        for service in services:
-
-            if not isinstance(service, dict):
-                continue
-
-            service_name = service.get(
-                "service_name"
-            )
-
-            if not service_name:
-                continue
-
-            # service_name 本身是 list
-            if isinstance(
-                service_name,
-                list
-            ):
-
-                for name in service_name:
-
-                    if (
-                        name
-                        and name not in service_names
-                    ):
-                        service_names.append(
-                            str(name)
-                        )
-
-            else:
-
-                if (
-                    service_name
-                    not in service_names
-                ):
-                    service_names.append(
-                        str(service_name)
-                    )
-
-    # 兼容 services 是 dict
-    elif isinstance(
-        services,
-        dict
-    ):
-
-        service_name = services.get(
-            "service_name"
-        )
-
-        if isinstance(
-            service_name,
-            list
-        ):
-
-            for name in service_name:
-
-                if (
-                    name
-                    and name not in service_names
-                ):
-                    service_names.append(
-                        str(name)
-                    )
-
-        elif service_name:
-
-            service_names.append(
-                str(service_name)
-            )
-
-    return ";".join(
-        service_names
-    )
+    names = []
+    seen = set()
+    for service in services:
+        if not isinstance(service, dict):
+            continue
+        value = service.get("service_name")
+        for item in (value if isinstance(value, list) else [value]):
+            if item is not None and str(item).strip():
+                name = str(item)
+                if name not in seen:
+                    seen.add(name)
+                    names.append(name)
+    return ";".join(names)
 
 
 def format_timestamp(value):
-    """
-    时间戳转换为 YYYY-MM-DD。
-
-    支持：
-    13位毫秒时间戳：
-        1785363510881
-
-    10位秒级时间戳：
-        1785363510
-
-    输出：
-        2026-07-30
-
-    注意：
-    datetime.fromtimestamp() 使用服务器本地时区。
-    """
-
-    if value is None:
+    if value is None or value == "":
         return ""
-
-    if value == "":
-        return ""
-
     try:
-
-        timestamp = float(value)
-
-        # 毫秒时间戳
-        # 例如：
-        # 1785363510881
-        if timestamp > 10**12:
-            timestamp = timestamp / 1000.0
-
-        dt = datetime.fromtimestamp(
-            timestamp
-        )
-
-        return dt.strftime(
-            "%Y-%m-%d"
-        )
-
-    except (
-        ValueError,
-        TypeError,
-        OSError,
-        OverflowError
-    ):
-
-        # 如果无法解析，
-        # 保留原始值
+        if isinstance(value, datetime):
+            return value.strftime("%Y-%m-%d")
+        stamp = float(value)
+        if stamp > 10**12:
+            stamp /= 1000.0
+        return datetime.fromtimestamp(stamp).strftime("%Y-%m-%d")
+    except (ValueError, TypeError, OverflowError, OSError):
         return str(value)
 
 
-def normalize_csv_value(value):
-    """
-    MongoDB 数据转换为 CSV 可写格式。
-    """
-
+def csv_value(value):
     if value is None:
         return ""
-
-    if isinstance(
-        value,
-        (list, dict)
-    ):
-
-        return json.dumps(
-            value,
-            ensure_ascii=False
-        )
-
-    return value
+    if isinstance(value, (list, dict)):
+        return json.dumps(value, ensure_ascii=False, default=str)
+    return str(value)
 
 
-def check_mongodb_connection(client):
+def build_row(doc, ip):
+    row = {field: doc.get(field, "") for field in OUTPUT_FIELDS}
+    row["ip"] = ip
+    row["service_name"] = service_names(doc.get("services", []))
+    row["timestamp"] = format_timestamp(doc.get("timestamp"))
+    return {key: csv_value(value) for key, value in row.items()}
+
+
+def read_csv_rows(path, retain_rows=False):
+    """Read IPs, and optionally keep rows for same-day re-runs.
+
+    Raise on a missing IP column or malformed CSV rather than silently
+    skipping the file and accidentally re-exporting old assets.
     """
-    检查 MongoDB 连接。
-    """
-
-    try:
-
-        client.admin.command(
-            "ping"
-        )
-
-        print(
-            "[+] MongoDB connection successful."
-        )
-
-        return True
-
-    except ServerSelectionTimeoutError as e:
-
-        print(
-            "[-] MongoDB connection failed: "
-            "server selection timeout."
-        )
-
-        print(e)
-
-        return False
-
-    except OperationFailure as e:
-
-        print(
-            "[-] MongoDB authentication failed "
-            "or operation not allowed."
-        )
-
-        print(e)
-
-        return False
-
-    except Exception as e:
-
-        print(
-            "[-] MongoDB connection failed."
-        )
-
-        print(e)
-
-        return False
+    ips = set()
+    rows = []
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or "ip" not in reader.fieldnames:
+            raise ValueError(f"CSV missing 'ip' column: {path}")
+        if retain_rows and not set(OUTPUT_FIELDS).issubset(reader.fieldnames):
+            raise ValueError(f"Today's CSV is missing expected columns: {path}")
+        for row in reader:
+            if None in row:
+                raise ValueError(f"Malformed CSV row in {path}")
+            ip = normalize_ip(row.get("ip"))
+            if not ip or ip in ips:
+                continue
+            ips.add(ip)
+            if retain_rows:
+                rows.append({key: row.get(key, "") for key in OUTPUT_FIELDS})
+    return ips, rows
 
 
 def main():
+    uri = resolve_mongodb_uri()
 
-    client = MongoClient(
-        MONGODB_URI,
-        serverSelectionTimeoutMS=5000
-    )
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    historical_ips = set()
+    historical_files = 0
+    for path in sorted(OUTPUT_DIR.glob(FILE_PATTERN)):
+        if path.resolve() == OUTPUT_CSV.resolve():
+            continue
+        file_ips, _ = read_csv_rows(path)
+        historical_ips.update(file_ips)
+        historical_files += 1
 
-    if not check_mongodb_connection(
-        client
-    ):
-        return
+    today_rows = []
+    today_ips = set()
+    if OUTPUT_CSV.exists():
+        today_ips, today_rows = read_csv_rows(OUTPUT_CSV, retain_rows=True)
 
-    db = client[
-        DB_NAME
-    ]
+    print(f"[+] Historical CSV files : {historical_files}")
+    print(f"[+] Historical unique IPs: {len(historical_ips):,}")
+    print(f"[+] Today's existing IPs : {len(today_ips):,}")
+    print(f"[+] Output               : {OUTPUT_CSV}")
 
-    col = db[
-        COLLECTION_NAME
-    ]
+    stats = {"examined": 0, "historical": 0, "same_day": 0,
+             "current_dup": 0, "empty_ip": 0, "empty_poc": 0, "new": 0}
+    exported_ips = set()
+    new_by_country = Counter()
+    tmp_path = None
 
-    #
-    # 检查数据库
-    #
-    if DB_NAME not in client.list_database_names():
+    try:
+        with MongoClient(uri, serverSelectionTimeoutMS=10000,
+                         connectTimeoutMS=10000, socketTimeoutMS=120000) as client:
+            client.admin.command("ping")
+            col = client[DB_NAME][COLLECTION_NAME]
+            # Newest record per IP first; requires timestamp values of consistent type.
+            cursor = col.find(QUERY, PROJECTION, no_cursor_timeout=True).sort(
+                "timestamp", DESCENDING).batch_size(1000)
+            try:
+                with tempfile.NamedTemporaryFile(
+                    "w", encoding="utf-8-sig", newline="", suffix=".tmp",
+                    prefix=".PX-fish_", dir=OUTPUT_DIR, delete=False
+                ) as handle:
+                    tmp_path = Path(handle.name)
+                    writer = csv.DictWriter(handle, fieldnames=OUTPUT_FIELDS)
+                    writer.writeheader()
+                    for row in today_rows:
+                        writer.writerow(row)
+                    for doc in cursor:
+                        stats["examined"] += 1
+                        if not nonempty_poc(doc.get("poc_map")):
+                            stats["empty_poc"] += 1
+                            continue
+                        ip = normalize_ip(doc.get("ip"))
+                        if not ip:
+                            stats["empty_ip"] += 1
+                        elif ip in historical_ips:
+                            stats["historical"] += 1
+                        elif ip in today_ips:
+                            stats["same_day"] += 1
+                        elif ip in exported_ips:
+                            stats["current_dup"] += 1
+                        else:
+                            row = build_row(doc, ip)
+                            writer.writerow(row)
+                            country = (row.get("country") or "UNKNOWN").strip().upper() or "UNKNOWN"
+                            new_by_country[country] += 1
+                            exported_ips.add(ip)
+                            stats["new"] += 1
+                # Replaces output only after a successful complete query and write.
+                os.replace(tmp_path, OUTPUT_CSV)
+                tmp_path = None
+            finally:
+                cursor.close()
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink()
 
-        print(
-            f"[-] Database not found: "
-            f"{DB_NAME}"
-        )
+    for key, value in stats.items():
+        print(f"[+] {key:12}: {value:,}")
+    print("\n[+] Newly exported unique IPs by country (this run):")
+    print(f"{'Country':<10} {'New IPs':>14}")
+    for country, count in sorted(new_by_country.items(), key=lambda item: (-item[1], item[0])):
+        print(f"{country:<10} {count:>14,}")
+    print(f"{'TOTAL':<10} {sum(new_by_country.values()):>14,}")
 
-        client.close()
-        return
-
-    #
-    # 检查集合
-    #
-    if (
-        COLLECTION_NAME
-        not in db.list_collection_names()
-    ):
-
-        print(
-            f"[-] Collection not found: "
-            f"{COLLECTION_NAME}"
-        )
-
-        client.close()
-        return
-
-    print(
-        f"[+] Using database  : "
-        f"{DB_NAME}"
-    )
-
-    print(
-        f"[+] Using collection: "
-        f"{COLLECTION_NAME}"
-    )
-
-    #
-    # 查询条件：
-    #
-    # 1. 国家为指定国家
-    # 2. poc_map 存在
-    # 3. poc_map 非空
-    #
-    query = {
-
-        "country": {
-            "$in": TARGET_COUNTRIES
-        },
-
-        "poc_map": {
-            "$exists": True,
-            "$nin": [
-                None,
-                "",
-                [],
-                {}
-            ]
-        }
-    }
-
-    #
-    # MongoDB 中需要读取的字段
-    #
-    projection = {
-
-        "_id": 0,
-
-        "ip": 1,
-
-        "domain_name": 1,
-
-        "country": 1,
-
-        "asn": 1,
-
-        "as_name": 1,
-
-        #
-        # service_name 位于：
-        #
-        # services
-        #   └── []
-        #       └── service_name
-        #
-        "services.service_name": 1,
-
-        "poc_severity": 1,
-
-        "os_device_type": 1,
-
-        "os_name": 1,
-
-        "org_name": 1,
-
-        "org_category": 1,
-
-        "poc_map": 1,
-
-        #
-        # 必须读取原始 timestamp，
-        # 用于排序以及转换
-        #
-        "timestamp": 1
-    }
-
-    #
-    # MongoDB 直接按照原始 timestamp
-    # 降序排列。
-    #
-    # 数值越大代表时间越新。
-    #
-    cursor = (
-        col.find(
-            query,
-            projection
-        )
-        .sort(
-            "timestamp",
-            DESCENDING
-        )
-    )
-
-    matched_count = 0
-
-    with open(
-        OUTPUT_CSV,
-        "w",
-        encoding="utf-8-sig",
-        newline=""
-    ) as f:
-
-        writer = csv.DictWriter(
-            f,
-            fieldnames=OUTPUT_FIELDS
-        )
-
-        writer.writeheader()
-
-        for doc in cursor:
-
-            #
-            # 再次检查 poc_map
-            #
-            if not is_non_empty_poc_map(
-                doc.get(
-                    "poc_map"
-                )
-            ):
-                continue
-
-            #
-            # 构造 CSV 行
-            #
-            row = {
-
-                "ip":
-                    doc.get(
-                        "ip",
-                        ""
-                    ),
-
-                "domain_name":
-                    doc.get(
-                        "domain_name",
-                        ""
-                    ),
-
-                "country":
-                    doc.get(
-                        "country",
-                        ""
-                    ),
-
-                "asn":
-                    doc.get(
-                        "asn",
-                        ""
-                    ),
-
-                "as_name":
-                    doc.get(
-                        "as_name",
-                        ""
-                    ),
-
-                #
-                # 从 services 数组提取
-                # service_name
-                #
-                "service_name":
-                    extract_service_name(
-                        doc.get(
-                            "services",
-                            []
-                        )
-                    ),
-
-                "poc_severity":
-                    doc.get(
-                        "poc_severity",
-                        ""
-                    ),
-
-                "os_device_type":
-                    doc.get(
-                        "os_device_type",
-                        ""
-                    ),
-
-                "os_name":
-                    doc.get(
-                        "os_name",
-                        ""
-                    ),
-
-                "org_name":
-                    doc.get(
-                        "org_name",
-                        ""
-                    ),
-
-                "org_category":
-                    doc.get(
-                        "org_category",
-                        ""
-                    ),
-
-                "poc_map":
-                    doc.get(
-                        "poc_map",
-                        ""
-                    ),
-
-                #
-                # 13位毫秒时间戳
-                # 转为 YYYY-MM-DD
-                #
-                "timestamp":
-                    format_timestamp(
-                        doc.get(
-                            "timestamp",
-                            ""
-                        )
-                    )
-            }
-
-            #
-            # dict/list 转 JSON
-            #
-            for field in row:
-
-                row[field] = (
-                    normalize_csv_value(
-                        row[field]
-                    )
-                )
-
-            writer.writerow(
-                row
-            )
-
-            matched_count += 1
-
-    print(
-        f"[+] Matched records: "
-        f"{matched_count}"
-    )
-
-    print(
-        f"[+] Saved CSV: "
-        f"{OUTPUT_CSV}"
-    )
-
-    client.close()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, csv.Error, PyMongoError) as exc:
+        print(f"[-] Export failed, original CSV left unchanged: {exc}", file=sys.stderr)
+        sys.exit(1)

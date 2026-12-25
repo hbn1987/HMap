@@ -3,16 +3,21 @@ import re
 import datetime
 import os
 import shutil
+import sys
 import tempfile
+from pathlib import Path
 
 import pandas as pd
 from bson import BSON, InvalidDocument
 from pymongo import MongoClient, ReplaceOne
 from pymongo.errors import BulkWriteError, OperationFailure
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mongo_env import resolve_mongodb_uri
 
-MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://root:m38SaBVWw9GiaGdDn6_gS@81.68.128.201:30000/admin")
-DB_NAME = "Hassets"
+
+# 数据库地址在运行时解析（环境变量或本机配置文件），仓库中不保存任何凭据
+DB_NAME = os.getenv("MONGODB_DB", "Hassets")
 COLLECTION_NAME = "Hassets4_latest"
 
 BANNER_PREFIX = "Hhitlist4-banner_"
@@ -28,6 +33,7 @@ BATCH_SIZE = 1000
 MAX_COLLECTION_SIZE = 10_000_000
 TRIM_DELETE_BATCH_SIZE = 10_000
 UNKNOWN_COUNTRY = "Unknown"
+FALLBACK_COUNTRY = "CN"
 
 
 def find_latest_file_with_date(prefix, folder="data4/"):
@@ -68,87 +74,615 @@ def find_latest_file_with_date(prefix, folder="data4/"):
     return os.path.join(folder, closest_file) if closest_file else None
 
 
+# Unknown 统计桶超过该数量时退化为秒级，控制内存
+UNKNOWN_HIST_MAX_BUCKETS = 3_000_000
+
+
+def _line_key(line):
+    """
+    从 `{"ip": {...}}` 行里快速取出 IP 键，避免整行 JSON 解析。
+
+    解析失败返回 None，由调用方决定是否回退到 json.loads。
+    """
+    if not line.startswith('{"'):
+        return None
+
+    idx = line.find('": ', 2)
+
+    if idx == -1:
+        return None
+
+    return line[2:idx]
+
+
+def cleanup_stale_temp_files(latest_path):
+    """
+    删除历史残留的临时文件（进程被 OOM/SIGKILL 强杀时无法自行清理）。
+
+    只清理同一目录下 `.<文件名>.*.tmp` 模式的空文件或旧文件。
+    """
+    latest_path = Path(latest_path)
+
+    pattern = f".{latest_path.name}.*.tmp"
+
+    removed = 0
+
+    for path in latest_path.parent.glob(pattern):
+
+        try:
+            path.unlink()
+            removed += 1
+            print(f"🧹 清理残留临时文件: {path}")
+        except OSError as exc:
+            print(f"⚠️ 无法删除残留临时文件 {path}: {exc}")
+
+    return removed
+
+
+def _line_country_is_unknown(line):
+    """
+    快速判断一行资产是否属于 country == "Unknown"。
+
+    兼容两种记录格式：
+      * 数据库文档： "country": "CN"
+      * 旧 banner 记录： "Country": "CN"
+    与入库规则一致：国家码缺失或不是 2 位时视为 Unknown。
+    """
+    for pattern in ('"country": "', '"Country": "'):
+        i = line.find(pattern)
+
+        if i == -1:
+            continue
+
+        start = i + len(pattern)
+
+        # 正好 2 个字符后就是结束引号 -> 视为有效国家码
+        return line[start + 2:start + 3] != '"'
+
+    return True
+
+
+def _line_timestamp(line):
+    """
+    快速取出 timestamp（毫秒整数，缺失或非法返回 None，视为最旧）。
+
+    兼容 "timestamp"（数据库文档）与 "Timestamp"（旧 banner 记录）。
+    """
+    for pattern in ('"timestamp": ', '"Timestamp": '):
+        i = line.find(pattern)
+
+        if i == -1:
+            continue
+
+        start = i + len(pattern)
+        end = start
+
+        while end < len(line) and line[end].isdigit():
+            end += 1
+
+        if end == start:
+            return None
+
+        try:
+            return int(line[start:end])
+        except ValueError:
+            return None
+
+    return None
+
+
+def _timestamp_bucket(timestamp, resolution="ms"):
+    """
+    Unknown 资产的排序桶（None 归到最旧的 -1）。
+
+    resolution="ms" 时按毫秒精确排序；桶数量过大时会退化为秒级。
+    """
+    if timestamp is None:
+        return -1
+
+    if resolution == "s":
+        return timestamp // 1000
+
+    return timestamp
+
+
+def normalize_record(ip, data):
+    """
+    把一条资产记录统一成数据库文档格式。
+
+    * 已是数据库文档（含 ip_index_high）：原样返回；
+    * 是 banner 记录（含 IP Index / Services）：用 create_document() 转换。
+
+    返回 None 表示该记录无法规范化，调用方应跳过。
+    """
+    if not isinstance(data, dict):
+        return None
+
+    if "ip_index_high" in data:
+        data.setdefault("ip", ip)
+        return data
+
+    if "IP Index" in data:
+        try:
+            return create_document(ip, data)
+        except Exception as exc:
+            print(f"⚠️ {ip} 规范化失败: {exc}")
+            return None
+
+    return None
+
+
+def _add_unknown_bucket(hist, timestamp):
+    """
+    记录一条 Unknown 资产的时间桶，超量时自动退化为秒级。
+
+    返回当前分辨率（"ms" 或 "s"）。
+    """
+    key = _timestamp_bucket(timestamp, "ms")
+    hist[key] = hist.get(key, 0) + 1
+
+    if len(hist) <= UNKNOWN_HIST_MAX_BUCKETS:
+        return "ms"
+
+    degraded = {}
+
+    for k, v in hist.items():
+        nk = -1 if k == -1 else k // 1000
+        degraded[nk] = degraded.get(nk, 0) + v
+
+    hist.clear()
+    hist.update(degraded)
+
+    return "s"
+
+
+def _line_country_code(line):
+    """
+    取出一行记录的国家码（兼容 "country" / "Country"），取不到返回 None。
+    """
+    for pattern in ('"country": "', '"Country": "'):
+
+        i = line.find(pattern)
+
+        if i == -1:
+            continue
+
+        start = i + len(pattern)
+        end = line.find('"', start)
+
+        if end == -1:
+            return None
+
+        return line[start:end]
+
+    return None
+
+
+def _scan_country_buckets(path, country, resolution="ms"):
+    """
+    扫描一遍本地备份，统计指定国家码的数量与时间戳分布（删除 CN 旧资产时用）。
+    """
+    count = 0
+    hist = {}
+
+    with open(path, "r", encoding="utf-8") as f:
+
+        for line in f:
+
+            if _line_country_code(line) != country:
+                continue
+
+            count += 1
+            bucket = _timestamp_bucket(_line_timestamp(line), resolution)
+            hist[bucket] = hist.get(bucket, 0) + 1
+
+    return count, hist
+
+
+def _pick_bucket_threshold(hist, take):
+    """
+    选出删除阈值桶：比它旧的全删，该桶内再删 need 条。
+
+    返回 (threshold, need_in_bucket)。
+    """
+    if take <= 0:
+        return None, 0
+
+    before = 0
+
+    for bucket in sorted(hist):
+
+        if before + hist[bucket] >= take:
+            return bucket, take - before
+
+        before += hist[bucket]
+
+    buckets = sorted(hist)
+
+    return (buckets[-1], take - before) if buckets else (None, 0)
+
+def enforce_backup_limit(
+    path,
+    total_records,
+    unknown_records,
+    unknown_hist,
+    max_records=None,
+    resolution="ms",
+    cn_records=None,
+    cn_hist=None,
+):
+    """
+    本地备份的 1000 万上限，删除规则与数据库一致：
+
+    1. 先删 country == "Unknown"，timestamp 升序（缺失视为最旧）；
+    2. Unknown 不足时，再删 country == "CN" 的旧资产（同样 timestamp 升序）；
+    3. 两者都不足时才告警，不会删除其他国家资产。
+
+    返回 (删除数量, 剩余数量)。
+    """
+    if max_records is None:
+        max_records = MAX_COLLECTION_SIZE
+
+    if total_records <= max_records:
+        print(
+            f"✅ 本地备份未超过 {max_records:,} 条"
+            f"（当前 {total_records:,}），无需清理"
+        )
+        return 0, total_records
+
+    excess = total_records - max_records
+    take_unknown = min(excess, unknown_records)
+    remaining = excess - take_unknown
+
+    print(
+        f"🧹 本地备份超限：{total_records:,} > {max_records:,}，"
+        f"需删除 {excess:,} 条；先删 Unknown {take_unknown:,} 条"
+    )
+
+    take_cn = 0
+
+    if remaining > 0:
+
+        if cn_hist is None:
+            cn_records, cn_hist = _scan_country_buckets(path, FALLBACK_COUNTRY, resolution)
+
+        take_cn = min(remaining, cn_records or 0)
+
+        print(
+            f"⚠️ Unknown 资产不足（可删 {unknown_records:,} 条），"
+            f"继续删除最旧的 {take_cn:,} 条 country={FALLBACK_COUNTRY} 资产"
+            f"（可删 {cn_records or 0:,} 条）"
+        )
+
+    if take_unknown + take_cn < excess:
+        print(
+            f"⚠️ Unknown + {FALLBACK_COUNTRY} 仍不足：计划删除 {excess:,} 条，"
+            f"实际只能删除 {take_unknown + take_cn:,} 条"
+        )
+
+    if take_unknown + take_cn <= 0:
+        return 0, total_records
+
+    unk_threshold, unk_need = _pick_bucket_threshold(unknown_hist, take_unknown)
+    cn_threshold, cn_need = _pick_bucket_threshold(cn_hist or {}, take_cn)
+
+    tmp_path = path + ".trim.tmp"
+    dropped_unknown = 0
+    dropped_cn = 0
+    dropped_in_unk = 0
+    dropped_in_cn = 0
+    kept = 0
+    replaced = False
+
+    try:
+
+        with open(path, "r", encoding="utf-8") as src, open(
+            tmp_path, "w", encoding="utf-8"
+        ) as dst:
+
+            for line in src:
+
+                code = _line_country_code(line)
+                is_unknown = code is None or len(code) != 2
+
+                if dropped_unknown < take_unknown and is_unknown:
+
+                    bucket = _timestamp_bucket(_line_timestamp(line), resolution)
+
+                    if bucket < unk_threshold or (
+                        bucket == unk_threshold and dropped_in_unk < unk_need
+                    ):
+
+                        if bucket == unk_threshold:
+                            dropped_in_unk += 1
+
+                        dropped_unknown += 1
+                        continue
+
+                elif dropped_cn < take_cn and code == FALLBACK_COUNTRY:
+
+                    bucket = _timestamp_bucket(_line_timestamp(line), resolution)
+
+                    if bucket < cn_threshold or (
+                        bucket == cn_threshold and dropped_in_cn < cn_need
+                    ):
+
+                        if bucket == cn_threshold:
+                            dropped_in_cn += 1
+
+                        dropped_cn += 1
+                        continue
+
+                dst.write(line)
+                kept += 1
+
+            dst.flush()
+            os.fsync(dst.fileno())
+
+        if kept == 0:
+            raise RuntimeError("本地备份清理后为空，已中止")
+
+        os.replace(tmp_path, path)
+        replaced = True
+
+    finally:
+
+        if not replaced and os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+    print(
+        f"✅ 本地备份已清理：删除 Unknown {dropped_unknown:,} 条 + "
+        f"{FALLBACK_COUNTRY} {dropped_cn:,} 条，剩余 {kept:,} 条（上限 {max_records:,}）"
+    )
+
+    return dropped_unknown + dropped_cn, kept
+
+
 def merge_json_files_to_latest(file1, file2):
     """
-    将 file2 增量合并到 file1 全量备份文件中。
-    两个文件均为 JSONL，每行格式为：{"ip": {...}}。
-    如果 IP 冲突，file2 优先覆盖 file1。
+    将 file2 增量合并到 file1（流式，内存占用只与增量文件相关）。
+
+    文件格式：JSON Lines，每行均为单 key：
+        {"IPv6地址": { ... 数据库文档 / banner 记录 ... }}
+
+    行内记录统一为**数据库文档格式**（与远端 Hassets_latest 一致）：
+      * 增量 file2 是 banner 记录，合并前用 create_document() 转换；
+      * file1 如果是旧的 banner 记录行，也会就地转换成数据库文档。
+
+    合并规则：
+    - 增量文件 file2（当天的 banner，通常几百 MB）读入内存；
+    - 全量备份 file1（可能几十 GB）逐行流式读取：命中就替换成新记录，
+      不命中原样透传；
+    - **同一 IP 只保留一条**（与远端 ip 唯一索引等价：基线里的重复行只留首条，
+      增量内部的重复取最后一条）；
+    - 1000 万上限按去重后的唯一 IP 数计算；
+    - file2 独有的 IP 追加到末尾；
+    - 最后原子替换 file1。
+
+    注意：该函数只更新本地 latest JSON 备份，不再用于 MongoDB 全量导入。
     """
     if not file2 or not os.path.exists(file2):
         raise FileNotFoundError(f"增量文件不存在: {file2}")
 
-    os.makedirs(os.path.dirname(file1) or ".", exist_ok=True)
+    latest_path = Path(file1)
+    latest_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # 如果 latest 备份不存在，直接复制增量文件作为初始备份
-    if not os.path.exists(file1):
-        shutil.copy2(file2, file1)
-        print(f"✅ {file1} 不存在，已直接从 {file2} 初始化备份")
-        return
+    # 进程被强杀（OOM/SIGKILL）时无法清理临时文件，启动时先清历史残留
+    cleanup_stale_temp_files(latest_path)
+
+    # 1) 增量文件读入内存（通常 10 万级 IP，几百 MB），并统一成数据库文档
+    print(f"📥 Loading increments from {file2} ...")
+    incoming = {}
+    with open(file2, "r", encoding="utf-8") as f2:
+        for i, line in enumerate(f2, 1):
+            if not line.strip():
+                continue
+            try:
+                obj = json.loads(line)
+                if len(obj) != 1:
+                    print(f"⚠️ Skipped line {i} in {file2}: not a single key-value pair")
+                    continue
+                key, value = next(iter(obj.items()))
+                doc = normalize_record(key, value)
+                if doc is None:
+                    print(f"⚠️ Skipped line {i} in {file2}: 无法识别的记录格式")
+                    continue
+                incoming[key] = doc
+                if i % 100_000 == 0:
+                    print(f"✅ Loaded {i} increment lines")
+            except Exception as e:
+                print(f"⚠️ Skipped line {i} in {file2}: {e}")
+
+    if not incoming:
+        raise ValueError(f"增量文件没有有效记录: {file2}")
 
     # 大型备份必须在目标目录生成，避免耗尽 /tmp 所在的系统盘。
     # 同一文件系统内使用 os.replace，失败时保留原备份。
     temp_output = tempfile.NamedTemporaryFile(
-        "w", dir=os.path.dirname(os.path.abspath(file1)),
-        prefix=f".{os.path.basename(file1)}.",
+        "w", dir=latest_path.parent, prefix=f".{latest_path.name}.",
         suffix=".tmp", delete=False, encoding="utf-8",
     )
     temp_path = temp_output.name
-    merged = {}
+
+    stats = {
+        "base_lines": 0,
+        "replaced": 0,
+        "passed": 0,
+        "skipped": 0,
+        "migrated": 0,
+        "deduped": 0,
+        "appended": 0,
+        "total": 0,
+        "unknown": 0,
+    }
+    unknown_hist = {}
+    hist_resolution = "ms"
+    replaced = False
+
+    # 去重状态：seen_keys 记录已写出的 IP（远端有 ip 唯一索引，本地也必须唯一）
+    seen_keys = set()
+
+    def emit(out_line):
+        """写出一行，并按“去重后的唯一 IP”统计总量与 Unknown 分布。"""
+        nonlocal hist_resolution
+
+        temp_output.write(out_line)
+        stats["total"] += 1
+
+        if _line_country_is_unknown(out_line):
+            stats["unknown"] += 1
+            hist_resolution = _add_unknown_bucket(
+                unknown_hist,
+                _line_timestamp(out_line),
+            )
 
     try:
-        print(f"📥 Loading keys from {file1} ...")
-        with open(file1, "r", encoding="utf-8") as f1:
-            for i, line in enumerate(f1, 1):
-                if not line.strip():
-                    continue
-                try:
-                    obj = json.loads(line)
-                    if len(obj) != 1:
-                        print(f"⚠️  Skipped line {i} in {file1}: not a single key-value pair")
-                        continue
-                    key, value = next(iter(obj.items()))
-                    merged[key] = value
-                    if i % 100_000 == 0:
-                        print(f"✅ Loaded {i} lines from {file1}")
-                except Exception as e:
-                    print(f"⚠️  Skipped line {i} in {file1}: {e}")
+        # 2) 全量备份流式处理
+        if os.path.exists(file1):
 
-        print(f"📤 Updating with keys from {file2} (overwrite on conflict) ...")
-        with open(file2, "r", encoding="utf-8") as f2:
-            for i, line in enumerate(f2, 1):
-                if not line.strip():
-                    continue
-                try:
-                    obj = json.loads(line)
-                    if len(obj) != 1:
-                        print(f"⚠️  Skipped line {i} in {file2}: not a single key-value pair")
-                        continue
-                    key, value = next(iter(obj.items()))
-                    merged[key] = value  # file2 优先
-                    if i % 100_000 == 0:
-                        print(f"✅ Merged {i} lines from {file2}")
-                except Exception as e:
-                    print(f"⚠️  Skipped line {i} in {file2}: {e}")
+            print(f"🌊 Streaming {file1} ...")
 
-        print(f"📝 Writing merged data to {temp_path} ...")
-        for i, (k, v) in enumerate(merged.items(), 1):
-            json.dump({k: v}, temp_output, ensure_ascii=False)
-            temp_output.write("\n")
-            if i % 100_000 == 0:
-                print(f"  ... wrote {i} lines")
+            with open(file1, "r", encoding="utf-8") as f1:
+
+                for i, line in enumerate(f1, 1):
+
+                    stats["base_lines"] += 1
+
+                    if not line.strip():
+                        continue
+
+                    if not line.endswith("\n"):
+                        line += "\n"
+
+                    # 快速取键：命中才需要改写，其余行原样透传
+                    key = _line_key(line)
+
+                    if key is None:
+
+                        try:
+                            obj = json.loads(line)
+
+                            if not isinstance(obj, dict) or len(obj) != 1:
+                                stats["skipped"] += 1
+                                temp_output.write(line)
+                                continue
+
+                            key = next(iter(obj))
+
+                        except Exception:
+                            # 无法解析的旧行原样保留，避免静默丢数据
+                            stats["skipped"] += 1
+                            temp_output.write(line)
+                            continue
+
+                    if key in incoming:
+
+                        out_line = (
+                            json.dumps(
+                                {key: incoming.pop(key)},
+                                ensure_ascii=False,
+                            )
+                            + "\n"
+                        )
+
+                        stats["replaced"] += 1
+
+                    else:
+
+                        # 旧格式（banner 记录）基线：就地转成数据库文档
+                        if '"IP Index"' in line:
+
+                            doc = None
+
+                            try:
+                                doc = normalize_record(key, json.loads(line)[key])
+
+                            except Exception:
+                                doc = None
+
+                            if doc is not None:
+                                out_line = (
+                                    json.dumps({key: doc}, ensure_ascii=False)
+                                    + "\n"
+                                )
+                                stats["migrated"] += 1
+
+                            else:
+                                out_line = line
+                                stats["passed"] += 1
+
+                        else:
+
+                            out_line = line
+                            stats["passed"] += 1
+
+                    # 去重：同一 IP 只保留一条（基线里已写过的直接跳过）
+                    if key in seen_keys:
+
+                        stats["deduped"] += 1
+                        continue
+
+                    seen_keys.add(key)
+                    emit(out_line)
+
+                    if i % 500_000 == 0:
+                        print(
+                            f"  ... {i:,} lines, replaced={stats['replaced']:,}, "
+                            f"increment left={len(incoming):,}"
+                        )
+
+        else:
+            print(f"ℹ️ {file1} 不存在，将直接用 {file2} 生成新的 latest 备份")
+
+        # 3) 追加增量文件独有的 IP（增量内部重复已在 dict 里取最后一条）
+        for key, value in incoming.items():
+            out_line = json.dumps({key: value}, ensure_ascii=False) + "\n"
+            stats["appended"] += 1
+            emit(out_line)
+
+        incoming.clear()
 
         temp_output.flush()
         os.fsync(temp_output.fileno())
         temp_output.close()
+
         os.replace(temp_path, file1)
-        print(f"✅ Done. Final merged file: {file1}")
+        replaced = True
+
+        print(
+            f"✅ latest JSON 备份已更新: {file1}, "
+            f"base_lines={stats['base_lines']:,} "
+            f"replaced={stats['replaced']:,} "
+            f"migrated={stats['migrated']:,} "
+            f"deduped={stats['deduped']:,} "
+            f"appended={stats['appended']:,} "
+            f"passed={stats['passed']:,} "
+            f"skipped={stats['skipped']:,} "
+            f"total={stats['total']:,} "
+            f"unknown={stats['unknown']:,}"
+        )
+
+        # 4) 本地备份同样限制在 1000 万，删除规则与数据库一致
+        enforce_backup_limit(
+            file1,
+            stats["total"],
+            stats["unknown"],
+            unknown_hist,
+            resolution=hist_resolution,
+        )
 
     except Exception as e:
-        print(f"❌ Error during merging: {e}")
-        temp_output.close()
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
+        print(f"❌ Error during merging latest JSON: {e}")
         raise
+
+    finally:
+        try:
+            temp_output.close()
+        except Exception:
+            pass
+
+        if not replaced and os.path.exists(temp_path):
+            os.remove(temp_path)
 
 
 def process_service_data(service_name, service_data):
@@ -323,35 +857,35 @@ def batch_upsert_to_mongo(collection, data_batch):
         raise
 
 
-def trim_old_unknown_assets(
+def trim_old_assets_by_country(
     collection,
     delete_count,
+    country=UNKNOWN_COUNTRY,
     delete_batch_size=TRIM_DELETE_BATCH_SIZE,
 ):
     """
-    删除指定数量的旧 Unknown IPv4 资产。
+    删除指定国家码中 timestamp 最早的若干文档。
 
     删除规则：
-    1. 只删除 country == "Unknown"；
-    2. timestamp 升序，优先删除时间戳最早的数据；
-    3. timestamp 缺失/None 的记录在升序排序中会靠前，因此也会优先删除；
-    4. 每批最多删除 TRIM_DELETE_BATCH_SIZE 条，避免一次加载过多 _id。
+    1. 只删除 country == <country> 的文档；
+    2. timestamp 升序，最早的最先删；
+    3. timestamp 缺失/None 在升序排序中靠前，因此也会优先删除；
+    4. 分批读取 _id + delete_many，避免一次性加载大量 _id。
+
+    返回实际删除数量。
     """
     if delete_count <= 0:
         return 0
 
     deleted_total = 0
-    print(f"🧹 集合超限，需要删除 {delete_count:,} 条旧 Unknown IPv4 资产")
+    print(f"🧹 需要删除 {delete_count:,} 条旧 country={country} 资产")
 
     while deleted_total < delete_count:
-        current_batch_size = min(
-            delete_batch_size,
-            delete_count - deleted_total,
-        )
+        current_batch_size = min(delete_batch_size, delete_count - deleted_total)
 
         old_docs = list(
             collection.find(
-                {"country": UNKNOWN_COUNTRY},
+                {"country": country},
                 {"_id": 1},
             )
             .sort([("timestamp", 1), ("_id", 1)])
@@ -365,63 +899,74 @@ def trim_old_unknown_assets(
         result = collection.delete_many({"_id": {"$in": ids}})
         deleted_total += result.deleted_count
 
-        print(
-            f"  已删除 {deleted_total:,}/{delete_count:,} 条 "
-            f"country={UNKNOWN_COUNTRY} 的旧 IPv4 资产"
-        )
+        print(f"  已删除 {deleted_total:,}/{delete_count:,} 条 country={country} 的旧资产")
 
         if result.deleted_count == 0:
             break
 
     if deleted_total < delete_count:
         print(
-            f"⚠️ Unknown 资产不足：计划删除 {delete_count:,} 条，"
-            f"实际仅删除 {deleted_total:,} 条。"
-            "按照规则不会删除其他 country 的资产。"
+            f"⚠️ country={country} 资产不足：计划删除 {delete_count:,} 条，"
+            f"实际仅删除 {deleted_total:,} 条"
         )
 
     return deleted_total
 
 
+# 兼容旧调用名
+def trim_old_unknown_assets(collection, delete_count, delete_batch_size=TRIM_DELETE_BATCH_SIZE):
+    return trim_old_assets_by_country(
+        collection, delete_count, UNKNOWN_COUNTRY, delete_batch_size
+    )
+
+
 def enforce_collection_limit(
     collection,
+    current_count=None,
     max_documents=MAX_COLLECTION_SIZE,
 ):
     """
-    在所有增量 upsert 完成之后统一检查并执行容量限制。
-    返回最终精确文档数量。
+    把集合压回 max_documents 条以内。
+
+    顺序：先删 timestamp 最早的 country=Unknown，数量不足时再删最旧的
+    country=CN；两者都耗尽仍超限才报错。返回最终精确文档数。
     """
-    before_cleanup_count = collection.count_documents({})
-    print(f"📊 清洗前集合总文档数: {before_cleanup_count:,}")
+    if current_count is None:
+        current_count = collection.count_documents({})
 
-    if before_cleanup_count <= max_documents:
-        print(
-            f"✅ 当前集合未超过 {max_documents:,} 条，"
-            "无需执行容量清洗"
-        )
-        return before_cleanup_count
+    if current_count <= max_documents:
+        print(f"✅ 当前集合未超过 {max_documents:,} 条（当前 {current_count:,}），无需清洗")
+        return current_count
 
-    excess = before_cleanup_count - max_documents
+    excess = current_count - max_documents
+
     print(
-        f"🧹 当前超过上限 {excess:,} 条，"
-        f"开始删除 timestamp 最早的 country={UNKNOWN_COUNTRY} 资产"
+        f"🧹 集合超限：{current_count:,} > {max_documents:,}，需删除 {excess:,} 条；"
+        f"先删最旧的 country={UNKNOWN_COUNTRY}，不足时再删最旧的 country={FALLBACK_COUNTRY}"
     )
 
-    deleted = trim_old_unknown_assets(collection, excess)
+    deleted = trim_old_assets_by_country(collection, excess, UNKNOWN_COUNTRY)
+    remaining = excess - deleted
+
+    if remaining > 0:
+        print(
+            f"⚠️ Unknown 资产不足（已删 {deleted:,} 条），"
+            f"继续删除最旧的 {remaining:,} 条 country={FALLBACK_COUNTRY} 资产"
+        )
+        deleted += trim_old_assets_by_country(collection, remaining, FALLBACK_COUNTRY)
+
     final_count = collection.count_documents({})
 
     print(
-        f"🧹 清洗完成: 计划删除={excess:,}，"
-        f"实际删除={deleted:,}，清洗后={final_count:,}"
+        f"🧹 清洗完成: 计划删除={excess:,}，实际删除={deleted:,}，"
+        f"清洗后={final_count:,}"
     )
 
     if final_count > max_documents:
-        remaining = final_count - max_documents
         raise RuntimeError(
             f"容量清洗未达到目标：当前仍有 {final_count:,} 条，"
-            f"超过上限 {remaining:,} 条。"
-            f"原因是可删除的 country={UNKNOWN_COUNTRY} 资产不足；"
-            "按照当前规则不会删除其他 country 的资产。"
+            f"超过上限 {final_count - max_documents:,} 条；"
+            f"country={UNKNOWN_COUNTRY} 与 country={FALLBACK_COUNTRY} 的可删除资产均已耗尽。"
         )
 
     return final_count
@@ -465,7 +1010,14 @@ def process_large_json_file(file_path, db, collection_name, batch_size=BATCH_SIZ
                         continue
 
                     ip, ip_data = next(iter(data.items()))
-                    doc = create_document(ip, ip_data)
+
+                    # banner 记录会被转换；已是数据库文档（本地 latest 备份）则原样使用
+                    doc = normalize_record(ip, ip_data)
+
+                    if doc is None:
+                        print(f"⚠️ 第 {i} 行无法识别的记录格式，已跳过")
+                        skipped += 1
+                        continue
 
                     if is_valid_bson_document(doc):
                         batch.append(doc)
@@ -645,7 +1197,7 @@ def main():
     print(f"使用 IPv4 增量文件: {closest_banner_file}")
     print(f"目标 MongoDB 集合: {COLLECTION_NAME}")
 
-    client = MongoClient(MONGODB_URI)
+    client = MongoClient(resolve_mongodb_uri())
     try:
         db = client[DB_NAME]
 

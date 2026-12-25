@@ -13,8 +13,11 @@ from pymongo import MongoClient
 from pymongo.collection import Collection
 from pymongo.errors import PyMongoError
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mongo_env import resolve_mongodb_uri
 
-MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://root:m38SaBVWw9GiaGdDn6_gS@81.68.128.201:30000/admin")
+
+# 数据库地址在运行时解析（环境变量或本机配置文件），仓库中不保存任何凭据
 MONGODB_DB = os.getenv("MONGODB_DB", "Hassets")
 
 MONGODB_COLLECTION = os.getenv(
@@ -234,10 +237,7 @@ def analyze_vendor_statistics(
         - insert
         - replace
     """
-    if not MONGODB_URI:
-        raise RuntimeError(
-            "MONGODB_URI is not set. Configure the MongoDB address through an environment variable."
-        )
+    mongo_uri = resolve_mongodb_uri()
 
     if mongo_batch_size <= 0:
         raise ValueError("--mongo-batch-size must be greater than 0")
@@ -249,7 +249,7 @@ def analyze_vendor_statistics(
     projection = build_projection(country_field)
 
     client = MongoClient(
-        MONGODB_URI,
+        mongo_uri,
         serverSelectionTimeoutMS=10_000,
         connectTimeoutMS=10_000,
         socketTimeoutMS=30_000,

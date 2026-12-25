@@ -31,18 +31,67 @@ sudo apt-get update
 
 sudo apt-get install -y mongodb-org
 ```
+
+## Configuration
+
+数据库连接地址与凭据不随代码分发，运行时由 `tools/mongo_env.py` 解析，按以下优先级：
+
+1. 环境变量 `MONGODB_URI`（推荐）
+2. 环境变量 `HMAP_MONGO_URI_FILE` 指向的文件，默认 `~/.hmap/mongodb_uri`
+3. 当前目录下的 `.env` 中的 `MONGODB_URI=...` 行
+
+```shell
+export MONGODB_URI="mongodb://<user>:<password>@<host>:<port>/admin"
+export MONGODB_DB="Hassets"   # 可选，默认 Hassets
+
+# 或者写入本机配置文件（权限 600，不在仓库内）
+mkdir -p ~/.hmap
+printf '%s\n' "mongodb://<user>:<password>@<host>:<port>/admin" > ~/.hmap/mongodb_uri
+chmod 600 ~/.hmap/mongodb_uri
+```
+
+> 请不要把连接串、`.env`、扫描结果等提交到仓库，`.gitignore` 已屏蔽这些路径。
+
 ## Usage
 
 ```shell
 bash runner_all.sh -s hmap6
 ```
 
-## LLM Scanning
+## IoT Scanning
 
-LLM 扫描、资产识别和PoC检测可通过统一入口执行，并串联数据库导入：
+IoT 扫描、资产识别和 PoC 检测由 `runner_iot.py` 统一执行，并可通过 `runner_all.sh` 串联数据库导入：
 
-    bash runner_all.sh -s llm6 
-    bash runner_all.sh -s llm4 --part 1
+    bash runner_all.sh -s iot6
+    bash runner_all.sh -s iot4 --part 1
+
+也可直接运行：
+
+    python runner_iot.py -6
+    python runner_iot.py -4 -part 1
+
+### IoT 设备识别
+
+端口发现 → `ZGrab/multiple_iot.ini` 服务探测 → 结果过滤 → Banner/资产 → 操作系统/反向 DNS/GeoIP/组织分类。
+
+- **TCP 端口**：21、22、23、80、443、554、502、1234、1883、2404、5001、8000、8080、8883、8899、37777、44818、4840
+- **UDP 协议**：161/162（SNMP sysDescr）、1900（SSDP/UPnP）、5353（mDNS）、5683（CoAP）、47808（BACnet Who-Is）
+- **指纹场景**：ONVIF `/onvif/device_service`、RTSP OPTIONS、Hikvision `/ISAPI/`、Dahua `37777`、EtherNet/IP 厂商与产品名、OPC UA HEL、SSH/Telnet/FTP banner、MQTT、Modbus
+- **设备类型**：摄像头、路由器、物联网网关、门禁、智能家居、工控设备、楼宇自控、个人机、网络设备
+
+| 文件 | 说明 |
+|---|---|
+| `Hhitlist-port_<date>` | 端口扫描结果（LLM + IoT，`ip,,port`） |
+| `Hhitlist-service_<date>` | ZGrab + UDP 服务探测结果（LLM + IoT） |
+| `Hhitlist-banner_<date>.jsonl` | LLM 与 IoT 统一 Banner（含 `IoT` 识别字段与 PoC） |
+| `Hhitlist-asset_/dns_/geo_<date>` | 资产、rDNS、GeoIP/ASN |
+
+常用参数：
+
+```shell
+python runner_iot.py -6
+python runner_iot.py -6 --reuse-iot-port-file --reuse-iot-service-file
+```
 
 ## Reference
 

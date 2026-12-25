@@ -1,6 +1,6 @@
 
 #!/bin/bash
-# HMap 顺序调度：通用扫描、LLM 扫描和数据库导入使用同一入口。
+# HMap 顺序调度：通用扫描、LLM/IoT 扫描和数据库导入使用同一入口。
 # 各阶段失败立即停止，避免下一步把旧 Banner 当作本次结果导入。
 set -u
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")" || exit 1
@@ -8,8 +8,10 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")" || exit 1
 declare -A SCRIPT_PAIRS=(
     ["hmap6"]="runner.py"
     ["hmap4"]="runner4.py"
-    ["llm6"]="runner_llm.py"
-    ["llm4"]="runner_llm.py"
+    ["llm6"]="runner_iot.py"
+    ["llm4"]="runner_iot.py"
+    ["iot6"]="runner_iot.py"
+    ["iot4"]="runner_iot.py"
     ["db6"]="tools/DB_asset.py"
     ["db4"]="tools/DB_asset4.py"
 )
@@ -30,24 +32,26 @@ show_help() {
 任务:
   hmap6: IPv6 通用扫描
   hmap4: IPv4 通用扫描
-  llm6: IPv6 LLM 扫描、资产识别和 PoC 检测
-  llm4: IPv4 LLM 四分片；--part 1..4 指定一个分片，省略则依次扫描四片
+  iot6:  IPv6 LLM + IoT 扫描、资产识别和 PoC 检测
+  iot4:  IPv4 LLM + IoT 四分片；--part 1..4 指定一个分片，省略则依次扫描四片
+  llm6:  iot6 的兼容别名
+  llm4:  iot4 的兼容别名
   db6:   IPv6 数据库导入
   db4:   IPv4 数据库导入
 
 选项:
   -s, --script NAME   选择执行任务，可多次指定
-  --part N            指定 llm4 分片，N 为 1..4
+  --part N            指定 iot4/llm4 分片，N 为 1..4
   --dry-run           只显示所有命令，不扫描、不入库
   -h, --help          显示帮助
 
 示例:
   $0 -s hmap6 -s db6
   $0 -s hmap4 -s db4
-  $0 -s llm6 -s db6
-  $0 -s llm4 --part 2 -s db4
-  $0 -s llm4 -s db4
-  $0 -s llm6 -s db6 --dry-run
+  $0 -s iot6 -s db6
+  $0 -s iot4 --part 2 -s db4
+  $0 -s iot4 -s db4
+  $0 -s iot6 -s db6 --dry-run
 EOF
 }
 
@@ -85,9 +89,12 @@ parse_args() {
         esac
     done
 
-    if [[ -n "$PART" && " ${SELECTED_SCRIPTS[*]} " != *" llm4 "* ]]; then
-        echo "错误: --part 仅适用于 llm4 任务" >&2
-        return 2
+    if [[ -n "$PART" ]]; then
+        if [[ " ${SELECTED_SCRIPTS[*]} " != *" llm4 "* && \
+              " ${SELECTED_SCRIPTS[*]} " != *" iot4 "* ]]; then
+            echo "错误: --part 仅适用于 iot4/llm4 任务" >&2
+            return 2
+        fi
     fi
 }
 
@@ -136,12 +143,12 @@ main() {
 
     for name in "${SELECTED_SCRIPTS[@]}"; do
         case "$name" in
-            llm6)
-                run_python_script runner_llm.py -6 || return $?
+            llm6|iot6)
+                run_python_script runner_iot.py -6 || return $?
                 ;;
-            llm4)
+            llm4|iot4)
                 for part in ${PART:-1 2 3 4}; do
-                    run_python_script runner_llm.py -4 -part "$part" || return $?
+                    run_python_script runner_iot.py -4 -part "$part" || return $?
                 done
                 ;;
             *)
